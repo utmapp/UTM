@@ -195,6 +195,8 @@ extension UTMQemuConfigurationNetwork {
             hardware = QEMUNetworkDevice_ppc.rtl8139
         } else if architecture == .m68k && rawTarget == QEMUTarget_m68k.q800.rawValue {
             hardware = QEMUNetworkDevice_m68k.dp8393x
+        } else if rawTarget.hasPrefix("raspi") {
+            return nil
         } else {
             // eTSEC is a sysbus card that only the ppce500 machine can take
             let cards = architecture.networkDeviceType.allRawValues.filter {

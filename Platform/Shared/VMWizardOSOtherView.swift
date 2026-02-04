@@ -21,7 +21,7 @@ struct VMWizardOSOtherView: View {
     @State private var isFileImporterPresented: Bool = false
 
     private var supportsUefi: Bool {
-        wizardState.systemArchitecture.hasUefiSupport
+        wizardState.systemArchitecture.hasUefiSupport && wizardState.systemTarget.hasUefiSupport
     }
 
     var body: some View {

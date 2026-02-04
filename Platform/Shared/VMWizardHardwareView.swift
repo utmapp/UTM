@@ -77,6 +77,12 @@ struct VMWizardHardwareView: View {
                 Section {
                     VMConfigConstantPicker(selection: $wizardState.systemTarget, type: wizardState.systemArchitecture.targetType)
                         .accessibilityIdentifier(UTMAccessibilityID.Wizard.target)
+                        .onChange(of: wizardState.systemTarget.rawValue) { newValue in
+                            let target = AnyQEMUConstant(rawValue: newValue)!
+                            if let fixedMemorySize = target.fixedMemorySize {
+                                wizardState.systemMemoryMib = fixedMemorySize
+                            }
+                        }
                 } header: {
                     Text("System")
                 }
@@ -99,6 +105,7 @@ struct VMWizardHardwareView: View {
                 RAMSlider(systemMemory: $wizardState.systemMemoryMib) { _ in
                     wizardState.clampSystemMemory(for: wizardState.selectedMachine, hostMaximumMib: maxMemoryMib)
                 }
+                .disabled(wizardState.systemTarget.fixedMemorySize != nil)
             } header: {
                 Text("Memory")
             }

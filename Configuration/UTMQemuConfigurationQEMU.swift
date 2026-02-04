@@ -198,11 +198,11 @@ extension UTMQemuConfigurationQEMU {
         if target.isPcOrQ35Machine {
             hasUefiBoot = true
             hasRNGDevice = true
-        } else if architecture.hasUefiSupport && (rawTarget.hasPrefix("virt-") || rawTarget == "virt") {
+        } else if architecture.hasUefiSupport && target.hasUefiSupport && (rawTarget.hasPrefix("virt-") || rawTarget == "virt") {
             hasUefiBoot = true
             hasRNGDevice = true
         }
-        hasHypervisor = architecture.hasHypervisorSupport
+        hasHypervisor = architecture.hasHypervisorSupport && target.hasHypervisorSupport
     }
 }
 
