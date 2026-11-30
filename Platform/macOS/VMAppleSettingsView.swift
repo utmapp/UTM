@@ -68,7 +68,7 @@ struct VMAppleSettingsView: View {
         }
         Section(header: Text("Devices")) {
             if hasVenturaFeatures || config.system.boot.operatingSystem == .macOS {
-                ForEach($config.displays) { $display in
+                ForEach($config.displays.byID) { $display in
                     NavigationLink {
                         VMConfigAppleDisplayView(config: $display)
                             .scrollable()
@@ -90,7 +90,7 @@ struct VMAppleSettingsView: View {
                     }
                 }
             }
-            ForEach($config.serials) { $serial in
+            ForEach($config.serials.byID) { $serial in
                 NavigationLink {
                     VMConfigAppleSerialView(config: $serial)
                         .scrollable()
@@ -111,7 +111,7 @@ struct VMAppleSettingsView: View {
                     }
                 }
             }
-            ForEach($config.networks) { $network in
+            ForEach($config.networks.byID) { $network in
                 NavigationLink {
                     VMConfigAppleNetworkingView(config: $network)
                         .scrollable()
@@ -135,12 +135,12 @@ struct VMAppleSettingsView: View {
             VMAppleSettingsAddDeviceMenuView(config: config)
         }
         Section(header: Text("Drives")) {
-            VMDrivesSettingsView(drives: $config.drives, template: UTMAppleConfigurationDrive(newSize: 10240))
+            VMDrivesSettingsView(drives: $config.drives, template: UTMAppleConfigurationDrive(newSize: 10240), onDelete: refresh)
         }
     }
 
     private func refresh() {
-        // SwiftUI bug: if a TextField is focused while a device is removed, the app will crash
+        // leave the pane of the removed device; its bindings (see `byID`) now read a stale copy
         infoActive = true
     }
 }

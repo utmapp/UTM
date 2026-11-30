@@ -19,21 +19,23 @@ import SwiftUI
 struct VMDrivesSettingsView<Drive: UTMConfigurationDrive>: View {
     @Binding var drives: [Drive]
     let template: Drive
+    private let onDelete: () -> Void
     @State var newDrive: Drive
     @EnvironmentObject private var data: UTMData
     @State private var newDrivePopover: Bool = false
     @State private var importDrivePresented: Bool = false
     @State private var requestDriveDelete: Drive?
     
-    init(drives: Binding<[Drive]>, template: Drive) {
+    init(drives: Binding<[Drive]>, template: Drive, onDelete: @escaping () -> Void = {}) {
         self._drives = drives
+        self.onDelete = onDelete
         self._newDrive = State<Drive>(initialValue: template)
         self.template = template
     }
 
     var body: some View {
-        ForEach($drives) { $drive in
-            let driveIndex = drives.firstIndex(of: drive)!
+        ForEach($drives.byID) { $drive in
+            let driveIndex = drives.firstIndex(where: { $0.id == drive.id })
             NavigationLink {
                 DriveDetailsView(config: $drive)
                     .scrollable()
@@ -50,14 +52,14 @@ struct VMDrivesSettingsView<Drive: UTMConfigurationDrive>: View {
                 DestructiveButton("Delete") {
                     requestDriveDelete = drive
                 }
-                if driveIndex != 0 {
+                if let driveIndex = driveIndex, driveIndex != 0 {
                     Button {
                         drives.move(fromOffsets: IndexSet(integer: driveIndex), toOffset: driveIndex - 1)
                     } label: {
                         Label("Move Up", systemImage: "chevron.up")
                     }
                 }
-                if driveIndex != drives.count - 1 {
+                if let driveIndex = driveIndex, driveIndex != drives.count - 1 {
                     Button {
                         drives.move(fromOffsets: IndexSet(integer: driveIndex), toOffset: driveIndex + 2)
                     } label: {
@@ -71,6 +73,7 @@ struct VMDrivesSettingsView<Drive: UTMConfigurationDrive>: View {
         .alert(item: $requestDriveDelete) { drive in
             Alert(title: Text("Are you sure you want to permanently delete this disk image?"), primaryButton: .destructive(Text("Delete")) {
                 drives.removeAll(where: { $0 == drive })
+                onDelete()
             }, secondaryButton: .cancel())
         }
         Button {

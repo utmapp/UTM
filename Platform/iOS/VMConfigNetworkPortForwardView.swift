@@ -22,7 +22,7 @@ struct VMConfigNetworkPortForwardView: View {
     var body: some View {
         Section(header: Text("Port Forward")) {
             List {
-                ForEach($config.portForward) { $forward in
+                ForEach($config.portForward.byID) { $forward in
                     NavigationLink(
                         destination: PortForwardEdit(forward: forward,
                                                      onSave: { forward = $0 },

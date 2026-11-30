@@ -26,7 +26,7 @@ struct VMDrivesSettingsView: View {
     @EnvironmentObject private var data: UTMData
     
     var body: some View {
-        ForEach($config.drives) { $drive in
+        ForEach($config.drives.byID) { $drive in
             NavigationLink(
                 destination: VMConfigDriveDetailsView(config: $drive), label: {
                     Label(title: { labelTitle(for: drive) }, icon: { Image(systemName: "externaldrive") })

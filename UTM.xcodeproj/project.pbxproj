@@ -1361,6 +1361,7 @@
 		2C5F17103A1541BF84350067 /* UTMDataListTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8DB20CDC80FE4C9983431840 /* UTMDataListTests.swift */; };
 		951F69FE19D644E4A92B80EC /* BackendParityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6DA6FCF6A6640F182F851DF /* BackendParityTests.swift */; };
 		BA0FE8CFF9B34E3A95F168AF /* TestConfigurations.swift in Sources */ = {isa = PBXBuildFile; fileRef = C62B133DC3164A6A806FAD0D /* TestConfigurations.swift */; };
+		AB03896A566AB32F6892F4C1 /* BindingByIDTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93B2877C4324B95CFCC8D3B3 /* BindingByIDTests.swift */; };
 		0F157B0720664F8F98037999 /* UTMRegistryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A7451A6F94449678EEF94C3 /* UTMRegistryTests.swift */; };
 		CA9BFFA031EBA9BD8CCA8F73 /* UTMSpiceIOTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12B1D2B72DBEE51F64E4E422 /* UTMSpiceIOTests.swift */; };
 		496BD9543BD94B9D9B10F9BF /* QemuArgumentGoldenTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C559D6005C434CECA5B787A1 /* QemuArgumentGoldenTests.swift */; };
@@ -1409,6 +1410,7 @@
 		966AA9DA53AB5D3898B2BF26 /* TestConfigurations.swift in Sources */ = {isa = PBXBuildFile; fileRef = C62B133DC3164A6A806FAD0D /* TestConfigurations.swift */; };
 		35BBBCF4D008596AB09A24EB /* BackendParityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6DA6FCF6A6640F182F851DF /* BackendParityTests.swift */; };
 		EC9E5E24983559FD9DB0DD9E /* UTMDataListTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8DB20CDC80FE4C9983431840 /* UTMDataListTests.swift */; };
+		20BB7C4D53EA26CADC557978 /* BindingByIDTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93B2877C4324B95CFCC8D3B3 /* BindingByIDTests.swift */; };
 		6FF41929D2875525B4AD1CA5 /* UTMRegistryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A7451A6F94449678EEF94C3 /* UTMRegistryTests.swift */; };
 		35028E93B2C6977F18F956DA /* UTMSpiceIOTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12B1D2B72DBEE51F64E4E422 /* UTMSpiceIOTests.swift */; };
 		1D0FD2D439895349874937AA /* QemuArgumentTestCase.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B3FD77481DA4C73A8AF6B1B /* QemuArgumentTestCase.swift */; };
@@ -1450,6 +1452,7 @@
 		0A176EF06DEA4763B25BE32F /* AppleVMRegistryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F002E4D45F164405A2B13860 /* AppleVMRegistryTests.swift */; };
 		A424F286AA854F7688955447 /* AppleVMInstallErrorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8B0B35E5C33432BB8AE296C /* AppleVMInstallErrorTests.swift */; };
 		7B1D0A6E5C3F4E2A9D8C1F04 /* UTMPasteboardTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E9A6C2D8B4F4A17A5D0E6B9 /* UTMPasteboardTests.swift */; };
+		A08D0893F2847E8B65553502 /* BindingByIDWindowTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D9E0A093025390CE81F11DE /* BindingByIDWindowTests.swift */; };
 		8E4C2B7A3D9F4A16B5E0C7D3 /* VMMetalViewKeyboardTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D2A9C4E1B8F4E7A9C3D5B21 /* VMMetalViewKeyboardTests.swift */; };
 		9C7E4A1B2D3F4C5E8B6A0F13 /* VMDisplayAppleScreenshotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E3B9F2A1C4D4E7B8A5F0D21 /* VMDisplayAppleScreenshotTests.swift */; };
 		5C2E8F1A9D7B4C36B0A4E7D2 /* UTMAppleConfigurationAudioTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A4D1E7C3B6F4D58A2C8F0E1 /* UTMAppleConfigurationAudioTests.swift */; };
@@ -2484,6 +2487,7 @@
 		8DB20CDC80FE4C9983431840 /* UTMDataListTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UTMDataListTests.swift; sourceTree = "<group>"; };
 		C6DA6FCF6A6640F182F851DF /* BackendParityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackendParityTests.swift; sourceTree = "<group>"; };
 		C62B133DC3164A6A806FAD0D /* TestConfigurations.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TestConfigurations.swift; sourceTree = "<group>"; };
+		93B2877C4324B95CFCC8D3B3 /* BindingByIDTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BindingByIDTests.swift; sourceTree = "<group>"; };
 		1A7451A6F94449678EEF94C3 /* UTMRegistryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UTMRegistryTests.swift; sourceTree = "<group>"; };
 		12B1D2B72DBEE51F64E4E422 /* UTMSpiceIOTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UTMSpiceIOTests.swift; sourceTree = "<group>"; };
 		C559D6005C434CECA5B787A1 /* QemuArgumentGoldenTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QemuArgumentGoldenTests.swift; sourceTree = "<group>"; };
@@ -2523,6 +2527,7 @@
 		A7895C10E5D44B2F8C1A0002 /* AppleVMCloneTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleVMCloneTests.swift; sourceTree = "<group>"; };
 		F002E4D45F164405A2B13860 /* AppleVMRegistryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleVMRegistryTests.swift; sourceTree = "<group>"; };
 		D8B0B35E5C33432BB8AE296C /* AppleVMInstallErrorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleVMInstallErrorTests.swift; sourceTree = "<group>"; };
+		7D9E0A093025390CE81F11DE /* BindingByIDWindowTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BindingByIDWindowTests.swift; sourceTree = "<group>"; };
 		3E9A6C2D8B4F4A17A5D0E6B9 /* UTMPasteboardTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UTMPasteboardTests.swift; sourceTree = "<group>"; };
 		6D2A9C4E1B8F4E7A9C3D5B21 /* VMMetalViewKeyboardTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VMMetalViewKeyboardTests.swift; sourceTree = "<group>"; };
 		6E3B9F2A1C4D4E7B8A5F0D21 /* VMDisplayAppleScreenshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VMDisplayAppleScreenshotTests.swift; sourceTree = "<group>"; };
@@ -3676,6 +3681,7 @@
 				D8B0B35E5C33432BB8AE296C /* AppleVMInstallErrorTests.swift */,
 				A7895C10E5D44B2F8C1A0002 /* AppleVMCloneTests.swift */,
 				F002E4D45F164405A2B13860 /* AppleVMRegistryTests.swift */,
+				7D9E0A093025390CE81F11DE /* BindingByIDWindowTests.swift */,
 				3E9A6C2D8B4F4A17A5D0E6B9 /* UTMPasteboardTests.swift */,
 				9A4D1E7C3B6F4D58A2C8F0E1 /* UTMAppleConfigurationAudioTests.swift */,
 				4F0B34177E894AFB81641614 /* VMLifecycleTests.swift */,
@@ -3723,6 +3729,7 @@
 		02232223BFEA40FB801D981D /* Services */ = {
 			isa = PBXGroup;
 			children = (
+				93B2877C4324B95CFCC8D3B3 /* BindingByIDTests.swift */,
 				1A7451A6F94449678EEF94C3 /* UTMRegistryTests.swift */,
 				12B1D2B72DBEE51F64E4E422 /* UTMSpiceIOTests.swift */,
 			);
@@ -4558,6 +4565,7 @@
 				A7895C10E5D44B2F8C1A0001 /* AppleVMCloneTests.swift in Sources */,
 				0A176EF06DEA4763B25BE32F /* AppleVMRegistryTests.swift in Sources */,
 				A424F286AA854F7688955447 /* AppleVMInstallErrorTests.swift in Sources */,
+				A08D0893F2847E8B65553502 /* BindingByIDWindowTests.swift in Sources */,
 				7B1D0A6E5C3F4E2A9D8C1F04 /* UTMPasteboardTests.swift in Sources */,
 				5C2E8F1A9D7B4C36B0A4E7D2 /* UTMAppleConfigurationAudioTests.swift in Sources */,
 				FE7624D79C054783853776EF /* VMLifecycleTests.swift in Sources */,
@@ -4579,6 +4587,7 @@
 				BA0FE8CFF9B34E3A95F168AF /* TestConfigurations.swift in Sources */,
 				951F69FE19D644E4A92B80EC /* BackendParityTests.swift in Sources */,
 				2C5F17103A1541BF84350067 /* UTMDataListTests.swift in Sources */,
+				AB03896A566AB32F6892F4C1 /* BindingByIDTests.swift in Sources */,
 				0F157B0720664F8F98037999 /* UTMRegistryTests.swift in Sources */,
 				CA9BFFA031EBA9BD8CCA8F73 /* UTMSpiceIOTests.swift in Sources */,
 				1C8E0FDB83BC495FA850F0F7 /* QemuArgumentTestCase.swift in Sources */,
@@ -5441,6 +5450,7 @@
 				966AA9DA53AB5D3898B2BF26 /* TestConfigurations.swift in Sources */,
 				35BBBCF4D008596AB09A24EB /* BackendParityTests.swift in Sources */,
 				EC9E5E24983559FD9DB0DD9E /* UTMDataListTests.swift in Sources */,
+				20BB7C4D53EA26CADC557978 /* BindingByIDTests.swift in Sources */,
 				6FF41929D2875525B4AD1CA5 /* UTMRegistryTests.swift in Sources */,
 				35028E93B2C6977F18F956DA /* UTMSpiceIOTests.swift in Sources */,
 				1D0FD2D439895349874937AA /* QemuArgumentTestCase.swift in Sources */,

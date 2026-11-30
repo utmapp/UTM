@@ -84,7 +84,7 @@ struct VMQEMUSettingsView: View {
         }
         .accessibilityIdentifier(UTMAccessibilityID.Settings.sharing)
         Section(header: Text("Devices")) {
-            ForEach($config.displays) { $display in
+            ForEach($config.displays.byID) { $display in
                 NavigationLink {
                     VMConfigDisplayView(config: $display, system: $config.system)
                         .scrollable()
@@ -105,7 +105,7 @@ struct VMQEMUSettingsView: View {
                     }
                 }
             }
-            ForEach($config.serials) { $serial in
+            ForEach($config.serials.byID) { $serial in
                 NavigationLink {
                     VMConfigSerialView(config: $serial, system: $config.system)
                         .scrollable()
@@ -126,7 +126,7 @@ struct VMQEMUSettingsView: View {
                     }
                 }
             }
-            ForEach($config.networks) { $network in
+            ForEach($config.networks.byID) { $network in
                 NavigationLink {
                     VMConfigNetworkView(config: $network, system: $config.system)
                         .scrollable()
@@ -156,7 +156,7 @@ struct VMQEMUSettingsView: View {
                     }
                 }
             }
-            ForEach($config.sound) { $sound in
+            ForEach($config.sound.byID) { $sound in
                 NavigationLink {
                     VMConfigSoundView(config: $sound, system: $config.system)
                         .scrollable()
@@ -180,12 +180,12 @@ struct VMQEMUSettingsView: View {
             VMSettingsAddDeviceMenuView(config: config)
         }
         Section(header: Text("Drives")) {
-            VMDrivesSettingsView(drives: $config.drives, template: UTMQemuConfigurationDrive(forArchitecture: config.system.architecture, target: config.system.target))
+            VMDrivesSettingsView(drives: $config.drives, template: UTMQemuConfigurationDrive(forArchitecture: config.system.architecture, target: config.system.target), onDelete: refresh)
         }
     }
 
     private func refresh() {
-        // SwiftUI bug: if a TextField is focused while a device is removed, the app will crash
+        // leave the pane of the removed device; its bindings (see `byID`) now read a stale copy
         infoActive = true
     }
 }
