@@ -57,7 +57,7 @@ struct VMAppleRemovableDrivesView: View {
 
     var body: some View {
         Group {
-            ForEach($registryEntry.sharedDirectories) { $sharedDirectory in
+            ForEach($registryEntry.sharedDirectories.byID) { $sharedDirectory in
                 HStack {
                     // Browse/Clear menu
                     Menu {
@@ -82,7 +82,7 @@ struct VMAppleRemovableDrivesView: View {
                     FilePath(url: sharedDirectory.url)
                 }
             }
-            ForEach($config.drives) { $diskImage in
+            ForEach(config.drives) { diskImage in
                 HStack {
                     if diskImage.isExternal {
                         // Drive menu

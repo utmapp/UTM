@@ -425,7 +425,7 @@ struct NetworkSettingsView: View {
                     .help("When cloning a VM, regenerate MAC addresses on every network interface to prevent conflicts.")
             }
             Section(header: Text("Host Networks")) {
-                Table($hostNetworks, selection: $selectedID) {
+                Table($hostNetworks.byID, selection: $selectedID) {
                     TableColumn("Name") { $network in
                         TextField(
                             "Name",

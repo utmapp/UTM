@@ -22,7 +22,7 @@ struct VMConfigQEMUArgumentsView: View {
     var body: some View {
         Form {
             Section(header: Text("Custom Arguments")) {
-                ForEach($config.qemu.additionalArguments) { $argument in
+                ForEach($config.qemu.additionalArguments.byID) { $argument in
                     NavigationLink {
                         QEMUArgumentEdit(argument: argument,
                                          onSave: { argument = $0 },

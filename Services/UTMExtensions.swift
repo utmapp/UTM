@@ -88,6 +88,32 @@ extension Binding where Value == Bool {
     }
 }
 
+extension Binding where Value: MutableCollection, Value.Element: Identifiable {
+    /// Bindings to each element that find it by its id instead of by its position.
+    ///
+    /// Use `ForEach($collection.byID)` instead of `ForEach($collection)` (likewise for `List` and
+    /// `Table`), whose element bindings hold a position and trap when a view keeps one past the
+    /// element's removal (for example, a focused text field in a device's settings pane that
+    /// commits its value as the device is removed).
+    var byID: [Binding<Value.Element>] {
+        wrappedValue.map { self[id: $0.id, default: $0] }
+    }
+
+    /// A binding to the element with `id`. Once that element is removed, the binding reads
+    /// `fallback` and drops writes.
+    subscript(id id: Value.Element.ID, default fallback: Value.Element) -> Binding<Value.Element> {
+        Binding<Value.Element> {
+            wrappedValue.first(where: { $0.id == id }) ?? fallback
+        } set: { newValue in
+            if let index = wrappedValue.firstIndex(where: { $0.id == id }) {
+                wrappedValue[index] = newValue
+            } else {
+                logger.debug("Dropped a write to removed element \(String(describing: id))")
+            }
+        }
+    }
+}
+
 extension LocalizedStringKey {
     var localizedString: String {
         let mirror = Mirror(reflecting: self)

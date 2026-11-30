@@ -134,7 +134,7 @@ private struct Devices: View {
     
     var body: some View {
         Section(header: Text("Devices")) {
-            ForEach($config.displays) { $display in
+            ForEach($config.displays.byID) { $display in
                 NavigationLink(destination: VMConfigDisplayView(config: $display, system: $config.system).navigationTitle("Display")) {
                     Label("Display", systemImage: "rectangle.on.rectangle")
                         .labelStyle(RoundRectIconLabelStyle(color: .green))
@@ -142,7 +142,7 @@ private struct Devices: View {
             }.onDelete { offsets in
                 config.displays.remove(atOffsets: offsets)
             }
-            ForEach($config.serials) { $serial in
+            ForEach($config.serials.byID) { $serial in
                 NavigationLink(destination: VMConfigSerialView(config: $serial, system: $config.system).navigationTitle("Serial")) {
                     Label("Serial", systemImage: "rectangle.connected.to.line.below")
                         .labelStyle(RoundRectIconLabelStyle(color: .green))
@@ -150,7 +150,7 @@ private struct Devices: View {
             }.onDelete { offsets in
                 config.serials.remove(atOffsets: offsets)
             }
-            ForEach($config.networks) { $network in
+            ForEach($config.networks.byID) { $network in
                 NavigationLink(destination: VMConfigNetworkView(config: $network, system: $config.system).navigationTitle("Network")) {
                     Label("Network", systemImage: "network")
                         .labelStyle(RoundRectIconLabelStyle(color: .green))
@@ -158,7 +158,7 @@ private struct Devices: View {
             }.onDelete { offsets in
                 config.networks.remove(atOffsets: offsets)
             }
-            ForEach($config.sound) { $sound in
+            ForEach($config.sound.byID) { $sound in
                 NavigationLink(destination: VMConfigSoundView(config: $sound, system: $config.system).navigationTitle("Sound")) {
                     Label("Sound", systemImage: "speaker.wave.2")
                         .labelStyle(RoundRectIconLabelStyle(color: .green))

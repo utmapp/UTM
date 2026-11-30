@@ -20,6 +20,7 @@ case "$mode" in
         run check_scripting_bridge.py
         run check_utmctl_record_keys.py
         run check_test_targets.py
+        run check_position_bindings.py
         run check_sdef_codes.py --no-sdp ;;
     all)
         run check_l10n_format.py
@@ -28,6 +29,7 @@ case "$mode" in
         run check_scripting_bridge.py
         run check_utmctl_record_keys.py
         run check_test_targets.py
+        run check_position_bindings.py
         run check_sdef_codes.py ;;
     *)
         echo "usage: $0 [--no-sdp | --sdp-only]" >&2
