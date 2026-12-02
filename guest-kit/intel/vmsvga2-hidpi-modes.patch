@@ -1,5 +1,5 @@
 diff --git a/Source/scripts/build-opengl-kernel.py b/Source/scripts/build-opengl-kernel.py
-index 94f2b97f..c31e8b1e 100644
+index 94f2b97..c31e8b1 100644
 --- a/Source/scripts/build-opengl-kernel.py
 +++ b/Source/scripts/build-opengl-kernel.py
 @@ -53,13 +53,16 @@ def main():
@@ -43,19 +43,67 @@ index 94f2b97f..c31e8b1e 100644
          bundle=a.output/(name+'.kext')/'Contents';(bundle/'MacOS').mkdir(parents=True)
          # The supplied 9L30 IOGraphicsFamily is MH_OBJECT/i386. Darwin9
 diff --git a/Source/vendor/source/VMsvga2/FB/VMsvga2.cpp b/Source/vendor/source/VMsvga2/FB/VMsvga2.cpp
-index 1661fedd..17b14567 100644
+index 1661fed..12590e1 100644
 --- a/Source/vendor/source/VMsvga2/FB/VMsvga2.cpp
 +++ b/Source/vendor/source/VMsvga2/FB/VMsvga2.cpp
-@@ -146,7 +146,7 @@ DisplayModeEntry const* CLASS::GetDisplayMode(IODisplayModeID displayMode)
- {
- 	if (displayMode == CUSTOM_MODE_ID)
+@@ -60,6 +60,46 @@ OSDefineMetaClassAndStructors(VMsvga2, IOFramebuffer);
+ 
+ #define FMT_D(x) static_cast<int>(x)
+ #define FMT_U(x) static_cast<unsigned>(x)
++/*
++ * UTM: the Retina ("Scaled") sizes of a HiDPI panel. Displays offers its
++ * Scaled choices from the 2x modes, so they must have the panel's aspect
++ * ratio: a fixed list (16:10 and 16:9) gave choices that the host stretched
++ * to the panel's shape. Like a Retina Mac, offer sizes around the native
++ * "looks like" size, all with its aspect ratio. One framebuffer per driver
++ * instance, so file-static storage keeps the class layout unchanged.
++ */
++static DisplayModeEntry hidpiModeList[NUM_TABLE_MODES - FIRST_HIDPI_TABLE_MODE];
++
++static void buildHiDPIModes(uint32_t panelWidth, uint32_t panelHeight,
++							uint32_t maxWidth, uint32_t maxHeight, uint64_t scanoutBytes)
++{
++	// "looks like" size / native "looks like" size, in thousandths; the first
++	// six that fit are used (larger than native first, as macOS lists them)
++	static uint32_t const factors[] = { 1190U, 1100U, 868U, 759U, 677U, 600U, 540U, 500U, 450U, 400U };
++	uint32_t const count = NUM_TABLE_MODES - FIRST_HIDPI_TABLE_MODE;
++	uint32_t n = 0U;
++
++	if (panelWidth < 1600U || panelHeight < 1000U)
++		return;
++	for (uint32_t i = 0U; i != sizeof(factors) / sizeof(factors[0]) && n != count; ++i) {
++		// even "looks like" size, so the pixel size is a multiple of 4 like the panel's
++		uint32_t w = ((panelWidth / 2U * factors[i] + 500U) / 1000U) & ~1U;
++		uint32_t h = ((w * panelHeight + panelWidth / 2U) / panelWidth) & ~1U;
++		w *= 2U;
++		h *= 2U;
++		if (w < 800U || h < 600U || w > maxWidth || h > maxHeight ||
++			static_cast<uint64_t>(w) * h * 4U > scanoutBytes)
++			continue;
++		hidpiModeList[n].width = w;
++		hidpiModeList[n].height = h;
++		hidpiModeList[n].flags = kDisplayModeValidFlag | kDisplayModeSafeFlag;
++		++n;
++	}
++	// too small a panel for six: repeat the smallest so every slot stays valid
++	for (; n != 0U && n != count; ++n)
++		hidpiModeList[n] = hidpiModeList[n - 1U];
++}
++
+ #include "VMsvga2Panel.inc"
+ #include "VMsvga2VBL.inc"
+ 
+@@ -148,6 +188,9 @@ DisplayModeEntry const* CLASS::GetDisplayMode(IODisplayModeID displayMode)
  		return &customMode;
--	if (displayMode >= 1 && displayMode <= NUM_DISPLAY_MODES)
-+	if (displayMode >= 1 && displayMode <= NUM_TABLE_MODES)
+ 	if (displayMode >= 1 && displayMode <= NUM_DISPLAY_MODES)
  		return &modeList[displayMode - 1];
++	if (displayMode > FIRST_HIDPI_TABLE_MODE && displayMode <= NUM_TABLE_MODES &&
++		hidpiModeList[displayMode - FIRST_HIDPI_TABLE_MODE - 1].width)
++		return &hidpiModeList[displayMode - FIRST_HIDPI_TABLE_MODE - 1];
  	LogPrintf(1, "%s: Bad mode ID=%d\n", __FUNCTION__, FMT_D(displayMode));
  	return 0;
-@@ -410,7 +410,12 @@ IOReturn CLASS::getDisplayModes(IODisplayModeID* allDisplayModes)
+ }
+@@ -410,7 +453,12 @@ IOReturn CLASS::getDisplayModes(IODisplayModeID* allDisplayModes)
  	LogPrintf(2, "%s: \n", __FUNCTION__);
  	if (!allDisplayModes)
  		return kIOReturnBadArgument;
@@ -69,7 +117,7 @@ index 1661fedd..17b14567 100644
  		*allDisplayModes = CUSTOM_MODE_ID;
  		return kIOReturnSuccess;
  	}
-@@ -421,7 +426,7 @@ IOReturn CLASS::getDisplayModes(IODisplayModeID* allDisplayModes)
+@@ -421,7 +469,7 @@ IOReturn CLASS::getDisplayModes(IODisplayModeID* allDisplayModes)
  IOItemCount CLASS::getDisplayModeCount()
  {
  	IOItemCount r;
@@ -78,7 +126,7 @@ index 1661fedd..17b14567 100644
  	LogPrintf(3, "%s: mode count=%u\n", __FUNCTION__, FMT_U(r));
  	return r;
  }
-@@ -586,10 +591,13 @@ IOReturn CLASS::setAttribute(IOSelect attribute, uintptr_t value)
+@@ -586,10 +634,13 @@ IOReturn CLASS::setAttribute(IOSelect attribute, uintptr_t value)
  		LogPrintf(2, "%s: attr=%s value=%#08lx ret=%#08x\n",
  				  __FUNCTION__, &attr[0], value, r);
  	}
@@ -93,7 +141,7 @@ index 1661fedd..17b14567 100644
  		CustomSwitchStepSet(keepCustomPanelMode() ? 0U : 2U);
  	}
  	if (attribute==kIOCapturedAttribute && m_panel_interrupt) {
-@@ -689,7 +697,7 @@ IOReturn CLASS::connectFlags(IOIndex connectIndex, IODisplayModeID displayMode,
+@@ -689,7 +740,7 @@ IOReturn CLASS::connectFlags(IOIndex connectIndex, IODisplayModeID displayMode,
  	// bits with this result. Inheriting Unsupported loses the default bit:
  	// IODisplay then supplies only Valid | Safe for every mode.
  	*flags = (mode->flags & kDisplayModeSafetyFlags) & ~kDisplayModeDefaultFlag;
@@ -102,7 +150,7 @@ index 1661fedd..17b14567 100644
  		*flags |= kDisplayModeDefaultFlag;
  	return kIOReturnSuccess;
  }
-@@ -723,13 +731,17 @@ IOReturn CLASS::getInformationForDisplayMode(IODisplayModeID displayMode, IODisp
+@@ -723,13 +774,18 @@ IOReturn CLASS::getInformationForDisplayMode(IODisplayModeID displayMode, IODisp
  		// This virtual panel has a fixed driver-owned native preset, not a
  		// sensed external timing. Matching IOKit otherwise revalidates the
  		// EDID-less preset and drops its default bit during mode-list build.
@@ -114,15 +162,16 @@ index 1661fedd..17b14567 100644
  		// headers. Keep the same mode metadata on every supported guest.
  		const UInt32 validForHiResFlag=0x00800000;
 -		if (displayMode==CUSTOM_MODE_ID && m_panel_scale==2)
-+		// UTM: on a HiDPI panel every mode of at least 2048x1440 pixels is
-+		// also a Retina mode ("looks like" half its size), not only the
-+		// host-requested custom mode, so Displays' Scaled choices switch.
++		// UTM: on a HiDPI panel the panel-shaped 2x sizes are Retina modes
++		// too ("looks like" half their size), not only the host-requested
++		// custom mode, so Displays' Scaled choices switch. 1x table modes
++		// stay 1x: their 4:3 and 16:9 shapes would be stretched.
 +		if (m_panel_scale==2 && (displayMode==CUSTOM_MODE_ID ||
-+			(dme->width>=2048U && dme->height>=1440U)))
++			displayMode>FIRST_HIDPI_TABLE_MODE))
  			info->flags|=validForHiResFlag;
  	}
  	LogPrintf(2, "%s: mode ID=%d, max depth=%d, wxh=%ux%u, flags=%#x\n", __FUNCTION__,
-@@ -870,6 +882,19 @@ bool CLASS::hasDDCConnect(IOIndex connectIndex)
+@@ -870,6 +926,19 @@ bool CLASS::hasDDCConnect(IOIndex connectIndex)
  #pragma mark Custom Mode Methods
  #pragma mark -
  
@@ -142,11 +191,13 @@ index 1661fedd..17b14567 100644
  bool CLASS::keepCustomPanelMode() const
  {
  	// The synthetic panel keeps the chosen custom mode in its mode list.
-@@ -1220,10 +1245,29 @@ bool CLASS::start(IOService* provider)
+@@ -1220,10 +1289,35 @@ bool CLASS::start(IOService* provider)
  	 *   ((modeList[i].width + 7U) & -8) * modeList[i].height <= (1U << 22)
  	 *   {limiting to GFB area <= 16MiB}
  	 */
 -	for (uint32_t i = 0U; i != NUM_DISPLAY_MODES; ++i)
+-		if (modeList[i].width <= max_w &&
+-			modeList[i].height <= max_h)
 +	/*
 +	 * UTM: a HiDPI native panel (scale 2) lists the 2x-only entries, so
 +	 * CoreGraphics offers several Retina sizes instead of the single
@@ -156,17 +207,23 @@ index 1661fedd..17b14567 100644
 +	{
 +	bool hidpiPanel = svga.ReadReg(VIM_PANEL_CAPABILITIES_REGISTER) == VIM_PANEL_MAGIC &&
 +		svga.ReadReg(VIM_PANEL_SCALE_REGISTER) == 2U;
++	if (hidpiPanel)
++		buildHiDPIModes(svga.ReadReg(VIM_PANEL_WIDTH_REGISTER), svga.ReadReg(VIM_PANEL_HEIGHT_REGISTER),
++						max_w, max_h, svga.getPrimaryScanoutBytes());
 +	for (uint32_t i = 0U; i != NUM_TABLE_MODES && m_num_active_modes != NUM_DISPLAY_MODES; ++i) {
++		DisplayModeEntry const* mode = GetDisplayMode(i + 1U);
 +		bool hidpiOnly = i >= FIRST_HIDPI_TABLE_MODE;
-+		bool rare1x = (modeList[i].width == 1152U && modeList[i].height != 864U) ||
-+			modeList[i].width == 1366U || modeList[i].width == 1376U ||
-+			modeList[i].width == 1400U || modeList[i].width == 2360U;
++		if (!mode)
++			continue;
++		bool rare1x = (mode->width == 1152U && mode->height != 864U) ||
++			mode->width == 1366U || mode->width == 1376U ||
++			mode->width == 1400U || mode->width == 2360U;
 +		if (hidpiOnly ? !hidpiPanel : (hidpiPanel && rare1x))
 +			continue;
-+		if (static_cast<uint64_t>(modeList[i].width) * modeList[i].height * 4U > svga.getPrimaryScanoutBytes())
++		if (static_cast<uint64_t>(mode->width) * mode->height * 4U > svga.getPrimaryScanoutBytes())
 +			continue;
- 		if (modeList[i].width <= max_w &&
- 			modeList[i].height <= max_h)
++		if (mode->width <= max_w &&
++			mode->height <= max_h)
  			m_modes[m_num_active_modes++] = i + 1U;
 +	}
 +	}
@@ -174,7 +231,7 @@ index 1661fedd..17b14567 100644
  	if (m_num_active_modes <= 2U) {
  		LogPrintf(1, "%s: Display mode count invalid %u.\n", __FUNCTION__, m_num_active_modes);
 diff --git a/Source/vendor/source/VMsvga2/FB/VMsvga2.h b/Source/vendor/source/VMsvga2/FB/VMsvga2.h
-index d3a9dff1..7833f8d1 100644
+index d3a9dff..7833f8d 100644
 --- a/Source/vendor/source/VMsvga2/FB/VMsvga2.h
 +++ b/Source/vendor/source/VMsvga2/FB/VMsvga2.h
 @@ -144,6 +144,8 @@ private:
@@ -187,7 +244,7 @@ index d3a9dff1..7833f8d1 100644
  	void RestoreAllModes();
  	static void _RestoreAllModes(thread_call_param_t param0, thread_call_param_t param1);
 diff --git a/Source/vendor/source/VMsvga2/FB/VMsvga2Panel.inc b/Source/vendor/source/VMsvga2/FB/VMsvga2Panel.inc
-index 95e9de1e..6a8a8f4e 100644
+index 95e9de1..f9102f5 100644
 --- a/Source/vendor/source/VMsvga2/FB/VMsvga2Panel.inc
 +++ b/Source/vendor/source/VMsvga2/FB/VMsvga2Panel.inc
 @@ -23,6 +23,8 @@ void CLASS::configureNativePanel(uint32_t max_width,uint32_t max_height)
@@ -199,56 +256,34 @@ index 95e9de1e..6a8a8f4e 100644
  }
  
  void CLASS::setupNativePanelInterrupt(IOService* provider)
+@@ -179,6 +181,12 @@ void CLASS::panelResize(OSObject* owner,IOInterruptEventSource*,int)
+     // already installed before the hotpatch.
+     self->setProperty("VIMNativePanelScale",static_cast<uint64_t>(scale),32U);
+     self->setProperty("VIMNativePanelRequestGeneration",static_cast<uint64_t>(generation),32U);
++    // UTM: the Scaled sizes follow the host's panel shape (window or full
++    // screen), published with the list the switch below republishes. The
++    // active slots were checked at start against the same limits.
++    if (scale==2)
++        buildHiDPIModes(width,height,self->svga.getMaxWidth(),self->svga.getMaxHeight(),
++                        self->svga.getPrimaryScanoutBytes());
+     IOReturn result=self->CustomMode(&input,&output,sizeof(input),&size);
+     if (result==kIOReturnSuccess && output.width==width && output.height==height) {
+         self->setProperty("VIMNativePanelAppliedWidth",static_cast<uint64_t>(width),32U);
 diff --git a/Source/vendor/source/VMsvga2/FB/common_fb.h b/Source/vendor/source/VMsvga2/FB/common_fb.h
-index ad37920a..c959e744 100644
+index ad37920..d5f58cb 100644
 --- a/Source/vendor/source/VMsvga2/FB/common_fb.h
 +++ b/Source/vendor/source/VMsvga2/FB/common_fb.h
-@@ -35,7 +35,11 @@
+@@ -35,7 +35,12 @@
  #ifndef __VMSVGA2_COMMON_FB_H__
  #define __VMSVGA2_COMMON_FB_H__
  
 -#define NUM_DISPLAY_MODES 26
 +#define NUM_DISPLAY_MODES 26	/* active-mode slots (class layout, shared with VMsvga2Accel) */
-+/* UTM: 2x-only entries appended after the 26 original modes. A HiDPI panel
++/* UTM: mode IDs 27..32 are 2x-only sizes with the native panel's aspect
++ * ratio, computed from the panel size (see buildHiDPIModes). A HiDPI panel
 + * activates them in place of six uncommon 1x sizes, so at most 26 are active. */
 +#define NUM_TABLE_MODES 32
 +#define FIRST_HIDPI_TABLE_MODE 26
  #define CUSTOM_MODE_ID 1
  
  #ifdef __cplusplus
-@@ -56,7 +60,7 @@ struct CustomModeData
- 	unsigned height;
- };
- 
--extern DisplayModeEntry const modeList[NUM_DISPLAY_MODES] __attribute__((visibility("hidden")));
-+extern DisplayModeEntry const modeList[NUM_TABLE_MODES] __attribute__((visibility("hidden")));
- 
- extern int logLevelFB;
- 
-diff --git a/Source/vendor/source/VMsvga2/FB/modes.cpp b/Source/vendor/source/VMsvga2/FB/modes.cpp
-index 01e9ff5d..1897745e 100644
---- a/Source/vendor/source/VMsvga2/FB/modes.cpp
-+++ b/Source/vendor/source/VMsvga2/FB/modes.cpp
-@@ -35,7 +35,7 @@
- #include <IOKit/graphics/IOGraphicsTypes.h>
- #include "common_fb.h"
- 
--DisplayModeEntry const modeList[NUM_DISPLAY_MODES] =
-+DisplayModeEntry const modeList[NUM_TABLE_MODES] =
- {
- 	 800,  600, kDisplayModeValidFlag | kDisplayModeSafeFlag,	// 4x3 Note: reserved for Custom Mode
- 	 800,  600, kDisplayModeValidFlag | kDisplayModeSafeFlag,	// 4x3
-@@ -62,5 +62,12 @@ DisplayModeEntry const modeList[NUM_DISPLAY_MODES] =
- 	2048, 1536, kDisplayModeValidFlag | kDisplayModeSafeFlag,	// 4x3
- 	2360, 1770, kDisplayModeValidFlag | kDisplayModeSafeFlag,	// 4x3 Note: was 2364x1773
- 	2560, 1440, kDisplayModeValidFlag | kDisplayModeSafeFlag,	// 16x9
--	2560, 1600, kDisplayModeValidFlag | kDisplayModeSafeFlag	// 8x5
-+	2560, 1600, kDisplayModeValidFlag | kDisplayModeSafeFlag,	// 8x5
-+	// UTM: HiDPI panels only (2x of 1440x900 .. 1920x1200); need the large scanout
-+	2880, 1800, kDisplayModeValidFlag | kDisplayModeSafeFlag,	// 8x5
-+	3200, 1800, kDisplayModeValidFlag | kDisplayModeSafeFlag,	// 16x9
-+	3200, 2000, kDisplayModeValidFlag | kDisplayModeSafeFlag,	// 8x5
-+	3360, 2100, kDisplayModeValidFlag | kDisplayModeSafeFlag,	// 8x5
-+	3840, 2160, kDisplayModeValidFlag | kDisplayModeSafeFlag,	// 16x9
-+	3840, 2400, kDisplayModeValidFlag | kDisplayModeSafeFlag	// 8x5
- };

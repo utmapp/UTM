@@ -53,8 +53,10 @@ System Preferences → Displays → *Scaled*, as on a real Retina Mac. VirtualIn
 offers only the host-requested size there (one Retina mode, and after the host's size is
 applied it publishes no other mode). The kit therefore rebuilds `VMsvga2.kext` from
 VirtualIntelMac's source with `vmsvga2-hidpi-modes.patch`:
-- on a 2x panel, every mode of at least 2048×1440 pixels is also a Retina mode, with added
-  2x sizes up to 3840×2400 ("looks like" 1440×900 … 1920×1200);
+- on a 2x panel, six Retina sizes with the panel's own aspect ratio are added around the
+  native "looks like" size (about 60 % to 119 % of it, as on a Retina Mac), recomputed when
+  the host requests a new panel size; 1x modes of other shapes (4:3, 16:9) stay 1x, so no
+  Scaled choice is stretched;
 - the full mode list stays published after a host-requested size change;
 - the host's size is the display's default ("Best (Retina)").
 
