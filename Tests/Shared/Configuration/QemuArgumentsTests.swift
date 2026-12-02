@@ -206,6 +206,20 @@ import XCTest
         XCTAssertTrue(QEMUArgumentList.options(withIndex).contains("bootindex=0"), withIndex)
     }
 
+    func testIsapcBootMenuRespectsCustomBootArguments() {
+        let config = configuration(architecture: .x86_64, target: QEMUTarget_x86_64.isapc)
+        XCTAssertEqual(arguments(config).values(of: "-boot"), ["menu=on"])
+
+        for flag in ["-boot", "--boot"] {
+            config.qemu.additionalArguments = [QEMUArgument("\(flag) menu=off")]
+            let args = arguments(config)
+            XCTAssertEqual(args.values(of: "-boot") + args.values(of: "--boot"), ["menu=off"])
+        }
+
+        let pc = configuration(architecture: .x86_64, target: QEMUTarget_x86_64.pc)
+        XCTAssertTrue(arguments(pc).values(of: "-boot").isEmpty)
+    }
+
     // MARK: Input
 
     /// With a PS/2 controller the USB keyboard and mouse would show up as

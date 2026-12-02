@@ -1381,6 +1381,10 @@ import Virtualization // for getting network interfaces
     }
     
     @QEMUArgumentBuilder private var miscArguments: [QEMUArgument] {
+        if system.target.rawValue == "isapc" && !parsedUserArguments.contains("-boot") && !parsedUserArguments.contains("--boot") {
+            f("-boot")
+            f("menu=on")
+        }
         f("-name")
         f(cleanupName(information.name))
         if qemu.isDisposable {
