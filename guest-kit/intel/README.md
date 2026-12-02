@@ -57,6 +57,8 @@ VirtualIntelMac's source with `vmsvga2-hidpi-modes.patch`:
   native "looks like" size (about 60 % to 119 % of it, as on a Retina Mac), recomputed when
   the host requests a new panel size; 1x modes of other shapes (4:3, 16:9) stay 1x, so no
   Scaled choice is stretched;
+- on a 1x panel (Snow Leopard, or Retina Mode off), smaller sizes of the panel's shape
+  (about 40 % to 87 %) join the usual list, so a lower resolution still fills the window;
 - the full mode list stays published after a host-requested size change;
 - the host's size is the display's default ("Best (Retina)").
 

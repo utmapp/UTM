@@ -24,7 +24,7 @@ VIM_COMMIT=2861da9e265e557aef90319e4451487ed1fed553   # VirtualIntelMac 2.2
 GUEST=${1:-}
 SDK=""
 case "$GUEST" in
-  snowleopard)  LABEL="Snow Leopard";  VERSION=10.6 ;;
+  snowleopard)  LABEL="Snow Leopard";  VERSION=10.6  SDK=10.6 ;;
   lion)         LABEL="Lion";          VERSION=10.7  SDK=10.8 ;;
   mountainlion) LABEL="Mountain Lion"; VERSION=10.8  SDK=10.8 ;;
   mavericks)    LABEL="Mavericks";     VERSION=10.9  SDK=10.9 ;;
@@ -35,6 +35,7 @@ case "$GUEST" in
   *) echo "usage: $0 snowleopard|lion|mountainlion|mavericks|yosemite|elcapitan|sierra|highsierra [output-dir]" >&2; exit 64 ;;
 esac
 case "$SDK" in
+  10.6)  SDK_SHA=ad93f3e25c1ee71e457ced1a9c106c2e6741afb96252f259a5b7c625d1156fe8 ;;
   10.8)  SDK_SHA=7008e89e154244b9bb7099c92fc5a04d0ab33897e42f36fc00d563b25a187d9f ;;
   10.9)  SDK_SHA=fcf88ce8ff0dd3248b97f4eb81c7909f2cc786725de277f4d05a2b935cc49de0 ;;
   10.11) SDK_SHA=d080fc672d94f95eb54651c37ede80f61761ce4c91f87061e11a20222c8d00c8 ;;
@@ -68,9 +69,10 @@ git -C "$WORK/vim" checkout -q "$VIM_COMMIT" -- \
   "$P/common" "$P/Firmware" "$P/$GUEST" LICENSE
 
 if [ -n "$SDK" ]; then
-  # UTM change (vmsvga2-hidpi-modes.patch): on a HiDPI panel VMsvga2 offers several Retina
-  # modes and publishes its full mode list after a host-requested switch, so System
-  # Preferences -> Displays -> Scaled switches the resolution. VMsvga2.kext is rebuilt with
+  # UTM change (vmsvga2-hidpi-modes.patch): VMsvga2 offers sizes with the shape of the
+  # host's panel (window or full screen; Retina sizes on a HiDPI panel) and publishes its
+  # full mode list after a host-requested switch, so System Preferences -> Displays
+  # switches the resolution. VMsvga2.kext is rebuilt with
   # VirtualIntelMac's own build-opengl-kernel.py; VMsvga2Accel stays VirtualIntelMac's
   # prebuilt (class layout unchanged).
   echo "==> Building VMsvga2.kext with the Retina mode list (needs Xcode or its Command Line Tools)"
