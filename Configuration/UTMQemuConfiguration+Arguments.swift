@@ -762,6 +762,19 @@ import Virtualization // for getting network interfaces
         isClassicMacNewWorld && !isRadeonR300Used
     }
 
+    /// PCI slot for the n-th VirtIO device of a Mac OS 9 guest (tablet 0, console 1, 9p 2).
+    ///
+    /// mac99 has four PCI interrupt lines (pin A of slot s uses line s % 4), so devices share
+    /// them. Mac OS 9 keeps one handler per line: a driver installing its handler replaces the
+    /// one already there. Apple's drivers (USB, Ethernet, ATI) do not pass on interrupts that
+    /// are not theirs, so a VirtIO device sharing their line is never serviced and its level
+    /// interrupt fires for ever (boot hangs at "Starting Up"). The classicvirtio drivers do
+    /// pass them on, so all VirtIO devices go together on one line no Apple device uses:
+    /// slots 0x14, 0x18 and 0x1c, which the built-in and auto-placed devices never reach.
+    private func macOS9VirtioAddress(_ index: Int) -> String {
+        "addr=0x" + String(0x14 + 4 * index, radix: 16)
+    }
+
     /// The Radeon 9700 (Mac OS X 10.3-10.5), which needs its own OpenBIOS and boot properties.
     private var isRadeonR300Used: Bool {
         displays.contains { isRadeonR300($0) }
@@ -1684,7 +1697,11 @@ import Virtualization // for getting network interfaces
         // and that is often the virtio tablet the guest ignores.
         if isClassicMacNewWorld && !isRadeonUsed {
             f("-device")
-            f("virtio-tablet-pci")
+            "virtio-tablet-pci"
+            if isMacOS9Guest {
+                macOS9VirtioAddress(0)
+            }
+            f()
         }
         if isClassicMacM68K {
             f("-device")
@@ -1891,7 +1908,7 @@ import Virtualization // for getting network interfaces
             // UTM Clipboard (Mac OS 9 extension) on a VirtIO console port named like
             // VirtualIntelMac's: classicvirtio's .VirtioSerial driver opens it by that name
             f("-device")
-            f("virtio-serial-pci")
+            f("virtio-serial-pci,\(macOS9VirtioAddress(1))")
             f("-chardev")
             f("spiceport,name=org.vim.clipboard,id=vimclipboard")
             f("-device")
@@ -1953,6 +1970,9 @@ import Virtualization // for getting network interfaces
                 "virtio-9p-pci"
             }
             "fsdev=virtfs0"
+            if isMacOS9Guest {
+                macOS9VirtioAddress(2)
+            }
             if isClassicMacM68K || isClassicMacNewWorld {
                 "mount_tag=share_1"
             } else {
