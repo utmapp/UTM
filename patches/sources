@@ -55,7 +55,7 @@ LLVM15_SRC="https://github.com/llvm/llvm-project/releases/download/llvmorg-15.0.
 DXMT_REPO="https://github.com/utmapp/dxmt.git"
 DXMT_COMMIT="1fe2e752c98207518a99c9322482f63ebb9f0232"
 D3DMETAL_REPO="https://github.com/utmapp/d3dmetal-native.git"
-D3DMETAL_COMMIT="af1ee1710711fadff41dead87960d0f1336c1047"
+D3DMETAL_COMMIT="8877fbbd297777728039686906537d01d2690b07"
 
 # Decompiled Hypervisor for iOS
 HYPERVISOR_REPO="https://github.com/utmapp/Hypervisor.git"
