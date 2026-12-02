@@ -82,6 +82,22 @@ if [ -n "$SDK" ]; then
   echo "$SDK_SHA  $WORK/sdk.tar.xz" | shasum -a 256 -c - >/dev/null \
     || { echo "$SDK SDK checksum mismatch" >&2; exit 1; }
   tar -xf "$WORK/sdk.tar.xz" -C "$WORK"
+  if [ "$SDK" = 10.6 ]; then
+    # The 10.6 SDK's kext libraries predate 8-byte member alignment, which today's ld requires
+    # for 64-bit members ("64-bit mach-o not 8-byte aligned"). Repack their x86_64 members
+    # unchanged with today's libtool.
+    for lib in libkmod.a libkmodc++.a; do
+      L="$WORK/MacOSX10.6.sdk/usr/lib/$lib"; X="$WORK/repack-$lib"
+      mkdir -p "$X"
+      if lipo -info "$L" | grep -q "^Architectures in the fat file"; then
+        lipo "$L" -thin x86_64 -output "$X/thin.a"
+      else
+        cp "$L" "$X/thin.a"
+      fi
+      (cd "$X" && ar -x thin.a && rm thin.a)
+      libtool -static -o "$L" "$X"/*.o
+    done
+  fi
   if [ "$GUEST" = sierra ]; then
     # Sierra 10.12.4+ uses IOFramebuffer's reserved slot 1 for setGammaTable(..., syncToVBL);
     # the 10.12.0 SDK header still marks it unused. Declare it as the shipping kernel has it.
