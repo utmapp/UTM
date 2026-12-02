@@ -755,6 +755,13 @@ import Virtualization // for getting network interfaces
         isClassicMacNewWorld && isRadeonR300Used
     }
 
+    /// Mac OS 9 on a NewWorld Mac (mac99 without the Mac OS X Radeon 9700 profile): its text
+    /// clipboard goes through the UTM Clipboard extension (guest kit) on a VirtIO console port,
+    /// driven by the .VirtioSerial driver in the ppc-ndrvloader UTM passes.
+    var isMacOS9Guest: Bool {
+        isClassicMacNewWorld && !isRadeonR300Used
+    }
+
     /// The Radeon 9700 (Mac OS X 10.3-10.5), which needs its own OpenBIOS and boot properties.
     private var isRadeonR300Used: Bool {
         displays.contains { isRadeonR300($0) }
@@ -1879,6 +1886,16 @@ import Virtualization // for getting network interfaces
                 f("-device")
                 f("pci-serial,chardev=vimclipboard,addr=0x1e")
             }
+        }
+        if isMacOS9Guest && sharing.hasClipboardSharing && !isRemoteSpice {
+            // UTM Clipboard (Mac OS 9 extension) on a VirtIO console port named like
+            // VirtualIntelMac's: classicvirtio's .VirtioSerial driver opens it by that name
+            f("-device")
+            f("virtio-serial-pci")
+            f("-chardev")
+            f("spiceport,name=org.vim.clipboard,id=vimclipboard")
+            f("-device")
+            f("virtserialport,chardev=vimclipboard,name=org.vim.clipboard")
         }
         if isIntelMacPassthroughGuest && sharing.hasClipboardSharing && !isRemoteSpice {
             // VirtualIntelMac's text clipboard helper uses COM1 (/dev/cu.serial1) on these guests

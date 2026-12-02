@@ -543,6 +543,14 @@ extension UTMQemuVirtualMachine {
         let isIntelMacPassthroughGuest = await config.isIntelMacPassthroughGuest
         let isMacOSXPPCGuest = await config.isMacOSXPPCGuest
         let hasClipboardSharing = await config.sharing.hasClipboardSharing
+        let isMacOS9Guest = await config.isMacOS9Guest
+        if isMacOS9Guest && hasClipboardSharing, let ioService = interface as? UTMSpiceIO {
+            await MainActor.run {
+                let clipboard = UTMIntelMacClipboard(vm: self, ioService: ioService, isVirtio: true, isClassicMacOS: true)
+                clipboard.start()
+                self.intelMacClipboard = clipboard
+            }
+        }
         if (isIntelMacGuest || isMacOSXPPCGuest) && hasClipboardSharing, let ioService = interface as? UTMSpiceIO {
             // Mojave and later reach the helper over VirtIO; older guests over a serial port
             let isVirtio = isIntelMacGuest && !isIntelMacPassthroughGuest

@@ -36,6 +36,10 @@ import CocoaSpice
 ///   exchange `text` messages; `ping`/`pong` detect a helper that went away.
 /// Host text goes to the guest only while UTM is the active app, as in VirtualIntelMac.
 ///
+/// With `isClassicMacOS` the guest is Mac OS 9 and its helper is UTM Clipboard, a system extension
+/// in the guest kit speaking the same protocol on a VirtIO console port. Mac OS 9 has no agent to
+/// provision a token, so the extension says hello with a fixed one and nothing is provisioned.
+///
 /// With `isDisplayPowerOnly` the same helper runs as VirtualIntelMac's display power observer
 /// (Mojave and later, `org.vim.display`): it needs no logged-in user and only reports
 /// `display-power` changes, because the donated framebuffer drivers don't tell the host.
@@ -80,16 +84,23 @@ final class UTMIntelMacClipboard: NSObject {
     }
 
     private let isDisplayPowerOnly: Bool
+    /// Mac OS 9 guest: UTM Clipboard extension, fixed token, no provisioning.
+    private let isClassicMacOS: Bool
+    static let classicMacOSToken = "classic-mac-os"
     /// Called with `true` when the guest display sleeps and `false` when it wakes or the
     /// observer is lost (never leave the window dark on a stale state).
     private let displayPowerChanged: ((Bool) -> Void)?
     private var isGuestDisplaySleeping = false
 
-    init(vm: UTMQemuVirtualMachine, ioService: UTMSpiceIO, isVirtio: Bool, isDisplayPowerOnly: Bool = false, displayPowerChanged: ((Bool) -> Void)? = nil) {
+    init(vm: UTMQemuVirtualMachine, ioService: UTMSpiceIO, isVirtio: Bool, isClassicMacOS: Bool = false, isDisplayPowerOnly: Bool = false, displayPowerChanged: ((Bool) -> Void)? = nil) {
         self.vm = vm
         self.ioService = ioService
         self.transport = isVirtio ? "virtio-serial" : "isa-serial"
+        self.isClassicMacOS = isClassicMacOS
         self.isDisplayPowerOnly = isDisplayPowerOnly
+        if isClassicMacOS {
+            token = Self.classicMacOSToken
+        }
         self.displayPowerChanged = displayPowerChanged
     }
 
@@ -133,7 +144,9 @@ final class UTMIntelMacClipboard: NSObject {
         let deadline = handshakeDeadline
         port?.delegate = nil
         resetConnection()
-        if isAwaitingHello {
+        if isClassicMacOS {
+            // the extension says hello whenever it finds no host, with the fixed token
+        } else if isAwaitingHello {
             handshakeDeadline = newPort != nil ? Date(timeIntervalSinceNow: 30) : deadline
         } else {
             token = nil
@@ -161,7 +174,9 @@ final class UTMIntelMacClipboard: NSObject {
     private func fail() {
         logger.warning("Intel Mac clipboard\(isDisplayPowerOnly ? " (display power)" : ""): connection reset (\(transport))")
         resetConnection()
-        token = nil
+        if !isClassicMacOS {
+            token = nil
+        }
         retryAfter = Date(timeIntervalSinceNow: 60)
     }
 
@@ -174,6 +189,9 @@ final class UTMIntelMacClipboard: NSObject {
         if isAuthenticated {
             exchange()
             return
+        }
+        if isClassicMacOS {
+            return // nothing to provision: wait for the extension's hello
         }
         if let deadline = handshakeDeadline, deadline.timeIntervalSinceNow < 0 {
             logger.warning("Intel Mac clipboard: guest helper did not connect")
