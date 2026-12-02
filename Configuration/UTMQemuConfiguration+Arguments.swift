@@ -1316,7 +1316,15 @@ import Virtualization // for getting network interfaces
         #if WITH_USB
         let maxDevices = input.maximumUsbShare
         let buses = (maxDevices + 2) / 3
-        if input.usbBusSupport == .usb3_0 {
+        if isMacOS9Guest {
+            // Mac OS 9 drives only the machine's own OHCI controller: it has no
+            // EHCI, UHCI or xHCI driver, and an EHCI it cannot drive on a PCI
+            // interrupt line it shares with another device (mac99 has four for
+            // every slot) stops that device's interrupts being serviced, which
+            // hangs startup when it is the Radeon. Redirect USB devices to the
+            // OHCI bus, where Mac OS 9 can use them; QEMU adds a hub there when
+            // its ports run out.
+        } else if input.usbBusSupport == .usb3_0 {
             var controller = "qemu-xhci"
             if isPcCompatible {
                 controller = "nec-usb-xhci"
@@ -1342,7 +1350,11 @@ import Virtualization // for getting network interfaces
             f("-chardev")
             f("spicevmc,name=usbredir,id=usbredirchardev\(i)")
             f("-device")
-            f("usb-redir,chardev=usbredirchardev\(i),id=usbredirdev\(i),bus=usb-controller-\(i/3).0")
+            if isMacOS9Guest {
+                f("usb-redir,chardev=usbredirchardev\(i),id=usbredirdev\(i),bus=usb-bus.0")
+            } else {
+                f("usb-redir,chardev=usbredirchardev\(i),id=usbredirdev\(i),bus=usb-controller-\(i/3).0")
+            }
         }
         #endif
     }
