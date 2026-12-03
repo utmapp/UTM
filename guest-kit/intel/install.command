@@ -37,7 +37,7 @@ if [ -z "${UTM_KIT_TRACED:-}" ]; then
 fi
 set -e
 KIT=$(cd "$(dirname "$0")" && pwd)
-PAY="$PAY/$GUEST"
+PAY="$KIT/Payload/$GUEST"
 RES=/System/Library/Frameworks/OpenGL.framework/Versions/A/Resources
 ENG=$RES/GLEngine.bundle
 STOCK=$RES/GLEngineStock.bundle
@@ -46,7 +46,7 @@ STATE="/Library/Application Support/UTM Intel Guest Kit"
 BUILD=$(sw_vers -buildVersion)
 BACKUP="$STATE/OriginalGraphics/$BUILD/GLEngine"
 
-[ -f "$PAY/$GUEST/GLEngine" ] || { echo "This kit has no payload for $GUEST."; exit 1; }
+[ -f "$PAY/GLEngine" ] || { echo "This kit has no payload for $GUEST."; exit 1; }
 
 sha() { [ -f "$1" ] && /usr/bin/openssl dgst -sha256 "$1" | awk '{print $NF}'; }
 # The OpenCore disk holds only an EFI System Partition. Disk Arbitration has no
