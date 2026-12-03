@@ -13,7 +13,9 @@ only for the kernel it names (MinKernel/MaxKernel), or a setting the other guest
     kext signing) and amfi_get_out_of_my_way (El Capitan+) are ignored by kernels without them;
   * csr-active-config is ignored before El Capitan;
   * RebuildAppleMemoryMap (needed by Snow Leopard) and Mavericks' cleared boot background apply
-    to the whole disk.
+    to the whole disk; the rebuilt map takes SyncRuntimePermissions in place of
+    EnableWriteUnprotector, or 10.9+ (which map EFI runtime memory by its attributes) panic
+    with a kernel NX fault in AppleEFIRuntime.
 
 Leopard needs a 32-bit kernel scheme and another SMBIOS model for the whole disk: it keeps its
 own disk (VirtualIntelMac's script, --guest leopard). VirtualIntelMac's build-unified-efi.py
@@ -102,6 +104,11 @@ def main():
     if 'snowleopard' in guests:
         # Darwin 10's below-first_avail coalescing and its 250 ms TLB/lock deadline.
         config['Booter']['Quirks']['RebuildAppleMemoryMap'] = True
+        # OpenCore's pairing for a rebuilt map on firmware with a memory attributes table
+        # (UTM's edk2): without it EFI runtime code is mapped non-executable, and Mavericks
+        # and later panic (kernel NX fault) on their first runtime call (AppleEFINVRAM).
+        config['Booter']['Quirks']['SyncRuntimePermissions'] = True
+        config['Booter']['Quirks']['EnableWriteUnprotector'] = False
         add_boot_arg(config, 'slto_us=1000000')
     if 'yosemite' in guests:
         add_boot_arg(config, 'kext-dev-mode=1')
