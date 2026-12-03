@@ -1,0 +1,45 @@
+name: Intel guest kits
+# Builds the Mac OS X Intel guest kits (guest-kit/intel) from VirtualIntelMac's pinned sources:
+# one kit for 10.5-10.13 (one OpenCore disk for 10.6-10.13, Leopard's own disk, one GuestTools.iso)
+# and the Mojave kit (OpenCore disk + support disc). Nothing is built on
+# the host Mac; download the artifacts instead.
+on:
+  push:
+    branches: [ main ]
+    paths: [ 'guest-kit/**', .github/workflows/guest-kit.yml ]
+  workflow_dispatch:
+    inputs:
+      kits:
+        description: 'Space-separated: intel mojave'
+        default: 'intel mojave'
+
+jobs:
+  kits:
+    runs-on: macos-15
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: guest-kit
+      - name: Python 3.12+
+        run: |
+          python3 -c 'import sys; sys.exit(sys.version_info < (3, 12))' || brew install python@3.13
+      - name: Build
+        env:
+          KITS: ${{ inputs.kits || 'intel mojave' }}
+        run: |
+          set -e
+          OUT="$RUNNER_TEMP/kits"; mkdir -p "$OUT"
+          for k in $KITS; do
+            case "$k" in
+              intel)  ./guest-kit/intel/build-kit.sh "$OUT/intel" ;;
+              mojave) ./guest-kit/intel/build-mojave-kit.sh "$OUT/mojave" ;;
+              *) echo "unknown kit $k" >&2; exit 1 ;;
+            esac
+          done
+          ls -lR "$OUT" | head -100
+      - uses: actions/upload-artifact@v4
+        with:
+          name: guest-kits
+          path: ${{ runner.temp }}/kits
+          if-no-files-found: error
