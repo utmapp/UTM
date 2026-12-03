@@ -343,6 +343,11 @@ import Virtualization // for getting network interfaces
                         "vgamem_mb=\(radeonVramMib)"
                         "renderer=metal"
                         "romfile=" // no ROM, OpenFirmware properties are set in boot-command
+                        if let size = radeonPanelSize {
+                            // the NDRV lists this size and smaller ones of its shape
+                            "xres=\(size.0)"
+                            "yres=\(size.1)"
+                        }
                     } else if isClassicMacAccelDisplay(display) {
                         // the PVMAC OpenGL stream lives in VRAM and needs at least 16 MiB
                         "vgamem_mb=\(max(displays[0].vgaRamMib ?? 0, Self.classicMacAccelMinVramMib))"
@@ -387,6 +392,11 @@ import Virtualization // for getting network interfaces
                     }
                     #endif
                 }
+            }
+            if displays.contains(where: { isClassicMacAccelDisplay($0) }), let size = classicMacVGABootSize {
+                // qemu_vga.ndrv lists the boot size and smaller ones of its shape
+                f("-g")
+                f("\(size.0)x\(size.1)x32")
             }
         }
     }
@@ -470,6 +480,21 @@ import Virtualization // for getting network interfaces
 
     /// Smallest VRAM for the Mac OS 9 OpenGL stream (QEMU's PVMAC_GL_MIN_VRAM).
     private static let classicMacAccelMinVramMib = 16
+
+    /// Mac OS on the VGA card (Mac OS X 10.0-10.1, Mac OS 9): start at the host screen's size in
+    /// points, below the notch, so a mode fills it 1:1 in full screen. Kept within half the video
+    /// memory (two pages) and the shape kept. A `-g` in the user's arguments wins.
+    private var classicMacVGABootSize: (Int, Int)? {
+        guard userArgumentsGraphicSize == nil, let host = hostFullScreenPixelSize else {
+            return nil
+        }
+        let vramMib = max(displays.first?.vgaRamMib ?? 0, Self.classicMacAccelMinVramMib)
+        var width = Double(host.0 / host.2), height = Double(host.1 / host.2)
+        let fit = min(1, (Double(vramMib * 1024 * 1024 / 2) / (width * height * 4)).squareRoot())
+        width *= fit
+        height *= fit
+        return (Int(width) & ~7, Int(height) & ~1)
+    }
 
     /// Mac OS 9 / Mac OS X PowerPC VGA with the accelerated qemu_vga.ndrv (hardware cursor, OpenGL stream).
     private func isClassicMacAccelDisplay(_ display: UTMQemuConfigurationDisplay) -> Bool {
@@ -674,13 +699,33 @@ import Virtualization // for getting network interfaces
         displays.contains { isRadeonR100($0) }
     }
 
-    /// Resolution the guest starts in: the host's full-screen size in points, capped to what
-    /// the card's EDID should offer; 1024x768 when unknown.
+    /// Resolution the guest starts in: the size the user asked for with `-g` (so the
+    /// firmware, the card's preferred mode and the mode Mac OS 9 saved all agree from
+    /// power-on to the desktop), else the host's full-screen size in points, below the
+    /// notch; 1024x768 when unknown. A Radeon 7000 drives at most 2048x1536: a larger
+    /// screen gets the largest size of its shape within that.
     private var radeonR100InitialSize: (Int, Int) {
+        if let size = userArgumentsGraphicSize {
+            return size
+        }
         guard let host = hostFullScreenPixelSize else {
             return (1024, 768)
         }
-        return (min(host.0 / host.2, 1600) & ~1, min(host.1 / host.2, 1200) & ~1)
+        var width = Double(host.0 / host.2), height = Double(host.1 / host.2)
+        let fit = min(1, 2048 / width, 1536 / height)
+        width *= fit
+        height *= fit
+        // CRTC widths are whole 8-pixel characters
+        return (Int(width) & ~7, Int(height) & ~1)
+    }
+
+    /// Tiger and Leopard have no HiDPI: the host screen in points, below the notch, so a
+    /// mode fills it 1:1 in full screen on any Mac.
+    private var radeonPanelSize: (Int, Int)? {
+        guard let host = hostFullScreenPixelSize else {
+            return nil
+        }
+        return (host.0 / host.2, host.1 / host.2)
     }
 
     private func isRadeon(_ display: UTMQemuConfigurationDisplay) -> Bool {
@@ -715,6 +760,20 @@ import Virtualization // for getting network interfaces
     /// (e.g. `-usbdevice tablet`), so UTM must not add a second one.
     private var userArgumentsAddTablet: Bool {
         qemu.additionalArguments.contains { $0.string.contains("tablet") }
+    }
+
+    /// Width and height of a `-g WxH[xD]` in the user's own arguments.
+    private var userArgumentsGraphicSize: (Int, Int)? {
+        for argument in qemu.additionalArguments {
+            let words = argument.string.split(separator: " ").map(String.init)
+            for (i, word) in words.enumerated() where word == "-g" && i + 1 < words.count {
+                let parts = words[i + 1].split(separator: "x").compactMap { Int($0) }
+                if parts.count >= 2, parts[0] > 0, parts[1] > 0 {
+                    return (parts[0], parts[1])
+                }
+            }
+        }
+        return nil
     }
 
     private var isClassicMacNewWorld: Bool {
@@ -1554,7 +1613,15 @@ import Virtualization // for getting network interfaces
         #if WITH_USB
         let maxDevices = input.maximumUsbShare
         let buses = (maxDevices + 2) / 3
-        if input.usbBusSupport == .usb3_0 {
+        if isMacOS9Guest {
+            // Mac OS 9 drives only the machine's own OHCI controller: it has no
+            // EHCI, UHCI or xHCI driver, and an EHCI it cannot drive on a PCI
+            // interrupt line it shares with another device (mac99 has four for
+            // every slot) stops that device's interrupts being serviced, which
+            // hangs startup when it is the Radeon. Redirect USB devices to the
+            // OHCI bus, where Mac OS 9 can use them; QEMU adds a hub there when
+            // its ports run out.
+        } else if input.usbBusSupport == .usb3_0 {
             var controller = "qemu-xhci"
             if isPcCompatible {
                 controller = "nec-usb-xhci"
@@ -1580,7 +1647,11 @@ import Virtualization // for getting network interfaces
             f("-chardev")
             f("spicevmc,name=usbredir,id=usbredirchardev\(i)")
             f("-device")
-            f("usb-redir,chardev=usbredirchardev\(i),id=usbredirdev\(i),bus=usb-controller-\(i/3).0")
+            if isMacOS9Guest {
+                f("usb-redir,chardev=usbredirchardev\(i),id=usbredirdev\(i),bus=usb-bus.0")
+            } else {
+                f("usb-redir,chardev=usbredirchardev\(i),id=usbredirdev\(i),bus=usb-controller-\(i/3).0")
+            }
         }
         #endif
     }
