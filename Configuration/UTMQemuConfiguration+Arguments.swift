@@ -492,8 +492,9 @@ import Virtualization // for getting network interfaces
 
     /// Resolution the guest starts in: the size the user asked for with `-g` (so the
     /// firmware, the card's preferred mode and the mode Mac OS 9 saved all agree from
-    /// power-on to the desktop), else the host's full-screen size in points, capped to
-    /// what the card's EDID should offer; 1024x768 when unknown.
+    /// power-on to the desktop), else the host's full-screen size in points, below the
+    /// notch; 1024x768 when unknown. A Radeon 7000 drives at most 2048x1536: a larger
+    /// screen gets the largest size of its shape within that.
     private var radeonR100InitialSize: (Int, Int) {
         if let size = userArgumentsGraphicSize {
             return size
@@ -501,7 +502,12 @@ import Virtualization // for getting network interfaces
         guard let host = hostFullScreenPixelSize else {
             return (1024, 768)
         }
-        return (min(host.0 / host.2, 1600) & ~1, min(host.1 / host.2, 1200) & ~1)
+        var width = Double(host.0 / host.2), height = Double(host.1 / host.2)
+        let fit = min(1, 2048 / width, 1536 / height)
+        width *= fit
+        height *= fit
+        // CRTC widths are whole 8-pixel characters
+        return (Int(width) & ~7, Int(height) & ~1)
     }
 
     /// Tiger and Leopard have no HiDPI: the host screen in points, below the notch, so a
