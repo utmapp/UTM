@@ -16,6 +16,8 @@
 
 import Foundation
 #if os(macOS)
+import CoreGraphics // host display size
+import AppKit // NSScreen safe area (notch)
 import Virtualization // for getting network interfaces
 #endif
 
@@ -165,8 +167,16 @@ import Virtualization // for getting network interfaces
         iommuArguments // must come before the devices it serves
         spiceArguments
         boardArguments // before other PCI devices, so they keep the board's own slots
-        networkArguments
-        displayArguments
+        if isRadeonUsed {
+            // The Radeon must sit in slot 0xE (its OpenBIOS and boot-command
+            // expect /pci@f2000000/QEMU,VGA@e). Emit it before the NIC so an
+            // auto-placed sungem cannot take that slot first.
+            displayArguments
+            networkArguments
+        } else {
+            networkArguments
+            displayArguments
+        }
         serialArguments
         cpuArguments
         machineArguments
@@ -176,6 +186,11 @@ import Virtualization // for getting network interfaces
             usbArguments
         }
         otherInputsArguments
+        if isRadeonR300Used {
+            // Also reaches a tablet added by the user's own arguments.
+            f("-global")
+            f("usb-tablet.abs-scale=\(Self.macOSXTabletScale)")
+        }
         drivesArguments
         sharingArguments
         miscArguments
@@ -300,14 +315,43 @@ import Virtualization // for getting network interfaces
             f()
         } else {
             for display in displays {
-                if !shouldSkipDisplay(display) {
+                if isRadeonR100(display) {
+                    // QEMU's ati-vga in R100 mode; ATI's own Mac OS 9 drivers drive it
+                    let size = radeonR100InitialSize
+                    f("-device")
+                    "ati-vga"
+                    "id=ati0"
+                    "model=r100"
+                    "vgamem_mb=\(display.vgaRamMib ?? Self.radeonR100DefaultVramMib)"
+                    "romfile=" // OpenBIOS (openbios-ppc-r100-retail) builds the device node
+                    "guest_hwcursor=off"
+                    "xres=\(size.0)"
+                    "yres=\(size.1)"
+                    "refresh_rate=60000"
+                    f()
+                } else if !shouldSkipDisplay(display) {
                     f("-device")
                     filterDisplayIfRemote(display.hardware)
-                    if let vgaRamSize = displays[0].vgaRamMib {
+                    if isRadeon(display) {
+                        // slot e matches the OpenFirmware path in the boot-command below
+                        "addr=e.0"
+                        "vgamem_mb=\(radeonVramMib)"
+                        "renderer=metal"
+                        "romfile=" // no ROM, OpenFirmware properties are set in boot-command
+                        if let size = radeonPanelSize {
+                            // the NDRV lists this size and smaller ones of its shape
+                            "xres=\(size.0)"
+                            "yres=\(size.1)"
+                        }
+                    } else if let vgaRamSize = displays[0].vgaRamMib {
                         "vgamem_mb=\(vgaRamSize)"
                     }
                     if display.hardware.rawValue.lowercased().contains("vga") && isClassicMacNewWorld {
                         "edid=on"
+                    }
+                    if isClassicMacAccelDisplay(display) {
+                        // hardware cursor for the bundled Mac OS 9 qemu_vga.ndrv
+                        "mac-accel=on"
                     }
                     if display.isGLSupported && isVulkanSupported {
                         "hostmem=8G"
@@ -327,13 +371,69 @@ import Virtualization // for getting network interfaces
                     f()
                 }
             }
+            if displays.contains(where: { isClassicMacAccelDisplay($0) }), let size = classicMacVGABootSize {
+                // qemu_vga.ndrv lists the boot size and smaller ones of its shape
+                f("-g")
+                f("\(size.0)x\(size.1)x32")
+            } else if isRadeonR100Used, userArgumentsGraphicSize == nil {
+                // OpenBIOS draws the startup screen at -g and publishes it as the boot mode;
+                // without it Mac OS 9 starts at QEMU's 800x600 before ATI's driver sets the
+                // Radeon's size.
+                let size = radeonR100InitialSize
+                f("-g")
+                f("\(size.0)x\(size.1)x32")
+            }
         }
+    }
+
+    /// Mac OS on the VGA card (Mac OS X 10.0-10.1, Mac OS 9): start at the host screen's size in
+    /// points, below the notch, so a mode fills it 1:1 in full screen. Kept within half the video
+    /// memory (two pages) and the shape kept. A `-g` in the user's arguments wins.
+    private var classicMacVGABootSize: (Int, Int)? {
+        guard userArgumentsGraphicSize == nil, let host = hostFullScreenPixelSize else {
+            return nil
+        }
+        let vramMib = max(displays.first?.vgaRamMib ?? 0, Self.classicMacAccelMinVramMib)
+        var width = Double(host.0 / host.2), height = Double(host.1 / host.2)
+        let fit = min(1, (Double(vramMib * 1024 * 1024 / 2) / (width * height * 4)).squareRoot())
+        width *= fit
+        height *= fit
+        return (Int(width) & ~7, Int(height) & ~1)
+    }
+
+    /// Mac OS 9 / Mac OS X PowerPC VGA with the accelerated qemu_vga.ndrv (hardware cursor).
+    private func isClassicMacAccelDisplay(_ display: UTMQemuConfigurationDisplay) -> Bool {
+        display.hardware.rawValue == "VGA" && isClassicMacNewWorld
     }
 
     private var isGLSupported: Bool {
         displays.contains { display in
             display.isGLSupported
         }
+    }
+
+    /// Pixel size of a full-screen window on the host's main display, and its backing scale.
+    /// On a Mac with a notch, full-screen windows stay below it, so the notch strip is left out.
+    /// Even sizes.
+    private var hostFullScreenPixelSize: (Int, Int, Int)? {
+        #if os(macOS)
+        guard let mode = CGDisplayCopyDisplayMode(CGMainDisplayID()), mode.width > 0, mode.height > 0 else {
+            return nil
+        }
+        let scale = mode.pixelWidth > mode.width ? 2 : 1
+        var notch = 0
+        if #available(macOS 12, *), let screen = NSScreen.screens.first {
+            notch = Int(screen.safeAreaInsets.top.rounded(.up))
+        }
+        let pixelWidth = mode.pixelWidth & ~1
+        let pixelHeight = (mode.pixelHeight * (mode.height - notch) / mode.height) & ~1
+        guard pixelWidth >= 640, pixelHeight >= 400 else {
+            return nil
+        }
+        return (pixelWidth, pixelHeight, scale)
+        #else
+        return nil
+        #endif
     }
 
     private var rendererBackend: UTMQEMURendererBackend {
@@ -393,6 +493,105 @@ import Virtualization // for getting network interfaces
 
     private var isClassicMacM68K: Bool {
         system.architecture == .m68k && system.target.rawValue == QEMUTarget_m68k.q800.rawValue
+    }
+
+    private static let radeonR300DefaultVramMib = 128
+
+    private func isRadeonR300(_ display: UTMQemuConfigurationDisplay) -> Bool {
+        isClassicMacNewWorld && display.hardware.rawValue == QEMUDisplayDevice_ppc.ati_radeon_9700.rawValue
+    }
+
+    /// The Radeon 9000 (RV250) for Mac OS X 10.2 Jaguar, which has no R300 driver.
+    private func isRadeonRV250(_ display: UTMQemuConfigurationDisplay) -> Bool {
+        isClassicMacNewWorld && display.hardware.rawValue == QEMUDisplayDevice_ppc.ati_radeon_9000.rawValue
+    }
+
+    private static let radeonR100DefaultVramMib = 32
+
+    /// The Radeon 7000 (R100) for Mac OS 9: ati-vga with ATI's own drivers, no qemu_vga NDRV.
+    private func isRadeonR100(_ display: UTMQemuConfigurationDisplay) -> Bool {
+        isClassicMacNewWorld && display.hardware.rawValue == QEMUDisplayDevice_ppc.ati_radeon_7000.rawValue
+    }
+
+    private var isRadeonR100Used: Bool {
+        displays.contains { isRadeonR100($0) }
+    }
+
+    /// Resolution the guest starts in: the size the user asked for with `-g` (so the
+    /// firmware, the card's preferred mode and the mode Mac OS 9 saved all agree from
+    /// power-on to the desktop), else the host's full-screen size in points, below the
+    /// notch; 1024x768 when unknown. A Radeon 7000 drives at most 2048x1536: a larger
+    /// screen gets the largest size of its shape within that.
+    private var radeonR100InitialSize: (Int, Int) {
+        if let size = userArgumentsGraphicSize {
+            return size
+        }
+        guard let host = hostFullScreenPixelSize else {
+            return (1024, 768)
+        }
+        var width = Double(host.0 / host.2), height = Double(host.1 / host.2)
+        let fit = min(1, 2048 / width, 1536 / height)
+        width *= fit
+        height *= fit
+        // CRTC widths are whole 8-pixel characters
+        return (Int(width) & ~7, Int(height) & ~1)
+    }
+
+    /// Tiger and Leopard have no HiDPI: the host screen in points, below the notch, so a
+    /// mode fills it 1:1 in full screen on any Mac.
+    private var radeonPanelSize: (Int, Int)? {
+        guard let host = hostFullScreenPixelSize else {
+            return nil
+        }
+        return (host.0 / host.2, host.1 / host.2)
+    }
+
+    private func isRadeon(_ display: UTMQemuConfigurationDisplay) -> Bool {
+        isRadeonR300(display) || isRadeonRV250(display)
+    }
+
+    private var isRadeonRV250Used: Bool {
+        displays.contains { isRadeonRV250($0) }
+    }
+
+    /// Either Radeon: both take slot 0xE, the hardware-cursor NDRV and the Mac OS X NVRAM layout.
+    private var isRadeonUsed: Bool {
+        displays.contains { isRadeon($0) }
+    }
+
+    /// The Radeon 9700 (Mac OS X 10.3-10.5), which needs its own OpenBIOS and boot properties.
+    private var isRadeonR300Used: Bool {
+        displays.contains { isRadeonR300($0) }
+    }
+
+    private var radeonVramMib: Int {
+        displays.first.flatMap { $0.vgaRamMib } ?? Self.radeonR300DefaultVramMib
+    }
+
+    /// An installed Mac OS X 10.4 stretches USB tablet input by about 1.1775
+    /// about the screen centre, so the guest cursor drifts away from the host
+    /// pointer (which UTM draws itself with the Radeon's hardware cursor).
+    /// QEMU's usb-tablet `abs-scale` undoes it (1/10000 units).
+    private static let macOSXTabletScale = 11775
+
+    /// True when the user's own QEMU arguments already add a USB tablet
+    /// (e.g. `-usbdevice tablet`), so UTM must not add a second one.
+    private var userArgumentsAddTablet: Bool {
+        qemu.additionalArguments.contains { $0.string.contains("tablet") }
+    }
+
+    /// Width and height of a `-g WxH[xD]` in the user's own arguments.
+    private var userArgumentsGraphicSize: (Int, Int)? {
+        for argument in qemu.additionalArguments {
+            let words = argument.string.split(separator: " ").map(String.init)
+            for (i, word) in words.enumerated() where word == "-g" && i + 1 < words.count {
+                let parts = words[i + 1].split(separator: "x").compactMap { Int($0) }
+                if parts.count >= 2, parts[0] > 0, parts[1] > 0 {
+                    return (parts[0], parts[1])
+                }
+            }
+        }
+        return nil
     }
 
     private var isClassicMacNewWorld: Bool {
@@ -653,7 +852,13 @@ import Virtualization // for getting network interfaces
             if system.isForceMulticore {
                 "thread=multi"
             }
-            let tbSize = system.effectiveJitCacheSizeMib
+            var tbSize = system.effectiveJitCacheSizeMib
+            if system.jitCacheSize == 0 && isClassicMacNewWorld {
+                // Mac OS X PPC fills a few hundred MiB with translated code on
+                // boot and desktop alone; a full cache throws everything away and
+                // translates it again (ppc-osx-vgpu: 1 GiB lasted ~45 min incl. Doom 3).
+                tbSize = max(tbSize, 1024)
+            }
             "tb-size=\(tbSize)"
             #if WITH_JIT
             // use mirror mapping when we don't have JIT entitlements
@@ -706,6 +911,13 @@ import Virtualization // for getting network interfaces
         }
         if isClassicMacNewWorld {
             properties = properties.appendingDefaultPropertyName("via", value: "pmu")
+            if isRadeonUsed {
+                // the Radeon's hardware cursor is driven by this NDRV
+                properties = properties.appendingDefaultPropertyName("ndrv", value: "qemu_vga_hwc.ndrv")
+                // NVRAM layout Mac OS X can read: nvram and bless (the last
+                // step of an install) fail without it
+                properties = properties.appendingDefaultPropertyName("osx-nvram", value: "on")
+            }
         }
         return properties
     }
@@ -750,6 +962,19 @@ import Virtualization // for getting network interfaces
             declrom
             f()
         }
+        if isRadeonUsed {
+            if !hasCustomBios {
+                // only the OpenBIOS VGA table (the card's PCI ID) differs
+                f("-bios")
+                f(isRadeonRV250Used ? "openbios-ppc-rv250" : "openbios-ppc-r300")
+            }
+            f("-global")
+            f("uni-north-pci.agp-capable=on")
+        }
+        if isRadeonR100Used && !hasCustomBios {
+            f("-bios")
+            f("openbios-ppc-r100-retail")
+        }
         if isClassicMacNewWorld {
             let ndrvloader = resourceURL.appendingPathComponent("ppc-ndrvloader")
             f("-device")
@@ -759,7 +984,17 @@ import Virtualization // for getting network interfaces
             ndrvloader
             f()
             f("-prom-env")
-            f("boot-command=init-program go")
+            if isRadeonRV250Used {
+                // Jaguar's driver only needs the VRAM size.
+                let vramBytes = String(radeonVramMib * 1024 * 1024, radix: 16)
+                f(#"boot-command=" /pci@f2000000/QEMU,VGA@e" ['] find-device catch 0= if h# \#(vramBytes) encode-int " VRAM,totalsize" property device-end then init-program go"#)
+            } else if isRadeonR300Used {
+                // The Mac OS X driver finds the card through these OpenFirmware properties.
+                let vramBytes = String(radeonVramMib * 1024 * 1024, radix: 16)
+                f(#"boot-command=" /pci@f2000000/QEMU,VGA@e" ['] find-device catch 0= if h# \#(vramBytes) encode-int " VRAM,totalsize" property " ATY,R300" encode-string " model" property " 113-A06500-124" encode-string " ATY,Rom#" property " 109-A06501-00" encode-string " ATY,Card#" property " 1.88" encode-string " ATY,Fcode" property device-end then init-program go"#)
+            } else {
+                f("boot-command=init-program go")
+            }
         }
         f("-m")
         system.memorySize
@@ -1113,6 +1348,11 @@ import Virtualization // for getting network interfaces
         if !isClassicMacNewWorld {
             f("-device")
             f("usb-tablet,bus=usb-bus.0")
+        } else if isRadeonR300Used && !userArgumentsAddTablet {
+            // Mac OS X has no virtio-input driver, so give it a USB tablet
+            // for the uncaptured (absolute) mouse mode.
+            f("-device")
+            f("usb-tablet,bus=usb-bus.0")
         }
         if !qemu.hasPS2Controller {
             f("-device")
@@ -1123,7 +1363,15 @@ import Virtualization // for getting network interfaces
         #if WITH_USB
         let maxDevices = input.maximumUsbShare
         let buses = (maxDevices + 2) / 3
-        if input.usbBusSupport == .usb3_0 {
+        if isMacOS9Guest {
+            // Mac OS 9 drives only the machine's own OHCI controller: it has no
+            // EHCI, UHCI or xHCI driver, and an EHCI it cannot drive on a PCI
+            // interrupt line it shares with another device (mac99 has four for
+            // every slot) stops that device's interrupts being serviced, which
+            // hangs startup when it is the Radeon. Redirect USB devices to the
+            // OHCI bus, where Mac OS 9 can use them; QEMU adds a hub there when
+            // its ports run out.
+        } else if input.usbBusSupport == .usb3_0 {
             var controller = "qemu-xhci"
             if isPcCompatible {
                 controller = "nec-usb-xhci"
@@ -1149,13 +1397,21 @@ import Virtualization // for getting network interfaces
             f("-chardev")
             f("spicevmc,name=usbredir,id=usbredirchardev\(i)")
             f("-device")
-            f("usb-redir,chardev=usbredirchardev\(i),id=usbredirdev\(i),bus=usb-controller-\(i/3).0")
+            if isMacOS9Guest {
+                f("usb-redir,chardev=usbredirchardev\(i),id=usbredirdev\(i),bus=usb-bus.0")
+            } else {
+                f("usb-redir,chardev=usbredirchardev\(i),id=usbredirdev\(i),bus=usb-controller-\(i/3).0")
+            }
         }
         #endif
     }
 
     @QEMUArgumentBuilder private var otherInputsArguments: [QEMUArgument] {
-        if isClassicMacNewWorld {
+        // Mac OS X (the Radeon 9700 guests) has no virtio-input driver and uses
+        // the USB tablet. A second absolute device there would break the
+        // uncaptured mouse: UTM selects the first absolute mouse QEMU lists,
+        // and that is often the virtio tablet the guest ignores.
+        if isClassicMacNewWorld && !isRadeonUsed {
             f("-device")
             f("virtio-tablet-pci")
         }
