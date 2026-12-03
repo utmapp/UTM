@@ -371,7 +371,27 @@ import Virtualization // for getting network interfaces
                     f()
                 }
             }
+            if displays.contains(where: { isClassicMacAccelDisplay($0) }), let size = classicMacVGABootSize {
+                // qemu_vga.ndrv lists the boot size and smaller ones of its shape
+                f("-g")
+                f("\(size.0)x\(size.1)x32")
+            }
         }
+    }
+
+    /// Mac OS on the VGA card (Mac OS X 10.0-10.1, Mac OS 9): start at the host screen's size in
+    /// points, below the notch, so a mode fills it 1:1 in full screen. Kept within half the video
+    /// memory (two pages) and the shape kept. A `-g` in the user's arguments wins.
+    private var classicMacVGABootSize: (Int, Int)? {
+        guard userArgumentsGraphicSize == nil, let host = hostFullScreenPixelSize else {
+            return nil
+        }
+        let vramMib = max(displays.first?.vgaRamMib ?? 0, Self.classicMacAccelMinVramMib)
+        var width = Double(host.0 / host.2), height = Double(host.1 / host.2)
+        let fit = min(1, (Double(vramMib * 1024 * 1024 / 2) / (width * height * 4)).squareRoot())
+        width *= fit
+        height *= fit
+        return (Int(width) & ~7, Int(height) & ~1)
     }
 
     /// Mac OS 9 / Mac OS X PowerPC VGA with the accelerated qemu_vga.ndrv (hardware cursor).
