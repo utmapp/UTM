@@ -224,6 +224,12 @@ download_all () {
     clone $MESA_REPO $MESA_COMMIT
     clone $MOLTENVK_REPO $MOLTENVK_COMMIT
     clone_moltenvk_dependences $MOLTENVK_REPO
+    if [ "$PLATFORM" == "macos" ]; then
+        clone $SHADERC_REPO $SHADERC_COMMIT
+        # shaderc keeps glslang/SPIRV-Tools/SPIRV-Headers revisions in DEPS
+        (cd "$BUILD_DIR/$(basename $SHADERC_REPO)" && retry python3 utils/git-sync-deps)
+        clone $SPIRV_CROSS_REPO $SPIRV_CROSS_COMMIT
+    fi
     download $LLVM15_SRC
     clone $DXMT_REPO $DXMT_COMMIT
     clone $D3DMETAL_REPO $D3DMETAL_COMMIT
@@ -798,10 +804,27 @@ build_qemu_dependencies () {
         VIRGL_RENDER_SERVER_MODE="thread"
     fi
     meson_darwin_build $VIRGLRENDERER_REPO -Dtests=false -Dcheck-gl-errors=false -Dvenus=true -Dneptune=true -Dvulkan-dload=false -Drender-server-mode="$VIRGL_RENDER_SERVER_MODE"
+    # Shader compilers for the ATI Radeon device (macOS only), static so that
+    # the app does not depend on anything outside the sysroot
+    if [ "$PLATFORM" == "macos" ]; then
+        build_shader_compilers
+    fi
     # Hypervisor for iOS
     if [ "$PLATFORM" == "ios" ] || [ "$PLATFORM" == "ios_simulator" ]; then
         build_hypervisor
     fi
+}
+
+build_shader_compilers () {
+    cmake_build $SPIRV_CROSS_REPO -DSPIRV_CROSS_STATIC=On -DSPIRV_CROSS_SHARED=Off -DSPIRV_CROSS_CLI=Off -DSPIRV_CROSS_ENABLE_TESTS=Off -DSPIRV_CROSS_ENABLE_C_API=On
+    cmake_build $SHADERC_REPO -DSHADERC_SKIP_TESTS=On -DSHADERC_SKIP_EXAMPLES=On -DSHADERC_SKIP_EXECUTABLES=On -DSHADERC_SKIP_COPYRIGHT_CHECK=On -DSHADERC_ENABLE_WERROR_COMPILE=Off -DSPIRV_SKIP_TESTS=On -DSPIRV_SKIP_EXECUTABLES=On -DENABLE_GLSLANG_BINARIES=Off -DBUILD_TESTING=Off -DSKIP_GLSLANG_INSTALL=On -DSKIP_SPIRV_TOOLS_INSTALL=On -DSPIRV_HEADERS_SKIP_INSTALL=On
+    # QEMU links only libshaderc_combined.a (it embeds glslang and SPIRV-Tools).
+    # Drop the rest of the install: its shared libraries would end up in the app
+    # and its headers would shadow MoltenVK's own SPIRV copies.
+    rm -rf "$PREFIX/include/glslang" "$PREFIX/include/spirv-tools" "$PREFIX"/lib/cmake/glslang "$PREFIX"/lib/cmake/SPIRV-Tools*
+    rm -f "$PREFIX"/lib/libshaderc_shared* "$PREFIX/lib/libshaderc.a" "$PREFIX"/lib/libglslang*.a "$PREFIX"/lib/libSPIRV*.a "$PREFIX"/lib/libSPIRV*.dylib
+    rm -f "$PREFIX/lib/libGenericCodeGen.a" "$PREFIX/lib/libMachineIndependent.a" "$PREFIX/lib/libOSDependent.a"
+    rm -f "$PREFIX/lib/pkgconfig/shaderc.pc" "$PREFIX/lib/pkgconfig/shaderc_static.pc" "$PREFIX"/lib/pkgconfig/SPIRV-Tools*.pc
 }
 
 build_spice_client () {
@@ -929,6 +952,140 @@ build_d3d_drivers () {
         # empty placeholder file
         $CC -dynamiclib -x c /dev/null -o "$PREFIX/lib/libd3dmetal-native.dylib"
     fi
+}
+
+# Intel Mac OS X guest support from VirtualIntelMacOnAppleSilicon (MIT), pinned:
+# the PassthroughOpenGL host executor for vmware-svga,passthrough-opengl-bridge=on
+# and the Hybrid Hypervisor engine linked into qemu-system-x86_64 (LC_HVDBT=1).
+# Both are built unchanged with VIM's own scripts, plus the QEMU tree's
+# vim-vram-memory.h and vim-display-inprocess.patch (in-process memory and
+# display handoff for the sandboxed launcher). Skipped when the QEMU tree
+# does not carry the matching device/engine code.
+VIM_PASSTHROUGH_OPENGL_REPO="https://github.com/nfzerox/VirtualIntelMacOnAppleSilicon.git"
+VIM_PASSTHROUGH_OPENGL_COMMIT="2861da9e265e557aef90319e4451487ed1fed553"
+fetch_vim_sources () {
+    VIM_DIR="$(cd "${BUILD_DIR:?}" && pwd)/vim-passthrough-opengl"
+    if [ -d "$VIM_DIR/Source" ]; then
+        return
+    fi
+    rm -rf "$VIM_DIR"
+    mkdir -p "$VIM_DIR"
+    (
+        cd "$VIM_DIR"
+        git init -q
+        git remote add origin "$VIM_PASSTHROUGH_OPENGL_REPO"
+        git sparse-checkout set Source/PassthroughOpenGL Source/scripts Source/prebuilt/PassthroughOpenGL/common \
+            Source/vendor/qemu/include/hw/display Source/vendor/qemu/hw/display Source/vendor/source/VMsvga2 Source/probes Source/tools \
+            Source/HybridHypervisor
+        git fetch -q --depth 1 --filter=blob:none origin "$VIM_PASSTHROUGH_OPENGL_COMMIT"
+        git checkout -q FETCH_HEAD
+    )
+}
+
+HVDBT_BUILD_FLAGS=
+build_vim_hybrid_hypervisor () {
+    if [ "$PLATFORM" != "macos" ] || [ "$ARCH" != "arm64" ] || [ ! -f "$QEMU_DIR/target/i386/tcg/system/hvdbt.c" ]; then
+        return
+    fi
+    echo "${GREEN}Building Hybrid Hypervisor engine...${NC}"
+    fetch_vim_sources
+    # VIM's build.sh targets arm64-apple-macosx11.0 itself; keep our cross flags out
+    env -u CFLAGS -u CPPFLAGS -u CXXFLAGS -u OBJCFLAGS -u LDFLAGS -u CC -u CXX -u OBJCC \
+        zsh "$VIM_DIR/Source/HybridHypervisor/build.sh" release --library-only
+    HVDBT_BUILD_FLAGS="--hvdbt-engine=$VIM_DIR/Source/HybridHypervisor"
+}
+
+build_vim_passthrough_opengl () {
+    if [ "$PLATFORM" != "macos" ] || [ ! -f "$QEMU_DIR/hw/display/vim-vram-memory.h" ]; then
+        return
+    fi
+    echo "${GREEN}Building PassthroughOpenGL host executor...${NC}"
+    fetch_vim_sources
+    DIR="$VIM_DIR"
+    cp "$QEMU_DIR/hw/display/vim-vram-memory.h" "$DIR/Source/vendor/qemu/hw/display/vim-vram-memory.h"
+    if [ -f "$QEMU_DIR/hw/display/vim-display-inprocess.patch" ]; then
+        # QEMU owns the display in-process; fail if the patch no longer applies
+        if ! patch -d "$DIR" -R --dry-run -s -f -p1 < "$QEMU_DIR/hw/display/vim-display-inprocess.patch" >/dev/null 2>&1; then
+            patch -d "$DIR" --dry-run -p1 < "$QEMU_DIR/hw/display/vim-display-inprocess.patch"
+            patch -d "$DIR" -p1 < "$QEMU_DIR/hw/display/vim-display-inprocess.patch"
+        fi
+    fi
+    if [ -f "$QEMU_DIR/hw/display/vim-packed-vertex.patch" ]; then
+        # packed vertex formats (INT_2_10_10_10_REV), as in the Mojave guest GL pair
+        if ! patch -d "$DIR" -R --dry-run -s -f -p1 < "$QEMU_DIR/hw/display/vim-packed-vertex.patch" >/dev/null 2>&1; then
+            patch -d "$DIR" -p1 < "$QEMU_DIR/hw/display/vim-packed-vertex.patch"
+        fi
+    fi
+    # newer Xcode warnings must not fail the pinned sources
+    sed -i '' "s/'-Werror',//" "$DIR/Source/scripts/build-opengl-host.py"
+    python3 "$DIR/Source/scripts/build-opengl-host.py" --output "$DIR/out"
+    cp "$DIR/out/libVIMPassthroughOpenGLHost.dylib" "$PREFIX/lib/libVIMPassthroughOpenGLHost.dylib"
+}
+
+# VirtualIntelMac's out-of-process Intel PVG helper (scripts/build-pvg-oop-helper): an x86_64
+# binary QEMU spawns under Rosetta for apple-gfx-pci on Intel Mac guests; only system frameworks
+build_pvg_helper () {
+    if [ "$PLATFORM" != "macos" ] || [ "$ARCH" != "arm64" ] || [ ! -f "$QEMU_DIR/hw/display/apple-gfx-helper.m" ]; then
+        return
+    fi
+    echo "${GREEN}Building PVG out-of-process helper...${NC}"
+    mkdir -p "$PREFIX/bin"
+    env -u CFLAGS -u CPPFLAGS -u OBJCFLAGS -u LDFLAGS xcrun clang -arch x86_64 -mmacosx-version-min=11.0 -O2 \
+        -I "$QEMU_DIR/hw/display" -I "$QEMU_DIR/hw/display/compat" \
+        -framework Foundation -framework Metal -framework CoreGraphics \
+        "$QEMU_DIR/hw/display/apple-gfx-helper.m" "$QEMU_DIR/hw/display/apple-gfx-legacy-shadow.m" \
+        "$QEMU_DIR/hw/display/compat/PVGHostAIRRepair.m" -o "$PREFIX/bin/apple-gfx-helper"
+    install_pvg_donor
+}
+
+# The helper's Apple donors, shipped inside the app as VirtualIntelMac does (Runtime/Donor):
+# the ParavirtualizedGraphics binary that still speaks the Intel guest protocol, and Mojave's
+# GPUCompiler libLLVM (shader repair). Extracted with VIM's own SHA-256 checked
+# extract_host_inputs from its checked-in archive. The app copies $PREFIX/pvg-donor to
+# Contents/Resources/pvg-donor; UTM points PVG_OOP_DONOR / PVG_HOST_AIR_LLVM there.
+install_pvg_donor () {
+    echo "${GREEN}Extracting PVG host donors...${NC}"
+    fetch_vim_sources
+    local py=""
+    for c in python3.14 python3.13 python3.12 python3; do
+        local p
+        p=$(command -v "$c" || true)
+        if [ -n "$p" ] && "$p" -c 'import sys; sys.exit(sys.version_info < (3, 12))'; then py=$p; break; fi
+    done
+    if [ -z "$py" ]; then
+        echo "${RED}Python 3.12 or newer is required for the PVG donor extraction${NC}"
+        exit 1
+    fi
+    local stage
+    stage="$(cd "$BUILD_DIR" && pwd)/pvg-donor-stage"
+    rm -rf "$stage" "$PREFIX/pvg-donor"
+    mkdir -p "$stage/vendor" "$stage/host"
+    for f in apple-silicon-host-inputs.tar.gz apple-silicon-SHA256SUMS; do
+        git -C "$VIM_DIR" show "$VIM_PASSTHROUGH_OPENGL_COMMIT:Source/vendor/$f" > "$stage/vendor/$f"
+    done
+    "$py" -I - "$VIM_DIR/Source/scripts/package-app-runtime.py" "$stage" "$stage/host" <<'PY'
+import hashlib, sys, tarfile
+from pathlib import Path
+script, src, dest = sys.argv[1], Path(sys.argv[2]), Path(sys.argv[3])
+code = Path(script).read_text()
+start = code.index('def extract_host_inputs'); end = code.index('\ndef ', start + 1)
+g = {'tarfile': tarfile, 'hashlib': hashlib}
+exec(code[start:end], g)
+print('PVG donor sha256', g['extract_host_inputs'](src, dest))
+PY
+    local pvg llvm d
+    # the whole framework (its Resources hold default.metallib), as VIM's copytree does
+    pvg=$(find "$stage/host" -type d -name ParavirtualizedGraphics.framework | head -1)
+    llvm=$(find "$stage/host" -path '*GPUCompiler.framework/Versions/31001/Libraries/libLLVM.dylib' -type f | head -1)
+    if [ -z "$pvg" ] || [ -z "$llvm" ]; then
+        echo "${RED}PVG host donor archive layout not recognised${NC}"
+        exit 1
+    fi
+    d="$PREFIX/pvg-donor/System/Library"
+    mkdir -p "$d/Frameworks" "$d/PrivateFrameworks/GPUCompiler.framework/Versions/31001/Libraries"
+    ditto "$pvg" "$d/Frameworks/ParavirtualizedGraphics.framework"
+    cp "$llvm" "$d/PrivateFrameworks/GPUCompiler.framework/Versions/31001/Libraries/libLLVM.dylib"
+    rm -rf "$stage"
 }
 
 fixup_all () {
@@ -1196,10 +1353,13 @@ mkdir -p "$PREFIX/Frameworks"
 copy_private_headers
 build_pkg_config
 build_qemu_dependencies
-build $QEMU_DIR --cross-prefix="" $QEMU_PLATFORM_BUILD_FLAGS $QEMU_DEBUG_FLAGS
+build_vim_hybrid_hypervisor
+build $QEMU_DIR --cross-prefix="" $QEMU_PLATFORM_BUILD_FLAGS $QEMU_DEBUG_FLAGS $HVDBT_BUILD_FLAGS
 build_spice_client
 build_vulkan_drivers
 build_d3d_drivers
+build_vim_passthrough_opengl
+build_pvg_helper
 fixup_all
 remove_shared_gst_plugins # another hack...
 echo "${GREEN}All done!${NC}"
