@@ -375,6 +375,13 @@ import Virtualization // for getting network interfaces
                 // qemu_vga.ndrv lists the boot size and smaller ones of its shape
                 f("-g")
                 f("\(size.0)x\(size.1)x32")
+            } else if isRadeonR100Used, userArgumentsGraphicSize == nil {
+                // OpenBIOS draws the startup screen at -g and publishes it as the boot mode;
+                // without it Mac OS 9 starts at QEMU's 800x600 before ATI's driver sets the
+                // Radeon's size.
+                let size = radeonR100InitialSize
+                f("-g")
+                f("\(size.0)x\(size.1)x32")
             }
         }
     }
