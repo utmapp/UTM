@@ -4,10 +4,23 @@
 #   GLEngine.bundle/GLEngine + libVIMPassthroughOpenGL.dylib  <- PassthroughOpenGL engine
 #   GLEngineStock.bundle/GLEngineStock                       <- Apple's original engine (software fallback)
 #   /System/Library/Extensions/VMsvga2GA.plugin                <- 2D acceleration plugin
-#   VirtualIntelMac's display-density agent (Mavericks): 2x mode after a window resize
+#   VirtualIntelMac's display-density agent (where the guest has one): 2x mode after a window resize
+# One kit for Mac OS X 10.5 Leopard and 10.6 Snow Leopard ... 10.13 High Sierra: it installs the
+# payload of the running OS (Payload/<guest>/).
 # Usage: double-click (asks for your password), or: sudo sh Install.command [--uninstall]
-GUEST=@GUEST@
-VERSION=@VERSION@
+case "$(sw_vers -productVersion)" in
+  10.5|10.5.*)   GUEST=leopard ;;
+  10.6|10.6.*)   GUEST=snowleopard ;;
+  10.7|10.7.*)   GUEST=lion ;;
+  10.8|10.8.*)   GUEST=mountainlion ;;
+  10.9|10.9.*)   GUEST=mavericks ;;
+  10.10|10.10.*) GUEST=yosemite ;;
+  10.11|10.11.*) GUEST=elcapitan ;;
+  10.12|10.12.*) GUEST=sierra ;;
+  10.13|10.13.*) GUEST=highsierra ;;
+  *) echo "This kit is for Mac OS X 10.5 to 10.13 on Intel; this Mac runs $(sw_vers -productVersion)."
+     echo "Mac OS X 10.14 Mojave and later use the Mojave kit."; exit 1 ;;
+esac
 
 if [ "$(id -u)" != 0 ]; then
   echo "Administrator password needed to install the graphics drivers."
@@ -24,6 +37,7 @@ if [ -z "${UTM_KIT_TRACED:-}" ]; then
 fi
 set -e
 KIT=$(cd "$(dirname "$0")" && pwd)
+PAY="$PAY/$GUEST"
 RES=/System/Library/Frameworks/OpenGL.framework/Versions/A/Resources
 ENG=$RES/GLEngine.bundle
 STOCK=$RES/GLEngineStock.bundle
@@ -32,10 +46,7 @@ STATE="/Library/Application Support/UTM Intel Guest Kit"
 BUILD=$(sw_vers -buildVersion)
 BACKUP="$STATE/OriginalGraphics/$BUILD/GLEngine"
 
-case "$(sw_vers -productVersion)" in
-  "$VERSION"|"$VERSION".*) ;;
-  *) echo "This kit is for Mac OS X $VERSION ($GUEST); this Mac runs $(sw_vers -productVersion)."; exit 1 ;;
-esac
+[ -f "$PAY/$GUEST/GLEngine" ] || { echo "This kit has no payload for $GUEST."; exit 1; }
 
 sha() { [ -f "$1" ] && /usr/bin/openssl dgst -sha256 "$1" | awk '{print $NF}'; }
 # The OpenCore disk holds only an EFI System Partition. Disk Arbitration has no
@@ -145,7 +156,7 @@ fi
 # 1. Keep Apple's original engine: once in our backup folder, and as GLEngineStock
 #    (VirtualIntelMac's GLEngine falls back to it for software rendering).
 CUR=$(sha "$ENG/GLEngine")
-OURS=$(sha "$KIT/Payload/GLEngine")
+OURS=$(sha "$PAY/GLEngine")
 [ -n "$CUR" ] || { echo "GLEngine is missing from $ENG"; exit 1; }
 if [ ! -f "$BACKUP" ]; then
   mkdir -p "$(dirname "$BACKUP")"
@@ -164,43 +175,46 @@ mkdir -p "$STOCK"
 cp "$BACKUP" "$STOCK/GLEngineStock"
 chmod 755 "$STOCK/GLEngineStock"
 
-# 2. 2D plugin.
+# 2. 2D plugin (the guests VirtualIntelMac ships one for).
+if [ -d "$PAY/VMsvga2GA.plugin" ]; then
 mkdir -p "$GA/Contents/MacOS"
-cp "$KIT/Payload/VMsvga2GA.plugin/Contents/Info.plist" "$GA/Contents/Info.plist"
-cp "$KIT/Payload/VMsvga2GA.plugin/Contents/MacOS/VMsvga2GA" "$GA/Contents/MacOS/VMsvga2GA"
+cp "$PAY/VMsvga2GA.plugin/Contents/Info.plist" "$GA/Contents/Info.plist"
+cp "$PAY/VMsvga2GA.plugin/Contents/MacOS/VMsvga2GA" "$GA/Contents/MacOS/VMsvga2GA"
 chmod 644 "$GA/Contents/Info.plist"; chmod 755 "$GA/Contents/MacOS/VMsvga2GA"
+fi
 
 # 3. Dependency first, public engine last (same order as VirtualIntelMac).
-cp "$KIT/Payload/libVIMPassthroughOpenGL.dylib" "$ENG/libVIMPassthroughOpenGL.dylib"
-cp "$KIT/Payload/GLEngine" "$ENG/GLEngine"
+cp "$PAY/libVIMPassthroughOpenGL.dylib" "$ENG/libVIMPassthroughOpenGL.dylib"
+cp "$PAY/GLEngine" "$ENG/GLEngine"
 chmod 755 "$ENG/libVIMPassthroughOpenGL.dylib" "$ENG/GLEngine"
-chown -R root:wheel "$GA" "$STOCK" "$ENG/GLEngine" "$ENG/libVIMPassthroughOpenGL.dylib"
+[ -d "$GA" ] && chown -R root:wheel "$GA"
+chown -R root:wheel "$STOCK" "$ENG/GLEngine" "$ENG/libVIMPassthroughOpenGL.dylib"
 
 [ "$(sha "$ENG/GLEngine")" = "$OURS" ] || { echo "Verification failed: GLEngine"; exit 1; }
-[ "$(sha "$ENG/libVIMPassthroughOpenGL.dylib")" = "$(sha "$KIT/Payload/libVIMPassthroughOpenGL.dylib")" ] || { echo "Verification failed: libVIMPassthroughOpenGL"; exit 1; }
+[ "$(sha "$ENG/libVIMPassthroughOpenGL.dylib")" = "$(sha "$PAY/libVIMPassthroughOpenGL.dylib")" ] || { echo "Verification failed: libVIMPassthroughOpenGL"; exit 1; }
 
 # 4. Display-density agent (only in kits whose guest has one).
-if [ -f "$KIT/Payload/opengl-display-agent" ]; then
+if [ -f "$PAY/opengl-display-agent" ]; then
   mkdir -p "$AGENT_DIR"
-  cp "$KIT/Payload/opengl-display-agent" "$AGENT_DIR/opengl-display-agent"
-  cp "$KIT/Payload/com.virtualintelmac.opengl-display.plist" "$AGENT_PLIST"
+  cp "$PAY/opengl-display-agent" "$AGENT_DIR/opengl-display-agent"
+  cp "$PAY/com.virtualintelmac.opengl-display.plist" "$AGENT_PLIST"
   chown root:wheel "$AGENT_DIR/opengl-display-agent" "$AGENT_PLIST"
   chmod 755 "$AGENT_DIR/opengl-display-agent"; chmod 644 "$AGENT_PLIST"
-  [ "$(sha "$AGENT_DIR/opengl-display-agent")" = "$(sha "$KIT/Payload/opengl-display-agent")" ] || {
+  [ "$(sha "$AGENT_DIR/opengl-display-agent")" = "$(sha "$PAY/opengl-display-agent")" ] || {
     echo "Verification failed: display agent"; exit 1; }
 fi
 
 # 5. Guest agent + clipboard helper (UTM's Clipboard Sharing). The agent answers UTM on
 #    COM2; UTM asks it to start the clipboard helper in the logged-in user's session.
-if [ -f "$KIT/Payload/opengl-guest-agent" ]; then
+if [ -f "$PAY/opengl-guest-agent" ]; then
   mkdir -p "$AGENT_DIR"
   for f in opengl-guest-agent guest-clipboard; do
-    cp "$KIT/Payload/$f" "$AGENT_DIR/$f"
+    cp "$PAY/$f" "$AGENT_DIR/$f"
     chown root:wheel "$AGENT_DIR/$f"; chmod 755 "$AGENT_DIR/$f"
-    [ "$(sha "$AGENT_DIR/$f")" = "$(sha "$KIT/Payload/$f")" ] || { echo "Verification failed: $f"; exit 1; }
+    [ "$(sha "$AGENT_DIR/$f")" = "$(sha "$PAY/$f")" ] || { echo "Verification failed: $f"; exit 1; }
   done
   launchctl unload "$GUEST_AGENT_PLIST" 2>/dev/null || true
-  cp "$KIT/Payload/com.utmapp.intel-guest-agent.plist" "$GUEST_AGENT_PLIST"
+  cp "$PAY/com.utmapp.intel-guest-agent.plist" "$GUEST_AGENT_PLIST"
   chown root:wheel "$GUEST_AGENT_PLIST"; chmod 644 "$GUEST_AGENT_PLIST"
   launchctl load "$GUEST_AGENT_PLIST" 2>/dev/null || true
 fi

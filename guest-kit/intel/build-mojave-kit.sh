@@ -3,6 +3,7 @@
 #
 # Builds, from VirtualIntelMacOnAppleSilicon (MIT) at a pinned commit, with its own
 # packaging scripts (nothing is compiled):
+#   EFI.img            - VirtualIntelMac's Mojave OpenCore disk (its vendored BOOT.img, GPT).
 #   MojaveSupport.iso  - VirtualIntelMac's Mojave guest support disc (graphics payload,
 #                        guest-macho/-prepare/-install tools) plus Install.command.
 #                        Its GL engine pair carries UTM's packed-vertex fix
@@ -52,7 +53,7 @@ git -C "$WORK/vim" checkout -q "$VIM_COMMIT" -- \
   Source/prebuilt/PassthroughOpenGL/mojave Source/prebuilt/tools Source/PassthroughOpenGL \
   Source/vendor/source/VMsvga2 Source/vendor/qemu/include/hw/display Source/vendor/qemu/hw/display/vim-vram-memory.h \
   Source/probes/opengl-packet-journal.inc \
-  Source/VirtualIntelMac/Assets.xcassets/mojaveIcon.imageset/art.png LICENSE
+  Source/VirtualIntelMac/Assets.xcassets/mojaveIcon.imageset/art.png Source/vendor/app-firmware-inputs.tar.gz LICENSE
 SRC="$WORK/vim/Source"
 
 echo "==> Building the Mojave support disc (VirtualIntelMac package-app-guest-payloads.py)"
@@ -126,8 +127,14 @@ chmod 755 "$DISC/Clipboard/guest-clipboard"
 hdiutil makehybrid -quiet -hfs -iso -joliet -hfs-volume-name 'Virtual Intel Mac Support' \
   -o "$WORK/MojaveSupport.iso" "$DISC"
 
+# Mojave's OpenCore disk: VirtualIntelMac's vendored Mojave BOOT.img as the GPT EFI disk its
+# app boots (make-efi-disk.py, quiet). The fw_cfg runtime policy is VirtualIntelMac-app only.
+echo "==> Building Mojave's OpenCore disk (VirtualIntelMac make-efi-disk.py)"
+tar -xzf "$SRC/vendor/app-firmware-inputs.tar.gz" -C "$WORK" mojave/BOOT.img
+"$PY" -I "$SRC/scripts/make-efi-disk.py" "$WORK/mojave/BOOT.img" "$WORK/EFI.img" --quiet
+
 mkdir -p "$OUT"
-mv "$WORK/MojaveSupport.iso" "$OUT/"
+mv "$WORK/MojaveSupport.iso" "$WORK/EFI.img" "$OUT/"
 echo "$VIM_COMMIT" > "$OUT/VirtualIntelMac-commit.txt"
 echo "==> Done: $OUT"
 ls -l "$OUT"

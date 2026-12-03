@@ -1,5 +1,5 @@
 #!/bin/sh
-# UTM guest kit for Mac OS X 10.4 Tiger / 10.5 Leopard on PowerPC.
+# UTM guest kit for Mac OS X 10.2 to 10.5 on PowerPC (helpers on 10.4 Tiger / 10.5 Leopard).
 # Installs VirtualIntelMac's guest agent and text clipboard helper (MIT; UTM's PowerPC build),
 # used by UTM's Clipboard Sharing through two PCI serial ports UTM adds to these VMs.
 # Usage: double-click (asks for your password), or: sudo sh Install.command [--uninstall]
@@ -21,7 +21,12 @@ TOOLS="/Library/Application Support/Virtual Intel Mac/GuestTools"
 PLIST=/Library/LaunchDaemons/com.utmapp.ppc-guest-agent.plist
 case "$(sw_vers -productVersion)" in
   10.4|10.4.*|10.5|10.5.*) ;;
-  *) echo "This kit is for Mac OS X 10.4 or 10.5; this Mac runs $(sw_vers -productVersion)."; exit 1 ;;
+  10.2|10.2.*|10.3|10.3.*)
+    # The helpers reach UTM through two PCI serial ports; these releases have no driver for them.
+    echo "Mac OS X $(sw_vers -productVersion) has no PCI serial driver, which UTM's clipboard sharing"
+    echo "needs: there is nothing to install. The display and the hardware cursor need no install."
+    exit 0 ;;
+  *) echo "This kit is for Mac OS X 10.2 to 10.5 on PowerPC; this Mac runs $(sw_vers -productVersion)."; exit 1 ;;
 esac
 [ "$(uname -p)" = powerpc ] || { echo "This kit is for PowerPC Macs."; exit 1; }
 

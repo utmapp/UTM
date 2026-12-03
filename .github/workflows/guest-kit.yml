@@ -1,6 +1,7 @@
 name: Intel guest kits
 # Builds the Mac OS X Intel guest kits (guest-kit/intel) from VirtualIntelMac's pinned sources:
-# OpenCore disk + GuestTools.iso per guest, and the Mojave support disc. Nothing is built on
+# one kit for 10.5-10.13 (one OpenCore disk for 10.6-10.13, Leopard's own disk, one GuestTools.iso)
+# and the Mojave kit (OpenCore disk + support disc). Nothing is built on
 # the host Mac; download the artifacts instead.
 on:
   push:
@@ -8,14 +9,14 @@ on:
     paths: [ 'guest-kit/**', .github/workflows/guest-kit.yml ]
   workflow_dispatch:
     inputs:
-      guests:
-        description: 'Space-separated: snowleopard lion mountainlion mavericks yosemite elcapitan sierra highsierra mojave'
-        default: 'snowleopard mavericks mojave'
+      kits:
+        description: 'Space-separated: intel mojave'
+        default: 'intel mojave'
 
 jobs:
   kits:
     runs-on: macos-15
-    timeout-minutes: 90
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
         with:
@@ -25,16 +26,16 @@ jobs:
           python3 -c 'import sys; sys.exit(sys.version_info < (3, 12))' || brew install python@3.13
       - name: Build
         env:
-          GUESTS: ${{ inputs.guests || 'snowleopard mavericks mojave' }}
+          KITS: ${{ inputs.kits || 'intel mojave' }}
         run: |
           set -e
           OUT="$RUNNER_TEMP/kits"; mkdir -p "$OUT"
-          for g in $GUESTS; do
-            if [ "$g" = mojave ]; then
-              ./guest-kit/intel/build-mojave-kit.sh "$OUT/mojave"
-            else
-              ./guest-kit/intel/build-kit.sh "$g" "$OUT/intel-$g"
-            fi
+          for k in $KITS; do
+            case "$k" in
+              intel)  ./guest-kit/intel/build-kit.sh "$OUT/intel" ;;
+              mojave) ./guest-kit/intel/build-mojave-kit.sh "$OUT/mojave" ;;
+              *) echo "unknown kit $k" >&2; exit 1 ;;
+            esac
           done
           ls -lR "$OUT" | head -100
       - uses: actions/upload-artifact@v4
