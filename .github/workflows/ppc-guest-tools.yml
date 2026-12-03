@@ -46,7 +46,8 @@ jobs:
           echo "QemuMacDrivers run $RUN"
           gh run download "$RUN" -R "$DRIVERS_REPO" -n OpenGLLibrary-os9 -D "$RUNNER_TEMP/os9gl"
           gh run download "$RUN" -R "$DRIVERS_REPO" -n RAVELoader-os9 -D "$RUNNER_TEMP/os9rave"
-          find "$RUNNER_TEMP/os9gl" "$RUNNER_TEMP/os9rave" -type f
+          gh run download "$RUN" -R "$DRIVERS_REPO" -n UTMClipboard -D "$RUNNER_TEMP/os9clip"
+          find "$RUNNER_TEMP/os9gl" "$RUNNER_TEMP/os9rave" "$RUNNER_TEMP/os9clip" -type f
       - name: GuestTools.iso
         run: |
           set -e
@@ -66,12 +67,18 @@ jobs:
           python3 guest-kit/ppc/os9-3d/macbinary-to-hfs.py "$RBIN" "$GL/UTM RAVE Loader"
           cp "$RBIN" "$GL/UTM RAVE Loader.bin"
           cp guest-kit/ppc/os9-3d/ReadMe.txt "$GL/ReadMe.txt"
+          # Mac OS 9 clipboard: the UTM Clipboard system extension (type INIT)
+          CL="$ISO/Mac OS 9 Clipboard"; mkdir -p "$CL"
+          CBIN=$(find "$RUNNER_TEMP/os9clip" -name UTMClipboard.bin | head -1)
+          python3 guest-kit/ppc/os9-3d/macbinary-to-hfs.py "$CBIN" "$CL/UTM Clipboard"
+          cp "$CBIN" "$CL/UTM Clipboard.bin"
+          cp guest-kit/ppc/os9-clipboard/ReadMe.txt "$CL/ReadMe.txt"
           hdiutil makehybrid -quiet -hfs -iso -joliet -default-volume-name "UTM Guest Kit PPC" \
             -o "$RUNNER_TEMP/kit/GuestTools.iso" "$ISO"
           ls -la "$RUNNER_TEMP/kit"
           # best effort: confirm the HFS file kept its resource fork and type
           hdiutil attach -readonly -nobrowse -mountpoint "$RUNNER_TEMP/chk" "$RUNNER_TEMP/kit/GuestTools.iso" \
-            && { ls -lO@ "$RUNNER_TEMP/chk/Mac OS 9 3D" || true; xattr -l "$RUNNER_TEMP/chk/Mac OS 9 3D/OpenGLLibrary" "$RUNNER_TEMP/chk/Mac OS 9 3D/UTM RAVE Loader" || true; \
+            && { ls -lO@ "$RUNNER_TEMP/chk/Mac OS 9 3D" || true; xattr -l "$RUNNER_TEMP/chk/Mac OS 9 3D/OpenGLLibrary" "$RUNNER_TEMP/chk/Mac OS 9 3D/UTM RAVE Loader" "$RUNNER_TEMP/chk/Mac OS 9 Clipboard/UTM Clipboard" || true; \
                  hdiutil detach "$RUNNER_TEMP/chk" || true; } || echo "ISO verify skipped"
       - uses: actions/upload-artifact@v4
         with:
