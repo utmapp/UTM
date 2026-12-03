@@ -16,6 +16,9 @@
 
 import Foundation
 #if os(macOS)
+import CoreGraphics // host display size for the PassthroughOpenGL panel
+import AppKit // NSScreen safe area (notch) for the PassthroughOpenGL panel
+import Carbon.HIToolbox // physical keyboard layout for Intel Mac guests
 import Virtualization // for getting network interfaces
 #endif
 
@@ -165,8 +168,16 @@ import Virtualization // for getting network interfaces
         iommuArguments // must come before the devices it serves
         spiceArguments
         boardArguments // before other PCI devices, so they keep the board's own slots
-        networkArguments
-        displayArguments
+        if isRadeonUsed {
+            // The Radeon must sit in slot 0xE (its OpenBIOS and boot-command
+            // expect /pci@f2000000/QEMU,VGA@e). Emit it before the NIC so an
+            // auto-placed sungem cannot take that slot first.
+            displayArguments
+            networkArguments
+        } else {
+            networkArguments
+            displayArguments
+        }
         serialArguments
         cpuArguments
         machineArguments
@@ -176,6 +187,11 @@ import Virtualization // for getting network interfaces
             usbArguments
         }
         otherInputsArguments
+        if isRadeonR300Used {
+            // Also reaches a tablet added by the user's own arguments.
+            f("-global")
+            f("usb-tablet.abs-scale=\(Self.macOSXTabletScale)")
+        }
         drivesArguments
         sharingArguments
         miscArguments
@@ -300,14 +316,56 @@ import Virtualization // for getting network interfaces
             f()
         } else {
             for display in displays {
-                if !shouldSkipDisplay(display) {
+                if isIntelMacAppleGfxGuest && isDisplayAppleGfx(display), let mode = appleGfxInitialDisplayMode {
+                    // VirtualIntelMac's initial native mode (JSON: display-modes is an array property)
+                    f("-device")
+                    f("{\"driver\":\"apple-gfx-pci\",\"display-modes\":[\"\(mode)\"]}")
+                } else if isRadeonR100(display) {
+                    // QEMU's ati-vga in R100 mode; ATI's own Mac OS 9 drivers drive it
+                    let size = radeonR100InitialSize
+                    f("-device")
+                    "ati-vga"
+                    "id=ati0"
+                    "model=r100"
+                    "vgamem_mb=\(display.vgaRamMib ?? Self.radeonR100DefaultVramMib)"
+                    "romfile=" // OpenBIOS (openbios-ppc-r100-retail) builds the device node
+                    "guest_hwcursor=off"
+                    "xres=\(size.0)"
+                    "yres=\(size.1)"
+                    "refresh_rate=60000"
+                    f()
+                } else if !shouldSkipDisplay(display) {
                     f("-device")
                     filterDisplayIfRemote(display.hardware)
-                    if let vgaRamSize = displays[0].vgaRamMib {
+                    if isRadeon(display) {
+                        // slot e matches the OpenFirmware path in the boot-command below
+                        "addr=e.0"
+                        "vgamem_mb=\(radeonVramMib)"
+                        "renderer=metal"
+                        "romfile=" // no ROM, OpenFirmware properties are set in boot-command
+                        if let size = radeonPanelSize {
+                            // the NDRV lists this size and smaller ones of its shape
+                            "xres=\(size.0)"
+                            "yres=\(size.1)"
+                        }
+                    } else if isClassicMacAccelDisplay(display) {
+                        // the PVMAC OpenGL stream lives in VRAM and needs at least 16 MiB
+                        "vgamem_mb=\(max(displays[0].vgaRamMib ?? 0, Self.classicMacAccelMinVramMib))"
+                    } else if let vgaRamSize = displays[0].vgaRamMib, !isDisplayAppleGfx(display) {
                         "vgamem_mb=\(vgaRamSize)"
                     }
                     if display.hardware.rawValue.lowercased().contains("vga") && isClassicMacNewWorld {
                         "edid=on"
+                    }
+                    #if os(macOS)
+                    if display.hardware.rawValue == "vmware-svga" && display.isPassthroughOpenGL {
+                        // host executor ships as VIMPassthroughOpenGLHost.framework
+                        "passthrough-opengl-bridge=on"
+                    }
+                    #endif
+                    if isClassicMacAccelDisplay(display) {
+                        // hardware cursor for the bundled Mac OS 9 qemu_vga.ndrv
+                        "mac-accel=on"
                     }
                     if display.isGLSupported && isVulkanSupported {
                         "hostmem=8G"
@@ -325,15 +383,251 @@ import Virtualization // for getting network interfaces
                         "refresh_rate=\(refreshRate * 1000)"
                     }
                     f()
+                    #if os(macOS)
+                    if display.hardware.rawValue == "vmware-svga" && display.isPassthroughOpenGL {
+                        for global in passthroughOpenGLHostPanelGlobals(retina: display.isNativeResolution) {
+                            f("-global")
+                            f(global)
+                        }
+                    }
+                    #endif
                 }
+            }
+            if displays.contains(where: { isClassicMacAccelDisplay($0) }), let size = classicMacVGABootSize {
+                // qemu_vga.ndrv lists the boot size and smaller ones of its shape
+                f("-g")
+                f("\(size.0)x\(size.1)x32")
+            } else if isRadeonR100Used, userArgumentsGraphicSize == nil {
+                // OpenBIOS draws the startup screen at -g and publishes it as the boot mode;
+                // without it Mac OS 9 starts at QEMU's 800x600 before ATI's driver sets the
+                // Radeon's size.
+                let size = radeonR100InitialSize
+                f("-g")
+                f("\(size.0)x\(size.1)x32")
             }
         }
     }
 
     private var isGLSupported: Bool {
         displays.contains { display in
-            display.isGLSupported
+            display.isGLSupported || isDisplayPassthroughOpenGL(display)
         }
+    }
+
+    /// Physical layout of the host keyboard for QEMU's usb-kbd `apple-layout`
+    /// (VirtualIntelMac's VIMHostKeyboardLayout): ansi, iso or jis.
+    private static var hostKeyboardLayout: String {
+        #if os(macOS)
+        switch KBGetLayoutType(Int16(LMGetKbdType())) {
+        case PhysicalKeyboardLayoutType(kKeyboardISO): return "iso"
+        case PhysicalKeyboardLayoutType(kKeyboardJIS): return "jis"
+        default: return "ansi"
+        }
+        #else
+        return "ansi"
+        #endif
+    }
+
+    /// Mac OS X Intel guest on VMware SVGA with OpenGL passthrough (Snow Leopard … High Sierra).
+    var isIntelMacPassthroughGuest: Bool {
+        isIntelMacGuest && !isIntelMacAppleGfxGuest
+    }
+
+    /// Mac OS X Intel guest on the OpenGL passthrough card: gets VirtualIntelMac 2.2's
+    /// CPU profile, TCG fast paths and Hybrid Hypervisor.
+    var isIntelMacGuest: Bool {
+        #if os(macOS) && arch(arm64)
+        return system.architecture == .x86_64 && displays.contains { isDisplayPassthroughOpenGL($0) || isDisplayAppleGfx($0) }
+        #else
+        return false
+        #endif
+    }
+
+    /// Mac OS X Intel guest on the paravirtualized display (Mojave and later): VirtualIntelMac 2.2
+    /// runs the Intel guest protocol out of process, in its x86_64 `apple-gfx-helper` under Rosetta,
+    /// with Apple frameworks from the Intel guest kit.
+    private var isIntelMacAppleGfxGuest: Bool {
+        isIntelMacGuest && displays.contains { isDisplayAppleGfx($0) }
+    }
+
+    private func isDisplayAppleGfx(_ display: UTMQemuConfigurationDisplay) -> Bool {
+        display.hardware.rawValue == "apple-gfx-pci"
+    }
+
+    /// Apple donors the out-of-process helper loads, shipped inside the app (VirtualIntelMac's
+    /// Runtime/Donor), so nothing outside the bundle (such as the purgeable caches) can lose them.
+    private var appleGfxDonorURL: URL {
+        Bundle.main.resourceURL!.appendingPathComponent("pvg-donor", isDirectory: true)
+    }
+
+    /// Environment for the QEMU process, as VirtualIntelMac 2.2 sets it on Apple silicon.
+    var qemuEnvironment: [String: String] {
+        guard isIntelMacGuest else {
+            return classicMacAccelEnvironment
+        }
+        var environment = [
+            // TCG fast paths (each is opt-in in QEMU)
+            "PVG_TCG_TSO": "0", "PVG_TCG_LAZY_JMP_CACHE": "1", "PVG_TCG_KEEP_PHYS_TLB": "1",
+            "PVG_TCG_INLINE_JMP_CACHE": "1", "PVG_TCG_NATIVE_FP_FLAGS": "0",
+            "PVG_TCG_NATIVE_PACKED_FP": "1", "PVG_TCG_NATIVE_EXACT_FP": "1",
+            "PVG_TCG_ALTERNATE_LOOKUP": "1", "PVG_TCG_PCID_CONTEXTS": "1",
+            "PVG_TCG_CONTEXT_JMP_CACHE": "1", "PVG_TCG_FAST_PTW": "1",
+            "PVG_TCG_TLB_FLOOR_BITS": "12", "PVG_TCG_TLB_FLOOR_MASK": "4",
+            // Hybrid Hypervisor with its qualified baseline (falls back to TCG)
+            "LC_HVDBT": "1", "LC_HVDBT_KEEP_KPTI": "0", "LC_HVDBT_INLINE_SHR8": "0",
+            "LC_HVDBT_PTE_SAME64": "0", "LC_HVDBT_RETAIN_SHARED_DEAD": "0",
+            "LC_HVDBT_KEEPER_INACTIVE_GUARD": "0", "LC_HVDBT_PAGE_REP": "0",
+            "LC_HVDBT_PROFILE_SHIFT_HELPERS": "0", "LC_HVDBT_PROFILE_INVALIDATION": "0",
+            "LC_HVDBT_PROFILE_COMPILE_INPUTS": "0", "LC_HVDBT_MMU_OBSERVATIONS": "0",
+            "ENGINE_TRACE": "0",
+            // QEMU's exit status after a reset under -action reboot=shutdown
+            "QEMU_REBOOT_EXIT_STATUS": "75",
+        ].merging(appleGfxEnvironment) { $1 }
+        // guest RAM as POSIX shared memory: the sandbox allows names under the app group only
+        if let appGroup = appGroupIdentifier {
+            environment["QEMU_SHM_APP_GROUP"] = appGroup
+        }
+        return environment
+    }
+
+    /// Smallest VRAM for the Mac OS 9 OpenGL stream (QEMU's PVMAC_GL_MIN_VRAM).
+    private static let classicMacAccelMinVramMib = 16
+
+    /// Mac OS on the VGA card (Mac OS X 10.0-10.1, Mac OS 9): start at the host screen's size in
+    /// points, below the notch, so a mode fills it 1:1 in full screen. Kept within half the video
+    /// memory (two pages) and the shape kept. A `-g` in the user's arguments wins.
+    private var classicMacVGABootSize: (Int, Int)? {
+        guard userArgumentsGraphicSize == nil, let host = hostFullScreenPixelSize else {
+            return nil
+        }
+        let vramMib = max(displays.first?.vgaRamMib ?? 0, Self.classicMacAccelMinVramMib)
+        var width = Double(host.0 / host.2), height = Double(host.1 / host.2)
+        let fit = min(1, (Double(vramMib * 1024 * 1024 / 2) / (width * height * 4)).squareRoot())
+        width *= fit
+        height *= fit
+        return (Int(width) & ~7, Int(height) & ~1)
+    }
+
+    /// Mac OS 9 / Mac OS X PowerPC VGA with the accelerated qemu_vga.ndrv (hardware cursor, OpenGL stream).
+    private func isClassicMacAccelDisplay(_ display: UTMQemuConfigurationDisplay) -> Bool {
+        display.hardware.rawValue == "VGA" && isClassicMacNewWorld
+    }
+
+    /// The Mac OS 9 OpenGLLibrary reaches the host executor through the same in-process library
+    /// as the Intel guests.
+    private var classicMacAccelEnvironment: [String: String] {
+        #if os(macOS)
+        guard displays.contains(where: { isClassicMacAccelDisplay($0) }),
+              let frameworks = Bundle.main.privateFrameworksURL else {
+            return [:]
+        }
+        return ["VIM_PASSTHROUGH_OPENGL_INPROCESS_LIBRARY": frameworks.appendingPathComponent("VIMPassthroughOpenGLHost.framework/Versions/A/VIMPassthroughOpenGLHost").path]
+        #else
+        return [:]
+        #endif
+    }
+
+    /// VirtualIntelMac 2.2's out-of-process PVG settings (VIMSession.m).
+    private var appleGfxEnvironment: [String: String] {
+        guard isIntelMacAppleGfxGuest else {
+            return [:]
+        }
+        let helper = Bundle.main.bundleURL.appendingPathComponent("Contents/MacOS/apple-gfx-helper")
+        let donor = appleGfxDonorURL
+        var environment = [
+            "PVG_OOP_HELPER": helper.path,
+            "PVG_OOP_DONOR": donor.appendingPathComponent("System/Library/Frameworks/ParavirtualizedGraphics.framework/Versions/A/ParavirtualizedGraphics").path,
+            // panel capability, so the guest can offer HiDPI modes
+            "PVG_OOP_SCALE_FACTOR": "2", "PVG_APP_DISPLAY_SCALE": "2",
+            "PVG_PRESERVE_IOSURFACE": "1", "PVG_SHADOW_COALESCE": "1",
+            "PVG_SHADOW_MAX_CHUNK": "1048576", "PVG_SHADOW_TEXTURE_PAGING": "1",
+        ]
+        // the helper starts at this size (full screen below a notch), not the whole panel
+        if let mode = appleGfxInitialDisplayMode, let size = mode.split(separator: "@").first {
+            environment["PVG_OOP_INITIAL_SIZE"] = String(size)
+        }
+        // Mojave's Metal shaders need its own GPUCompiler to repair them (AIR); the kit installs it for Mojave
+        let llvm = donor.appendingPathComponent("System/Library/PrivateFrameworks/GPUCompiler.framework/Versions/31001/Libraries/libLLVM.dylib")
+        if FileManager.default.fileExists(atPath: llvm.path) {
+            environment["PVG_HOST_AIR_LLVM"] = llvm.path
+        }
+        // Mojave's OpenGL commands reach the PassthroughOpenGL executor through vim-gl-headless
+        if let frameworks = Bundle.main.privateFrameworksURL {
+            environment["VIM_PASSTHROUGH_OPENGL_INPROCESS_LIBRARY"] = frameworks.appendingPathComponent("VIMPassthroughOpenGLHost.framework/Versions/A/VIMPassthroughOpenGLHost").path
+        }
+        return environment
+    }
+
+    /// The OpenGL passthrough bridge presents host-rendered IOSurfaces as Metal
+    /// scanouts, which reach the client through the GL SPICE display.
+    #if os(macOS)
+    /// VirtualIntelMac's guest driver publishes one native panel; start it at the host display's
+    /// resolution (Retina: HiDPI). The boot panel is bounded to 2560x1600 (scale 2 needs at least
+    /// 2048x1536); a larger host size follows once the driver opts into large scanout.
+    /// The size is the full-screen area: on a Mac with a notch, full-screen windows stay below it,
+    /// so a panel that includes the notch strip would be letterboxed.
+    /// Retina Mode off (Snow Leopard, or 1x resolutions): passthrough-opengl-hidpi=off.
+    /// Placed before the user's arguments, so their own -global panel settings still win.
+    private func passthroughOpenGLHostPanelGlobals(retina: Bool) -> [String] {
+        let prefix = "vmware-svga.passthrough-opengl-"
+        let hidpi = retina ? [] : ["\(prefix)hidpi=off"]
+        guard let host = hostFullScreenPixelSize else {
+            return hidpi
+        }
+        let (pixelWidth, pixelHeight, scale) = host
+        var panelWidth = pixelWidth, panelHeight = pixelHeight
+        if pixelWidth > 2560 || pixelHeight > 1600 || (scale == 2 && (pixelWidth < 2048 || pixelHeight < 1536)) {
+            panelWidth = 2560
+            panelHeight = 1600
+        }
+        var globals = hidpi + ["\(prefix)panel-width=\(panelWidth)", "\(prefix)panel-height=\(panelHeight)", "\(prefix)ui-scale=\(scale)"]
+        if (panelWidth, panelHeight) != (pixelWidth, pixelHeight) {
+            globals += ["\(prefix)host-width=\(pixelWidth)", "\(prefix)host-height=\(pixelHeight)", "\(prefix)host-scale=\(scale)"]
+        }
+        return globals
+    }
+    #endif
+
+    /// Pixel size of a full-screen window on the host's main display, and its backing scale.
+    /// On a Mac with a notch, full-screen windows stay below it, so the notch strip is left out.
+    /// Even sizes, as VirtualIntelMac's display agent requires.
+    private var hostFullScreenPixelSize: (Int, Int, Int)? {
+        #if os(macOS)
+        guard let mode = CGDisplayCopyDisplayMode(CGMainDisplayID()), mode.width > 0, mode.height > 0 else {
+            return nil
+        }
+        let scale = mode.pixelWidth > mode.width ? 2 : 1
+        var notch = 0
+        if #available(macOS 12, *), let screen = NSScreen.screens.first {
+            notch = Int(screen.safeAreaInsets.top.rounded(.up))
+        }
+        let pixelWidth = mode.pixelWidth & ~1
+        let pixelHeight = (mode.pixelHeight * (mode.height - notch) / mode.height) & ~1
+        guard pixelWidth >= 640, pixelHeight >= 400 else {
+            return nil
+        }
+        return (pixelWidth, pixelHeight, scale)
+        #else
+        return nil
+        #endif
+    }
+
+    /// Mojave and later on apple-gfx-pci start at the host's full-screen size, as VirtualIntelMac
+    /// starts them at its window size, instead of QEMU's default 1920x1080, which doesn't fit a
+    /// full-screen window (on a notch Mac, the area below the notch) and gets letterboxed.
+    private var appleGfxInitialDisplayMode: String? {
+        guard let host = hostFullScreenPixelSize, host.0 <= 8192, host.1 <= 8192 else {
+            return nil
+        }
+        return "\(host.0)x\(host.1)@60"
+    }
+
+    private func isDisplayPassthroughOpenGL(_ display: UTMQemuConfigurationDisplay) -> Bool {
+        #if os(macOS)
+        return display.hardware.rawValue == "vmware-svga" && display.isPassthroughOpenGL
+        #else
+        return false
+        #endif
     }
 
     private var rendererBackend: UTMQEMURendererBackend {
@@ -393,6 +687,134 @@ import Virtualization // for getting network interfaces
 
     private var isClassicMacM68K: Bool {
         system.architecture == .m68k && system.target.rawValue == QEMUTarget_m68k.q800.rawValue
+    }
+
+    private static let radeonR300DefaultVramMib = 128
+
+    private func isRadeonR300(_ display: UTMQemuConfigurationDisplay) -> Bool {
+        isClassicMacNewWorld && display.hardware.rawValue == QEMUDisplayDevice_ppc.ati_radeon_9700.rawValue
+    }
+
+    /// The Radeon 9000 (RV250) for Mac OS X 10.2 Jaguar, which has no R300 driver.
+    private func isRadeonRV250(_ display: UTMQemuConfigurationDisplay) -> Bool {
+        isClassicMacNewWorld && display.hardware.rawValue == QEMUDisplayDevice_ppc.ati_radeon_9000.rawValue
+    }
+
+    private static let radeonR100DefaultVramMib = 32
+
+    /// The Radeon 7000 (R100) for Mac OS 9: ati-vga with ATI's own drivers, no qemu_vga NDRV.
+    private func isRadeonR100(_ display: UTMQemuConfigurationDisplay) -> Bool {
+        isClassicMacNewWorld && display.hardware.rawValue == QEMUDisplayDevice_ppc.ati_radeon_7000.rawValue
+    }
+
+    private var isRadeonR100Used: Bool {
+        displays.contains { isRadeonR100($0) }
+    }
+
+    /// Resolution the guest starts in: the size the user asked for with `-g` (so the
+    /// firmware, the card's preferred mode and the mode Mac OS 9 saved all agree from
+    /// power-on to the desktop), else the host's full-screen size in points, below the
+    /// notch; 1024x768 when unknown. A Radeon 7000 drives at most 2048x1536: a larger
+    /// screen gets the largest size of its shape within that.
+    private var radeonR100InitialSize: (Int, Int) {
+        if let size = userArgumentsGraphicSize {
+            return size
+        }
+        guard let host = hostFullScreenPixelSize else {
+            return (1024, 768)
+        }
+        var width = Double(host.0 / host.2), height = Double(host.1 / host.2)
+        let fit = min(1, 2048 / width, 1536 / height)
+        width *= fit
+        height *= fit
+        // CRTC widths are whole 8-pixel characters
+        return (Int(width) & ~7, Int(height) & ~1)
+    }
+
+    /// Tiger and Leopard have no HiDPI: the host screen in points, below the notch, so a
+    /// mode fills it 1:1 in full screen on any Mac.
+    private var radeonPanelSize: (Int, Int)? {
+        guard let host = hostFullScreenPixelSize else {
+            return nil
+        }
+        return (host.0 / host.2, host.1 / host.2)
+    }
+
+    private func isRadeon(_ display: UTMQemuConfigurationDisplay) -> Bool {
+        isRadeonR300(display) || isRadeonRV250(display)
+    }
+
+    private var isRadeonRV250Used: Bool {
+        displays.contains { isRadeonRV250($0) }
+    }
+
+    /// Either Radeon: both take slot 0xE, the hardware-cursor NDRV and the Mac OS X NVRAM layout.
+    private var isRadeonUsed: Bool {
+        displays.contains { isRadeon($0) }
+    }
+
+    /// Mac OS X 10.4/10.5 PowerPC guest (Radeon 9700): gets VirtualIntelMac's guest helpers
+    /// (PowerPC build in the guest kit) on two PCI serial ports. Tiger and Leopard name a QEMU
+    /// pci-serial /dev/cu.pci-serialNN, NN being the decimal PCI slot: the agent uses slot 0x1d
+    /// (pci-serial29), the clipboard 0x1e (pci-serial30). Slot 0x1f gets no interrupt in OpenBIOS.
+    /// Earlier releases have no PCI serial driver; the ports stay unused there.
+    var isMacOSXPPCGuest: Bool {
+        isClassicMacNewWorld && isRadeonR300Used
+    }
+
+    /// Mac OS 9 on a NewWorld Mac (mac99 without the Mac OS X Radeon 9700 profile): its text
+    /// clipboard goes through the UTM Clipboard extension (guest kit) on a VirtIO console port,
+    /// driven by the .VirtioSerial driver in the ppc-ndrvloader UTM passes.
+    var isMacOS9Guest: Bool {
+        isClassicMacNewWorld && !isRadeonR300Used
+    }
+
+    /// PCI slot for the n-th VirtIO device of a Mac OS 9 guest (tablet 0, console 1, 9p 2).
+    ///
+    /// mac99 has four PCI interrupt lines (pin A of slot s uses line s % 4), so devices share
+    /// them. Mac OS 9 keeps one handler per line: a driver installing its handler replaces the
+    /// one already there. Apple's drivers (USB, Ethernet, ATI) do not pass on interrupts that
+    /// are not theirs, so a VirtIO device sharing their line is never serviced and its level
+    /// interrupt fires for ever (boot hangs at "Starting Up"). The classicvirtio drivers do
+    /// pass them on, so all VirtIO devices go together on one line no Apple device uses:
+    /// slots 0x14, 0x18 and 0x1c, which the built-in and auto-placed devices never reach.
+    private func macOS9VirtioAddress(_ index: Int) -> String {
+        "addr=0x" + String(0x14 + 4 * index, radix: 16)
+    }
+
+    /// The Radeon 9700 (Mac OS X 10.3-10.5), which needs its own OpenBIOS and boot properties.
+    private var isRadeonR300Used: Bool {
+        displays.contains { isRadeonR300($0) }
+    }
+
+    private var radeonVramMib: Int {
+        displays.first.flatMap { $0.vgaRamMib } ?? Self.radeonR300DefaultVramMib
+    }
+
+    /// An installed Mac OS X 10.4 stretches USB tablet input by about 1.1775
+    /// about the screen centre, so the guest cursor drifts away from the host
+    /// pointer (which UTM draws itself with the Radeon's hardware cursor).
+    /// QEMU's usb-tablet `abs-scale` undoes it (1/10000 units).
+    private static let macOSXTabletScale = 11775
+
+    /// True when the user's own QEMU arguments already add a USB tablet
+    /// (e.g. `-usbdevice tablet`), so UTM must not add a second one.
+    private var userArgumentsAddTablet: Bool {
+        qemu.additionalArguments.contains { $0.string.contains("tablet") }
+    }
+
+    /// Width and height of a `-g WxH[xD]` in the user's own arguments.
+    private var userArgumentsGraphicSize: (Int, Int)? {
+        for argument in qemu.additionalArguments {
+            let words = argument.string.split(separator: " ").map(String.init)
+            for (i, word) in words.enumerated() where word == "-g" && i + 1 < words.count {
+                let parts = words[i + 1].split(separator: "x").compactMap { Int($0) }
+                if parts.count >= 2, parts[0] > 0, parts[1] > 0 {
+                    return (parts[0], parts[1])
+                }
+            }
+        }
+        return nil
     }
 
     private var isClassicMacNewWorld: Bool {
@@ -515,6 +937,11 @@ import Virtualization // for getting network interfaces
                 // ARM64 QEMU does not support "-cpu default" so we hard code a sensible default
                 f("-cpu")
                 f("cortex-a15")
+            } else if isIntelMacGuest {
+                // VirtualIntelMac 2.2's Penryn profile; TSC at 1.2 GHz (Snow Leopard's
+                // 64-bit commpage needs more than ~1 GHz)
+                f("-cpu")
+                f("Penryn,vendor=GenuineIntel,+sse4.2,+popcnt,+aes,+pclmulqdq,+pcid,tsc-frequency=1200000000,vmware-cpuid-freq=off")
             } else if system.architecture == .x86_64, let cpu = highestIntelCPUConfigurationForHost() {
                 f("-cpu")
                 f(cpu)
@@ -537,6 +964,18 @@ import Virtualization // for getting network interfaces
         "cores=\(emulatedCpuCount.0)"
         "threads=\(emulatedCpuCount.1/emulatedCpuCount.0)"
         f()
+        if isIntelMacGuest && system.target.rawValue.contains("q35") {
+            // route PIRQ F like VirtualIntelMac so Apple's 8254X driver keeps its link IRQ
+            f("-global")
+            f("ICH9-LPC.x-apic-pirq-f-native-only=on")
+        }
+        if isIntelMacGuest {
+            // a reset ends QEMU and UTM starts a new process, as VirtualIntelMac
+            // reboots: Hybrid Hypervisor would otherwise run the next boot's
+            // firmware on TCG with every RAM write tracked (minutes at the logo)
+            f("-action")
+            f("reboot=shutdown")
+        }
     }
     
     private static func sysctlIntRead(_ name: String) -> UInt64 {
@@ -563,6 +1002,9 @@ import Virtualization // for getting network interfaces
         let userCpu = system.cpuCount
         if userCpu > 0 || hostPhysicalCpu == 0 {
             return (userCpu, userCpu) // user override
+        }
+        if isIntelMacGuest {
+            return (4, 4) // VirtualIntelMac's default; the Hybrid Hypervisor runs up to 8
         }
         // SPARC5 defaults to single CPU
         if isSparc {
@@ -650,10 +1092,16 @@ import Virtualization // for getting network interfaces
         } else {
             f("-accel")
             "tcg"
-            if system.isForceMulticore {
+            if system.isForceMulticore || isIntelMacGuest {
                 "thread=multi"
             }
-            let tbSize = system.effectiveJitCacheSizeMib
+            var tbSize = system.effectiveJitCacheSizeMib
+            if system.jitCacheSize == 0 && isClassicMacNewWorld {
+                // Mac OS X PPC fills a few hundred MiB with translated code on
+                // boot and desktop alone; a full cache throws everything away and
+                // translates it again (ppc-osx-vgpu: 1 GiB lasted ~45 min incl. Doom 3).
+                tbSize = max(tbSize, 1024)
+            }
             "tb-size=\(tbSize)"
             #if WITH_JIT
             // use mirror mapping when we don't have JIT entitlements
@@ -682,6 +1130,9 @@ import Virtualization // for getting network interfaces
             #endif
             // disable HPET because it causes issues for some OS and also hinders performance
             properties = properties.appendingDefaultPropertyName("hpet", value: "off")
+            if isIntelMacGuest {
+                properties = properties.appendingDefaultPropertyName("memory-backend", value: "pvg-ram")
+            }
         }
         if target == "virt" || target.hasPrefix("virt-") && !architecture.hasPrefix("riscv") {
             if #available(macOS 12.4, iOS 15.5, *, *) {
@@ -706,6 +1157,13 @@ import Virtualization // for getting network interfaces
         }
         if isClassicMacNewWorld {
             properties = properties.appendingDefaultPropertyName("via", value: "pmu")
+            if isRadeonUsed {
+                // the Radeon's hardware cursor is driven by this NDRV
+                properties = properties.appendingDefaultPropertyName("ndrv", value: "qemu_vga_hwc.ndrv")
+                // NVRAM layout Mac OS X can read: nvram and bless (the last
+                // step of an install) fail without it
+                properties = properties.appendingDefaultPropertyName("osx-nvram", value: "on")
+            }
         }
         return properties
     }
@@ -716,6 +1174,17 @@ import Virtualization // for getting network interfaces
             f("PIIX4_PM.disable_s3=1") // applies for pc-i440fx-* types
             f("-global")
             f("ICH9-LPC.disable_s3=1") // applies for pc-q35-* types
+        }
+        if isIntelMacGuest {
+            // VirtualIntelMac: no reliable S3/S4 resume, so hibernation is not offered either
+            f("-global")
+            f("ICH9-LPC.disable_s4=1")
+        }
+        if isIntelMacGuest && !isIntelMacAppleGfxGuest {
+            // VirtualIntelMac (Snow Leopard … High Sierra): a period memory speed in the
+            // DIMM records its MacPro5,1 profile keeps
+            f("-smbios")
+            f("type=17,speed=1066")
         }
         if qemu.hasUefiBoot, let prefix = UTMQemuConfigurationQEMU.uefiImagePrefix(forArchitecture: system.architecture) {
             let secure = isSecureBootUsed ? "-secure" : ""
@@ -750,6 +1219,19 @@ import Virtualization // for getting network interfaces
             declrom
             f()
         }
+        if isRadeonUsed {
+            if !hasCustomBios {
+                // only the OpenBIOS VGA table (the card's PCI ID) differs
+                f("-bios")
+                f(isRadeonRV250Used ? "openbios-ppc-rv250" : "openbios-ppc-r300")
+            }
+            f("-global")
+            f("uni-north-pci.agp-capable=on")
+        }
+        if isRadeonR100Used && !hasCustomBios {
+            f("-bios")
+            f("openbios-ppc-r100-retail")
+        }
         if isClassicMacNewWorld {
             let ndrvloader = resourceURL.appendingPathComponent("ppc-ndrvloader")
             f("-device")
@@ -759,11 +1241,49 @@ import Virtualization // for getting network interfaces
             ndrvloader
             f()
             f("-prom-env")
-            f("boot-command=init-program go")
+            if isRadeonRV250Used {
+                // Jaguar's driver only needs the VRAM size.
+                let vramBytes = String(radeonVramMib * 1024 * 1024, radix: 16)
+                f(#"boot-command=" /pci@f2000000/QEMU,VGA@e" ['] find-device catch 0= if h# \#(vramBytes) encode-int " VRAM,totalsize" property device-end then init-program go"#)
+            } else if isRadeonR300Used {
+                // The Mac OS X driver finds the card through these OpenFirmware properties.
+                let vramBytes = String(radeonVramMib * 1024 * 1024, radix: 16)
+                f(#"boot-command=" /pci@f2000000/QEMU,VGA@e" ['] find-device catch 0= if h# \#(vramBytes) encode-int " VRAM,totalsize" property " ATY,R300" encode-string " model" property " 113-A06500-124" encode-string " ATY,Rom#" property " 109-A06501-00" encode-string " ATY,Card#" property " 1.88" encode-string " ATY,Fcode" property device-end then init-program go"#)
+            } else {
+                f("boot-command=init-program go")
+            }
         }
         f("-m")
         system.memorySize
         f()
+        if isIntelMacGuest {
+            // As VirtualIntelMac on Apple silicon, for every Intel Mac guest: guest RAM in
+            // POSIX shared memory, named under the app group so the sandbox allows it
+            // (QEMU_SHM_APP_GROUP). The PVG helper maps it from a shared file descriptor.
+            // Builds without an app group (unsigned) use a file.
+            f("-object")
+            if appGroupIdentifier != nil {
+                "memory-backend-shm"
+                "id=pvg-ram"
+                "size=\(system.memorySize)M"
+                "share=on"
+            } else {
+                "memory-backend-file"
+                "id=pvg-ram"
+                "size=\(system.memorySize)M"
+                "mem-path="
+                resourceURL
+                "share=on"
+            }
+            f()
+        }
+        if isIntelMacAppleGfxGuest {
+            // VirtualIntelMac's GL command transport (no display): the guest's GL engine
+            // selector uses PassthroughOpenGL when this device is present
+            f("-device")
+            "vim-gl-headless"
+            f()
+        }
         if isMemoryLockUsed {
             f("-overcommit")
             f("mem-lock=on")
@@ -1113,17 +1633,36 @@ import Virtualization // for getting network interfaces
         if !isClassicMacNewWorld {
             f("-device")
             f("usb-tablet,bus=usb-bus.0")
+        } else if isRadeonR300Used && !userArgumentsAddTablet {
+            // Mac OS X has no virtio-input driver, so give it a USB tablet
+            // for the uncaptured (absolute) mouse mode.
+            f("-device")
+            f("usb-tablet,bus=usb-bus.0")
         }
         if !qemu.hasPS2Controller {
             f("-device")
             f("usb-mouse,bus=usb-bus.0")
             f("-device")
-            f("usb-kbd,bus=usb-bus.0")
+            if isIntelMacGuest {
+                // Apple keyboard identity with the host's physical layout, as VirtualIntelMac,
+                // so Mac OS X maps ISO and JIS keys without asking for the keyboard type
+                f("usb-kbd,bus=usb-bus.0,apple-layout=\(Self.hostKeyboardLayout)")
+            } else {
+                f("usb-kbd,bus=usb-bus.0")
+            }
         }
         #if WITH_USB
         let maxDevices = input.maximumUsbShare
         let buses = (maxDevices + 2) / 3
-        if input.usbBusSupport == .usb3_0 {
+        if isMacOS9Guest {
+            // Mac OS 9 drives only the machine's own OHCI controller: it has no
+            // EHCI, UHCI or xHCI driver, and an EHCI it cannot drive on a PCI
+            // interrupt line it shares with another device (mac99 has four for
+            // every slot) stops that device's interrupts being serviced, which
+            // hangs startup when it is the Radeon. Redirect USB devices to the
+            // OHCI bus, where Mac OS 9 can use them; QEMU adds a hub there when
+            // its ports run out.
+        } else if input.usbBusSupport == .usb3_0 {
             var controller = "qemu-xhci"
             if isPcCompatible {
                 controller = "nec-usb-xhci"
@@ -1149,15 +1688,27 @@ import Virtualization // for getting network interfaces
             f("-chardev")
             f("spicevmc,name=usbredir,id=usbredirchardev\(i)")
             f("-device")
-            f("usb-redir,chardev=usbredirchardev\(i),id=usbredirdev\(i),bus=usb-controller-\(i/3).0")
+            if isMacOS9Guest {
+                f("usb-redir,chardev=usbredirchardev\(i),id=usbredirdev\(i),bus=usb-bus.0")
+            } else {
+                f("usb-redir,chardev=usbredirchardev\(i),id=usbredirdev\(i),bus=usb-controller-\(i/3).0")
+            }
         }
         #endif
     }
 
     @QEMUArgumentBuilder private var otherInputsArguments: [QEMUArgument] {
-        if isClassicMacNewWorld {
+        // Mac OS X (the Radeon 9700 guests) has no virtio-input driver and uses
+        // the USB tablet. A second absolute device there would break the
+        // uncaptured mouse: UTM selects the first absolute mouse QEMU lists,
+        // and that is often the virtio tablet the guest ignores.
+        if isClassicMacNewWorld && !isRadeonUsed {
             f("-device")
-            f("virtio-tablet-pci")
+            "virtio-tablet-pci"
+            if isMacOS9Guest {
+                macOS9VirtioAddress(0)
+            }
+            f()
         }
         if isClassicMacM68K {
             f("-device")
@@ -1320,7 +1871,13 @@ import Virtualization // for getting network interfaces
             f("-device")
             f("virtio-serial")
             f("-device")
-            f("virtserialport,chardev=org.qemu.guest_agent,name=org.qemu.guest_agent.0")
+            if isIntelMacPassthroughGuest {
+                // Snow Leopard … High Sierra have no VirtIO console driver: VirtualIntelMac's
+                // root agent (QGA protocol) reads COM2 (/dev/cu.serial2)
+                f("isa-serial,chardev=org.qemu.guest_agent,index=1")
+            } else {
+                f("virtserialport,chardev=org.qemu.guest_agent,name=org.qemu.guest_agent.0")
+            }
             f("-chardev")
             if isRemoteSpice {
                 "pipe"
@@ -1332,6 +1889,61 @@ import Virtualization // for getting network interfaces
             }
             "id=org.qemu.guest_agent"
             f()
+        }
+        if isMacOSXPPCGuest {
+            f("-chardev")
+            if isRemoteSpice {
+                "pipe"
+                "path="
+                guestAgentPipeURL
+            } else {
+                "spiceport"
+                "name=org.qemu.guest_agent.0"
+            }
+            "id=org.qemu.guest_agent"
+            f()
+            f("-device")
+            f("pci-serial,chardev=org.qemu.guest_agent,addr=0x1d")
+            if sharing.hasClipboardSharing && !isRemoteSpice {
+                f("-chardev")
+                f("spiceport,name=org.vim.clipboard,id=vimclipboard")
+                f("-device")
+                f("pci-serial,chardev=vimclipboard,addr=0x1e")
+            }
+        }
+        if isMacOS9Guest && sharing.hasClipboardSharing && !isRemoteSpice {
+            // UTM Clipboard (Mac OS 9 extension) on a VirtIO console port named like
+            // VirtualIntelMac's: classicvirtio's .VirtioSerial driver opens it by that name
+            f("-device")
+            f("virtio-serial-pci,\(macOS9VirtioAddress(1))")
+            f("-chardev")
+            f("spiceport,name=org.vim.clipboard,id=vimclipboard")
+            f("-device")
+            f("virtserialport,chardev=vimclipboard,name=org.vim.clipboard")
+        }
+        if isIntelMacPassthroughGuest && sharing.hasClipboardSharing && !isRemoteSpice {
+            // VirtualIntelMac's text clipboard helper uses COM1 (/dev/cu.serial1) on these guests
+            f("-chardev")
+            f("spiceport,name=org.vim.clipboard,id=vimclipboard")
+            f("-device")
+            f("isa-serial,chardev=vimclipboard,index=0")
+        }
+        if isIntelMacAppleGfxGuest && sharing.hasClipboardSharing && !isRemoteSpice &&
+            system.architecture.hasAgentSupport && system.target.hasAgentSupport {
+            // Mojave and later: the helper finds its VirtIO console port by name, as in VirtualIntelMac
+            f("-chardev")
+            f("spiceport,name=org.vim.clipboard,id=vimclipboard")
+            f("-device")
+            f("virtserialport,chardev=vimclipboard,name=org.vim.clipboard")
+        }
+        if isIntelMacAppleGfxGuest && !isRemoteSpice &&
+            system.architecture.hasAgentSupport && system.target.hasAgentSupport {
+            // The donated framebuffer drivers don't report display sleep to the host: the guest
+            // helper does, on its own channel (VirtualIntelMac's display power observer)
+            f("-chardev")
+            f("spiceport,name=org.vim.display,id=vimdisplay")
+            f("-device")
+            f("virtserialport,chardev=vimdisplay,name=org.vim.display")
         }
         if isSpiceAgentUsed {
             f("-device")
@@ -1365,6 +1977,9 @@ import Virtualization // for getting network interfaces
                 "virtio-9p-pci"
             }
             "fsdev=virtfs0"
+            if isMacOS9Guest {
+                macOS9VirtioAddress(2)
+            }
             if isClassicMacM68K || isClassicMacNewWorld {
                 "mount_tag=share_1"
             } else {

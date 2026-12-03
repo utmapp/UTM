@@ -243,6 +243,7 @@
 		84A0A8832A47D52E0038F329 /* UTMQemuPort.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84A0A8822A47D52E0038F329 /* UTMQemuPort.swift */; };
 		84A0A8842A47D52E0038F329 /* UTMQemuPort.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84A0A8822A47D52E0038F329 /* UTMQemuPort.swift */; };
 		84A0A8852A47D52E0038F329 /* UTMQemuPort.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84A0A8822A47D52E0038F329 /* UTMQemuPort.swift */; };
+		CE9A0A162EC9A0A100C0FFEE /* UTMIntelMacClipboard.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE9A0A152EC9A0A100C0FFEE /* UTMIntelMacClipboard.swift */; };
 		84A0A8882A47D5C50038F329 /* QEMUKit in Frameworks */ = {isa = PBXBuildFile; productRef = 84A0A8872A47D5C50038F329 /* QEMUKit */; };
 		84A0A88A2A47D5D10038F329 /* QEMUKit in Frameworks */ = {isa = PBXBuildFile; productRef = 84A0A8892A47D5D10038F329 /* QEMUKit */; };
 		84A0A88C2A47D5D70038F329 /* QEMUKit in Frameworks */ = {isa = PBXBuildFile; productRef = 84A0A88B2A47D5D70038F329 /* QEMUKit */; };
@@ -2056,6 +2057,7 @@
 		84937F1C289764E8003148F4 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		84A0A8812A47D51D0038F329 /* QEMUHelperDelegate.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = QEMUHelperDelegate.h; sourceTree = "<group>"; };
 		84A0A8822A47D52E0038F329 /* UTMQemuPort.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = UTMQemuPort.swift; sourceTree = "<group>"; };
+		CE9A0A152EC9A0A100C0FFEE /* UTMIntelMacClipboard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UTMIntelMacClipboard.swift; sourceTree = "<group>"; };
 		84A381A9268CB30C0048EE4D /* VMDrivesSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VMDrivesSettingsView.swift; sourceTree = "<group>"; };
 		84A57CB130641C6800BA5139 /* iOSHelper.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.extensionkit-extension"; includeInIndex = 0; path = iOSHelper.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		84A57CBF30641C9100BA5139 /* iOSHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = iOSHelper.swift; sourceTree = "<group>"; };
@@ -3403,6 +3405,7 @@
 				F7335781A3EBC95B7BE01C90 /* UTMQemuSnapshotBackend.swift */,
 				DE6FCF9E7BD060AB81411ABC /* UTMSnapshotBackend.swift */,
 				84A0A8822A47D52E0038F329 /* UTMQemuPort.swift */,
+				CE9A0A152EC9A0A100C0FFEE /* UTMIntelMacClipboard.swift */,
 				CE03D05424D90BE000F76B84 /* UTMQemuSystem.h */,
 				CE03D05024D90B4E00F76B84 /* UTMQemuSystem.m */,
 				CEE8B4C12B71DF4C0035AE86 /* UTMQemuSystemBackends.h */,
@@ -3919,6 +3922,7 @@
 				CEB7C0A12F6A1E3000C4A1CE /* Restore Legacy App Icon */,
 				CE0B6E6D24AD66CE00FE012D /* Embed Libraries */,
 				CEA3EE0F301A5A4900AAA8E4 /* Embed D3DMetal */,
+				CE9A0A15301A5A4900AAA8E4 /* Embed PassthroughOpenGL */,
 				CEBDA1E924D8BDDB0010B5EC /* Embed XPC Services */,
 				84E3A8FA293DB70A0024A740 /* Embed CLI Tool */,
 			);
@@ -4505,6 +4509,26 @@
 			shellPath = /bin/sh;
 			shellScript = "set -e\n\nSRC=\"${PROJECT_DIR}/${SYSROOT_DIR}/Frameworks/D3DMetal.framework\"\nDST=\"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/D3DMetal.framework\"\n\nif [ ! -d \"${SRC}\" ]; then\n    echo \"note: D3DMetal.framework not found in ${SYSROOT_DIR}, skipping\"\n    rm -rf \"${DST}\"\n    exit 0\nfi\n\n# Extended attributes on the input would make codesign refuse the bundle.\nmkdir -p \"$(dirname \"${DST}\")\"\nrm -rf \"${DST}\"\nditto --norsrc --noextattr --noqtn \"${SRC}\" \"${DST}\"\n\nif [ \"${CODE_SIGNING_ALLOWED}\" != \"NO\" ] && [ -n \"${EXPANDED_CODE_SIGN_IDENTITY}\" ]; then\n    if [ \"${ENABLE_HARDENED_RUNTIME}\" = \"YES\" ]; then\n        RUNTIME_FLAGS=\"--options runtime\"\n    fi\n    codesign --force --sign \"${EXPANDED_CODE_SIGN_IDENTITY}\" ${RUNTIME_FLAGS} ${OTHER_CODE_SIGN_FLAGS} \"${DST}\"\nfi\n";
 		};
+		CE9A0A15301A5A4900AAA8E4 /* Embed PassthroughOpenGL */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"$(PROJECT_DIR)/$(SYSROOT_DIR)/Frameworks/VIMPassthroughOpenGLHost.framework",
+			);
+			name = "Embed PassthroughOpenGL";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(TARGET_BUILD_DIR)/$(FRAMEWORKS_FOLDER_PATH)/VIMPassthroughOpenGLHost.framework",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "set -e\n\n# PVG out-of-process helper (x86_64): QEMU spawns it, so it inherits the launcher sandbox\nHELPER=\"${PROJECT_DIR}/${SYSROOT_DIR}/bin/apple-gfx-helper\"\nHELPER_DST=\"${TARGET_BUILD_DIR}/${EXECUTABLE_FOLDER_PATH}/apple-gfx-helper\"\nrm -f \"${HELPER_DST}\"\nif [ -f \"${HELPER}\" ]; then\n    mkdir -p \"$(dirname \"${HELPER_DST}\")\"\n    ditto --norsrc --noextattr --noqtn \"${HELPER}\" \"${HELPER_DST}\"\n    if [ \"${CODE_SIGNING_ALLOWED}\" != \"NO\" ] && [ -n \"${EXPANDED_CODE_SIGN_IDENTITY}\" ]; then\n        codesign --force --sign \"${EXPANDED_CODE_SIGN_IDENTITY}\" --entitlements \"${PROJECT_DIR}/QEMULauncher/apple-gfx-helper.entitlements\" \"${HELPER_DST}\"\n    fi\nfi\n\n# PVG host donors (Apple binaries the helper loads), in the app as VirtualIntelMac ships Runtime/Donor\nDONOR=\"${PROJECT_DIR}/${SYSROOT_DIR}/pvg-donor\"\nDONOR_DST=\"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/pvg-donor\"\nrm -rf \"${DONOR_DST}\"\nif [ -d \"${DONOR}\" ]; then\n    ditto --norsrc --noextattr --noqtn \"${DONOR}\" \"${DONOR_DST}\"\n    codesign --force --sign - \"${DONOR_DST}/System/Library/Frameworks/ParavirtualizedGraphics.framework\"\n    codesign --force --sign - \"${DONOR_DST}/System/Library/PrivateFrameworks/GPUCompiler.framework/Versions/31001/Libraries/libLLVM.dylib\"\nelse\n    echo \"note: pvg-donor not found in ${SYSROOT_DIR}, skipping\"\nfi\n\nSRC=\"${PROJECT_DIR}/${SYSROOT_DIR}/Frameworks/VIMPassthroughOpenGLHost.framework\"\nDST=\"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/VIMPassthroughOpenGLHost.framework\"\n\nif [ ! -d \"${SRC}\" ]; then\n    echo \"note: VIMPassthroughOpenGLHost.framework not found in ${SYSROOT_DIR}, skipping\"\n    rm -rf \"${DST}\"\n    exit 0\nfi\n\n# Extended attributes on the input would make codesign refuse the bundle.\nmkdir -p \"$(dirname \"${DST}\")\"\nrm -rf \"${DST}\"\nditto --norsrc --noextattr --noqtn \"${SRC}\" \"${DST}\"\n\nif [ \"${CODE_SIGNING_ALLOWED}\" != \"NO\" ] && [ -n \"${EXPANDED_CODE_SIGN_IDENTITY}\" ]; then\n    if [ \"${ENABLE_HARDENED_RUNTIME}\" = \"YES\" ]; then\n        RUNTIME_FLAGS=\"--options runtime\"\n    fi\n    codesign --force --sign \"${EXPANDED_CODE_SIGN_IDENTITY}\" ${RUNTIME_FLAGS} ${OTHER_CODE_SIGN_FLAGS} \"${DST}\"\nfi\n";
+		};
 		CEB7C0A12F6A1E3000C4A1CE /* Restore Legacy App Icon */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
@@ -4868,6 +4892,7 @@
 				CEBBF1A824B921F000C15049 /* VMDetailsView.swift in Sources */,
 				848D99AA285DB5550055C215 /* VMConfigConstantPicker.swift in Sources */,
 				84A0A8852A47D52E0038F329 /* UTMQemuPort.swift in Sources */,
+				CE9A0A162EC9A0A100C0FFEE /* UTMIntelMacClipboard.swift in Sources */,
 				8432329628C2ED9000CFBC97 /* FileBrowseField.swift in Sources */,
 				CE88A09D2E1DDB4200EAA28E /* UTMASIFImage.m in Sources */,
 				848A98C2286A2257006F0550 /* UTMAppleConfigurationMacPlatform.swift in Sources */,

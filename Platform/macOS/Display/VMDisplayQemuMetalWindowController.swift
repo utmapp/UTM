@@ -45,6 +45,10 @@ class VMDisplayQemuMetalWindowController: VMDisplayQemuWindowController {
     private var globalEventMonitor: Any? = nil
     private var ctrlKeyDown: Bool = false
     private var screenChangedToken: Any?
+    private var guestDisplayPowerToken: Any?
+    /// Black cover while the guest display sleeps, so the last frame isn't left on screen
+    /// (as VirtualIntelMac's display view does); input still reaches the display below
+    private var displaySleepCover: VMDisplaySleepCover?
 
     private var displayConfig: UTMQemuConfigurationDisplay? {
         vmQemuConfig?.displays[id]
@@ -119,6 +123,11 @@ class VMDisplayQemuMetalWindowController: VMDisplayQemuWindowController {
             restoreDynamicResolution(for: window)
         }
 
+        guestDisplayPowerToken = NotificationCenter.default.addObserver(forName: UTMQemuVirtualMachine.guestDisplayPowerDidChange, object: qemuVM, queue: .main) { [weak self] notification in
+            let isSleeping = notification.userInfo?["isSleeping"] as? Bool ?? false
+            self?.setGuestDisplaySleeping(isSleeping)
+        }
+
         super.windowDidLoad()
     }
     
@@ -129,7 +138,26 @@ class VMDisplayQemuMetalWindowController: VMDisplayQemuWindowController {
             NotificationCenter.default.removeObserver(screenChangedToken)
         }
         screenChangedToken = nil
+        if let guestDisplayPowerToken = guestDisplayPowerToken {
+            NotificationCenter.default.removeObserver(guestDisplayPowerToken)
+        }
+        guestDisplayPowerToken = nil
         super.windowWillClose(notification)
+    }
+
+    private func setGuestDisplaySleeping(_ isSleeping: Bool) {
+        if isSleeping {
+            guard displaySleepCover == nil else {
+                return
+            }
+            let cover = VMDisplaySleepCover(frame: displayView.bounds)
+            cover.autoresizingMask = [.width, .height]
+            displayView.addSubview(cover, positioned: .above, relativeTo: metalView)
+            displaySleepCover = cover
+        } else {
+            displaySleepCover?.removeFromSuperview()
+            displaySleepCover = nil
+        }
     }
     
     override func enterLive() {
@@ -165,12 +193,13 @@ class VMDisplayQemuMetalWindowController: VMDisplayQemuWindowController {
     }
     
     override func enterSuspended(isBusy busy: Bool) {
+        setGuestDisplaySleeping(false)
         if !busy {
             metalView.isHidden = true
             screenshotView.image = vm.screenshot?.image
             screenshotView.isHidden = false
         }
-        if vm.state == .stopped {
+        if displayedState == .stopped {
             vmDisplay = nil
             vmInput = nil
             displaySize = .zero
@@ -271,7 +300,7 @@ extension VMDisplayQemuMetalWindowController {
     }
     
     override func spiceDynamicResolutionSupportDidChange(_ supported: Bool) {
-        guard displayConfig!.isDynamicResolution else {
+        guard displayConfig!.isDynamicResolution, !isFixedGuestPanel else {
             super.spiceDynamicResolutionSupportDidChange(supported)
             return
         }
@@ -348,8 +377,21 @@ extension VMDisplayQemuMetalWindowController {
         if isDisplaySizeDynamic || (!displayConfig!.isNativeResolution && renderer.viewportScale < currentScreenScale) {
             renderer.viewportScale = nativeScale
         }
-        let fullContentWidth = size.width * renderer.viewportScale / currentScreenScale
-        let fullContentHeight = size.height * renderer.viewportScale / currentScreenScale
+        var fullContentWidth = size.width * renderer.viewportScale / currentScreenScale
+        var fullContentHeight = size.height * renderer.viewportScale / currentScreenScale
+        // a guest mode larger than the screen (1680x1050 on a 1512x982 point
+        // laptop panel) would put the bottom of its window off the screen:
+        // scale the image down to the visible area instead
+        if !isDisplaySizeDynamic, let screenSize = window.screen?.visibleFrame.size {
+            let excessSize = window.frameRect(forContentRect: .zero).size
+            let fit = min((screenSize.width - excessSize.width) / fullContentWidth,
+                          (screenSize.height - excessSize.height) / fullContentHeight)
+            if fit < 1 {
+                renderer.viewportScale *= fit
+                fullContentWidth *= fit
+                fullContentHeight *= fit
+            }
+        }
         let contentRect = CGRect(x: window.frame.origin.x,
                                  y: 0,
                                  width: ceil(fullContentWidth),
@@ -382,11 +424,23 @@ extension VMDisplayQemuMetalWindowController {
         return targetFrameSize
     }
     
+    /// Mac OS X guests on apple-gfx-pci keep the fixed full-screen size UTM gives the helper, with
+    /// its list of sizes for Displays (as Snow Leopard and Mavericks keep their host panel): the
+    /// window only scales the image.
+    private var isFixedGuestPanel: Bool {
+        displayConfig?.hardware.rawValue == "apple-gfx-pci" && vmQemuConfig.system.architecture == .x86_64
+    }
+
     fileprivate func updateGuestResolution(for window: NSWindow, frameSize: NSSize) -> NSSize {
-        guard let vmDisplay = self.vmDisplay else { return frameSize }
+        guard let vmDisplay = self.vmDisplay, !isFixedGuestPanel else { return frameSize }
         let currentScreenScale = window.screen?.backingScaleFactor ?? 1.0
         let nativeScale = displayConfig!.isNativeResolution ? currentScreenScale : 1.0
-        let targetSize = window.contentRect(forFrameRect: CGRect(origin: .zero, size: frameSize)).size
+        var targetSize = window.contentRect(forFrameRect: CGRect(origin: .zero, size: frameSize)).size
+        if #available(macOS 12, *), isFullScreen, let screen = window.screen, screen.safeAreaInsets.top > 0 {
+            // on a Mac with a notch the full-screen frame includes the notch strip, but the
+            // display is shown below it: ask the guest for the visible area only
+            targetSize = CGSize(width: screen.frame.width, height: screen.frame.height - screen.safeAreaInsets.top)
+        }
         let targetSizeScaled = displayConfig!.isNativeResolution ? targetSize.applying(CGAffineTransform(scaleX: nativeScale, y: nativeScale)) : targetSize
         logger.debug("Requesting resolution: (\(targetSizeScaled.width), \(targetSizeScaled.height))")
         let bounds = CGRect(origin: .zero, size: targetSizeScaled)
@@ -441,6 +495,10 @@ extension VMDisplayQemuMetalWindowController {
     
     func windowDidEnterFullScreen(_ notification: Notification) {
         isFullScreen = true
+        if isDisplaySizeDynamic, let window = window {
+            // the resize during the transition ran before isFullScreen was set
+            _ = updateGuestResolution(for: window, frameSize: window.frame.size)
+        }
         if isFullScreenAutoCapture {
             captureMouse()
         }
@@ -494,7 +552,7 @@ extension VMDisplayQemuMetalWindowController {
     }
 
     func restoreDynamicResolution(for window: NSWindow) {
-        guard let resolution = vm.registryEntry.resolutionSettings[id] else {
+        guard let resolution = vm.registryEntry.resolutionSettings[id], !isFixedGuestPanel else {
             return
         }
         if resolution.isFullscreen && !isFullScreen {
@@ -753,5 +811,22 @@ extension VMDisplayQemuMetalWindowController {
         let sheetWindow = NSWindow(contentViewController: content)
         sheetWindow.setContentSize(fittingSize)
         window.beginSheet(sheetWindow)
+    }
+}
+
+/// Opaque black view that lets mouse events through to the display under it
+private final class VMDisplaySleepCover: NSView {
+    override init(frame frameRect: NSRect) {
+        super.init(frame: frameRect)
+        wantsLayer = true
+        layer?.backgroundColor = NSColor.black.cgColor
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    override func hitTest(_ point: NSPoint) -> NSView? {
+        nil
     }
 }
