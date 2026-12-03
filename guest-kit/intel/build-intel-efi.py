@@ -22,7 +22,7 @@ know; one root with per-kernel kexts boots whichever of these guests is installe
 
 usage: build-intel-efi.py --vim VIM_CHECKOUT --output DIR GUEST [GUEST ...]
 """
-import argparse, hashlib, plistlib, runpy, tarfile, tempfile
+import argparse, hashlib, plistlib, runpy, sys, tarfile, tempfile
 from pathlib import Path
 
 KERNEL = {'snowleopard': 10, 'lion': 11, 'mountainlion': 12, 'mavericks': 13,
@@ -65,6 +65,8 @@ def main():
         ap.error('Use a new output directory')
     source = args.vim / 'Source'
     guests = sorted(set(args.guests), key=KERNEL.get)
+    # VirtualIntelMac's scripts import their siblings (build_signing, firmware_source, ...).
+    sys.path.insert(0, str(source / 'scripts'))
 
     archive = source / 'prebuilt/PassthroughOpenGL/common/firmware-inputs.tar.xz'
     with tarfile.open(archive) as package:
