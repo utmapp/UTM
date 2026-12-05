@@ -33,6 +33,18 @@ final class VMLibraryFlowTests: UTMUITestCase {
         XCTAssertTrue(card.waitForNonExistence(timeout: 30), "the VM is still listed after deletion")
     }
 
+    /// Running without saving changes is offered in the Snapshots tab (`VMSnapshotsViewTests`)
+    /// on iOS 26 and later, and in the context menu before the tab is available.
+    func testContextMenuOffersRunWithoutSavingOnlyWithoutSnapshotsTab() {
+        let hasSnapshotsTab = ProcessInfo.processInfo.isOperatingSystemAtLeast(OperatingSystemVersion(majorVersion: 26, minorVersion: 0, patchVersion: 0))
+        createVM(named: vmName)
+        backToLibrary()
+        element(UTMAccessibilityID.Library.card(named: vmName), timeout: 30).press(forDuration: 1.0)
+        // the row has a Run button of its own, so wait for an item only the menu has
+        XCTAssertTrue(app.buttons["Install Windows Guest Tools…"].firstMatch.waitForExistence(timeout: 10), "the context menu did not open")
+        XCTAssertEqual(app.buttons["Run without saving changes"].exists, !hasSnapshotsTab, "the context menu should offer it only without a Snapshots tab")
+    }
+
     /// A failed create reports its error (dfb8fdb5): here a second VM with the same name.
     func testCreatingAVmWithAnExistingNameShowsAnError() {
         createVM(named: vmName)

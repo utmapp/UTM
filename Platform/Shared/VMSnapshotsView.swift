@@ -319,9 +319,17 @@ private struct SnapshotTimeline: View {
 
     // MARK: Actions
 
-    /// The current state can be kept as a snapshot unless it already is one. Running the VM is
-    /// left to the rest of the window.
+    /// The current state can be kept as a snapshot unless it already is one, or run without
+    /// saving changes. Any other run is left to the rest of the window.
     @ViewBuilder private var currentActions: some View {
+        if !vm.hasSuspendState && vm.isModifyAllowed, let wrapped = vm.wrapped, type(of: wrapped).capabilities.supportsDisposibleMode {
+            Button {
+                data.run(vm: vm, options: .bootDisposibleMode)
+            } label: {
+                Label("Run without saving changes", systemImage: "memories")
+            }.help("Run the VM in the foreground, without saving data changes to disk.")
+            .accessibilityIdentifier(UTMAccessibilityID.Details.runWithoutSaving)
+        }
         if vm.hasSuspendState {
             DestructiveButton {
                 confirmation = .deleteSuspendState

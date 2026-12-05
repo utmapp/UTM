@@ -30,6 +30,15 @@ struct VMContextMenuModifier: ViewModifier {
         bodyFull(content: content)
     }
     
+    /// A VM whose details have a Snapshots tab is run without saving changes from there.
+    private static func hasSnapshotsTab(_ vm: any UTMVirtualMachine) -> Bool {
+        #if WITH_REMOTE
+        return false
+        #else
+        return UTMSnapshotService.isSupported(for: vm)
+        #endif
+    }
+    
     /// Runs an action that shows a VM's settings, after leaving the list's edit mode.
     ///
     /// The settings sheet belongs to the VM's details, which a compact split view does not show
@@ -103,7 +112,7 @@ struct VMContextMenuModifier: ViewModifier {
                 }
                 #endif
                 
-                if let wrapped = vm.wrapped, type(of: wrapped).capabilities.supportsDisposibleMode {
+                if let wrapped = vm.wrapped, type(of: wrapped).capabilities.supportsDisposibleMode, !Self.hasSnapshotsTab(wrapped) {
                     Button {
                         data.run(vm: vm, options: .bootDisposibleMode)
                     } label: {
