@@ -1154,7 +1154,7 @@ extension UTMAppleVirtualMachine {
             // make sure the new medium can be opened before remembering it
             _ = try newDrive.vzDiskImage()!
         }
-        let file = try UTMRegistryEntry.File(url: url)
+        let file = try UTMRegistryEntry.File(url: url, isReadOnly: drive.isReadOnly)
         await registryEntry.setExternalDrive(file, forId: drive.id)
     }
 
