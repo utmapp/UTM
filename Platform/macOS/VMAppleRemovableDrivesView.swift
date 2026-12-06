@@ -207,7 +207,7 @@ struct VMAppleRemovableDrivesView: View {
             if #available(macOS 15, *) {
                 try await appleVM.changeMedium(diskImage, to: url)
             } else {
-                let file = try UTMRegistryEntry.File(url: url)
+                let file = try UTMRegistryEntry.File(url: url, isReadOnly: diskImage.isReadOnly)
                 await registryEntry.setExternalDrive(file, forId: diskImage.id)
             }
         }

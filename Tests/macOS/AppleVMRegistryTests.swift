@@ -94,5 +94,36 @@ final class AppleVMRegistryTests: XCTestCase {
             XCTAssertTrue(isAccessing, "the removable drive in the \(place) cannot be accessed until its bookmark is resolved")
         }
     }
+
+    /// A removable drive that is read-only (the default) takes an image the user may only read:
+    /// its bookmark asks for read access only, as when the drive is loaded from the configuration
+    /// (#8266: "couldn't be opened" when choosing an image without write permission).
+    func testReadOnlyRemovableDriveTakesAnImageWithoutWritePermission() async throws {
+        guard #available(macOS 15, *) else {
+            throw XCTSkip("a stopped VM changes its removable medium through the registry alone before macOS 15")
+        }
+        try XCTSkipUnless(VZVirtualMachine.isSupported, "Virtualization is not available on this Mac")
+        // root may write any file, so the image would not deny writes
+        try XCTSkipIf(geteuid() == 0, "the tests run as root")
+        let image = packageDirectory.appendingPathComponent("readonly.img")
+        try Data(count: 1024 * 1024).write(to: image)
+        try FileManager.default.setAttributes([.posixPermissions: 0o400], ofItemAtPath: image.path)
+        let config = UTMAppleConfiguration()
+        config.information.name = "readonly"
+        config.system.boot = try UTMAppleConfigurationBoot(for: .linux)
+        config.drives = [UTMAppleConfigurationDrive(existingURL: nil, isExternal: true)]
+        let package = packageDirectory.appendingPathComponent("readonly.utm", isDirectory: true)
+        try FileManager.default.createDirectory(at: package, withIntermediateDirectories: true)
+        let vm = try UTMAppleVirtualMachine(packageUrl: package, configuration: config)
+        self.vm = vm
+        let drive = try XCTUnwrap(vm.config.drives.first)
+        XCTAssertTrue(drive.isReadOnly, "a new removable drive is expected to be read-only")
+        try await vm.changeMedium(drive, to: image)
+        let file = try XCTUnwrap(vm.registryEntry.externalDrives[drive.id], "the image was not recorded")
+        XCTAssertTrue(file.isReadOnly, "the registry records the image as writable")
+        XCTAssertEqual(file.url.resolvingSymlinksInPath().path, image.resolvingSymlinksInPath().path, "the registry names another image")
+        let reloaded = try UTMRegistryEntry.File(path: file.path, bookmark: file.bookmark, isReadOnly: file.isReadOnly)
+        XCTAssertEqual(reloaded.url.resolvingSymlinksInPath().path, image.resolvingSymlinksInPath().path, "the bookmark does not resolve to the image")
+    }
 }
 #endif
