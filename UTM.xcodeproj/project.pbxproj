@@ -1450,6 +1450,7 @@
 		E6DD050DA874478695033081 /* VMLayoutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE4E5421058748C3B3442DF8 /* VMLayoutTests.swift */; };
 		A7895C10E5D44B2F8C1A0001 /* AppleVMCloneTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7895C10E5D44B2F8C1A0002 /* AppleVMCloneTests.swift */; };
 		0A176EF06DEA4763B25BE32F /* AppleVMRegistryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F002E4D45F164405A2B13860 /* AppleVMRegistryTests.swift */; };
+		FEB7485E3456DFF66E076B1E /* AppleVMDisposableOverlayTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A42525A9A87D12E57DA42AD3 /* AppleVMDisposableOverlayTests.swift */; };
 		A424F286AA854F7688955447 /* AppleVMInstallErrorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8B0B35E5C33432BB8AE296C /* AppleVMInstallErrorTests.swift */; };
 		7B1D0A6E5C3F4E2A9D8C1F04 /* UTMPasteboardTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E9A6C2D8B4F4A17A5D0E6B9 /* UTMPasteboardTests.swift */; };
 		8E4C2B7A3D9F4A16B5E0C7D3 /* VMMetalViewKeyboardTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D2A9C4E1B8F4E7A9C3D5B21 /* VMMetalViewKeyboardTests.swift */; };
@@ -2525,6 +2526,7 @@
 		DE4E5421058748C3B3442DF8 /* VMLayoutTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VMLayoutTests.swift; sourceTree = "<group>"; };
 		A7895C10E5D44B2F8C1A0002 /* AppleVMCloneTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleVMCloneTests.swift; sourceTree = "<group>"; };
 		F002E4D45F164405A2B13860 /* AppleVMRegistryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleVMRegistryTests.swift; sourceTree = "<group>"; };
+		A42525A9A87D12E57DA42AD3 /* AppleVMDisposableOverlayTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleVMDisposableOverlayTests.swift; sourceTree = "<group>"; };
 		D8B0B35E5C33432BB8AE296C /* AppleVMInstallErrorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleVMInstallErrorTests.swift; sourceTree = "<group>"; };
 		3E9A6C2D8B4F4A17A5D0E6B9 /* UTMPasteboardTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UTMPasteboardTests.swift; sourceTree = "<group>"; };
 		6D2A9C4E1B8F4E7A9C3D5B21 /* VMMetalViewKeyboardTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VMMetalViewKeyboardTests.swift; sourceTree = "<group>"; };
@@ -3676,6 +3678,7 @@
 		E06137D15AA548989A1D59EB /* macOS */ = {
 			isa = PBXGroup;
 			children = (
+				A42525A9A87D12E57DA42AD3 /* AppleVMDisposableOverlayTests.swift */,
 				D8B0B35E5C33432BB8AE296C /* AppleVMInstallErrorTests.swift */,
 				A7895C10E5D44B2F8C1A0002 /* AppleVMCloneTests.swift */,
 				F002E4D45F164405A2B13860 /* AppleVMRegistryTests.swift */,
@@ -4561,6 +4564,7 @@
 			files = (
 				A7895C10E5D44B2F8C1A0001 /* AppleVMCloneTests.swift in Sources */,
 				0A176EF06DEA4763B25BE32F /* AppleVMRegistryTests.swift in Sources */,
+				FEB7485E3456DFF66E076B1E /* AppleVMDisposableOverlayTests.swift in Sources */,
 				A424F286AA854F7688955447 /* AppleVMInstallErrorTests.swift in Sources */,
 				7B1D0A6E5C3F4E2A9D8C1F04 /* UTMPasteboardTests.swift in Sources */,
 				5C2E8F1A9D7B4C36B0A4E7D2 /* UTMAppleConfigurationAudioTests.swift in Sources */,

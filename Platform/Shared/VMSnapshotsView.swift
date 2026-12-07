@@ -323,12 +323,17 @@ private struct SnapshotTimeline: View {
     /// saving changes. Any other run is left to the rest of the window.
     @ViewBuilder private var currentActions: some View {
         if !vm.hasSuspendState && vm.isModifyAllowed, let wrapped = vm.wrapped, type(of: wrapped).capabilities.supportsDisposibleMode {
-            Button {
-                data.run(vm: vm, options: .bootDisposibleMode)
-            } label: {
-                Label("Run without saving changes", systemImage: "memories")
-            }.help("Run the VM in the foreground, without saving data changes to disk.")
-            .accessibilityIdentifier(UTMAccessibilityID.Details.runWithoutSaving)
+            #if os(macOS)
+            if let appleVM = wrapped as? UTMAppleVirtualMachine {
+                RunWithoutSavingMenu(registryEntry: appleVM.registryEntry) {
+                    data.run(vm: vm, options: .bootDisposibleMode)
+                }
+            } else {
+                runWithoutSavingButton
+            }
+            #else
+            runWithoutSavingButton
+            #endif
         }
         if vm.hasSuspendState {
             DestructiveButton {
@@ -355,6 +360,15 @@ private struct SnapshotTimeline: View {
             .buttonStyle(.borderedProminent)
             .disabled(!list.canCreate)
         }
+    }
+
+    private var runWithoutSavingButton: some View {
+        Button {
+            data.run(vm: vm, options: .bootDisposibleMode)
+        } label: {
+            Label("Run without saving changes", systemImage: "memories")
+        }.help("Run the VM in the foreground, without saving data changes to disk.")
+        .accessibilityIdentifier(UTMAccessibilityID.Details.runWithoutSaving)
     }
 
     @ViewBuilder private func actions(for snapshot: VMSnapshot) -> some View {
@@ -474,6 +488,51 @@ private struct SnapshotTimeline: View {
 }
 
 #if os(macOS)
+/// Runs an Apple VM without saving changes, with a menu that chooses where the changes are kept
+/// during the run.
+private struct RunWithoutSavingMenu: View {
+    @ObservedObject var registryEntry: UTMRegistryEntry
+    let run: () -> Void
+
+    @EnvironmentObject private var data: UTMData
+    @State private var isImporterPresented = false
+
+    var body: some View {
+        Menu {
+            Toggle("Keep Changes in a Temporary Folder", isOn: Binding {
+                registryEntry.disposableOverlayDirectory == nil
+            } set: { isOn in
+                if isOn {
+                    registryEntry.disposableOverlayDirectory = nil
+                }
+            }).accessibilityIdentifier(UTMAccessibilityID.Details.keepChangesInTemporaryFolder)
+            if let directory = registryEntry.disposableOverlayDirectory {
+                Toggle("Keep Changes in “\(directory.url.lastPathComponent)”", isOn: .constant(true))
+            }
+            Divider()
+            Button("Choose Folder…") {
+                isImporterPresented = true
+            }.accessibilityIdentifier(UTMAccessibilityID.Details.chooseChangesFolder)
+        } label: {
+            Label("Run without saving changes", systemImage: "memories")
+        } primaryAction: {
+            run()
+        }.help("Run the VM in the foreground, without saving data changes to disk.")
+        .accessibilityIdentifier(UTMAccessibilityID.Details.runWithoutSaving)
+        .fixedSize()
+        // the menu of a button with a primary action is not updated in place
+        .id(registryEntry.disposableOverlayDirectory?.path)
+        .fileImporter(isPresented: $isImporterPresented, allowedContentTypes: [.folder]) { result in
+            data.busyWorkAsync {
+                let directory = try UTMRegistryEntry.File(url: try result.get())
+                await MainActor.run {
+                    registryEntry.disposableOverlayDirectory = directory
+                }
+            }
+        }
+    }
+}
+
 /// Delete and Escape for the selected snapshot.
 ///
 /// The commands only reach a view that has focus. One that is not a control shows a focus ring

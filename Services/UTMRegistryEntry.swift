@@ -45,6 +45,8 @@ import Combine
     
     @Published private var _connectedUsbDevices: [USBDevice]
     
+    @Published private var _disposableOverlayDirectory: File?
+    
     private enum CodingKeys: String, CodingKey {
         case name = "Name"
         case package = "Package"
@@ -58,6 +60,7 @@ import Combine
         case hasMigratedConfig = "MigratedConfig"
         case macRecoveryIpsw = "MacRecoveryIpsw"
         case connectedUsbDevices = "ConnectedUsbDevices"
+        case disposableOverlayDirectory = "DisposableOverlayDirectory"
     }
     
     init(uuid: UUID, name: String, path: String, bookmark: Data? = nil) {
@@ -101,6 +104,7 @@ import Combine
         _hasMigratedConfig = try container.decodeIfPresent(Bool.self, forKey: .hasMigratedConfig) ?? false
         _macRecoveryIpsw = try container.decodeIfPresent(File.self, forKey: .macRecoveryIpsw)
         _connectedUsbDevices = try container.decodeIfPresent([USBDevice].self, forKey: .connectedUsbDevices) ?? []
+        _disposableOverlayDirectory = try container.decodeIfPresent(File.self, forKey: .disposableOverlayDirectory)
     }
     
     func encode(to encoder: Encoder) throws {
@@ -121,6 +125,7 @@ import Combine
         if !_connectedUsbDevices.isEmpty {
             try container.encode(_connectedUsbDevices, forKey: .connectedUsbDevices)
         }
+        try container.encodeIfPresent(_disposableOverlayDirectory, forKey: .disposableOverlayDirectory)
     }
     
     func asDictionary() throws -> [String: Any] {
@@ -257,6 +262,17 @@ extension UTMRegistryEntry: UTMRegistryEntryDecodable {}
         }
     }
     
+    /// Folder for the temporary changes of a run without saving changes, or nil for a temporary folder
+    var disposableOverlayDirectory: File? {
+        get {
+            _disposableOverlayDirectory
+        }
+        
+        set {
+            _disposableOverlayDirectory = newValue
+        }
+    }
+    
     func setConnectedUsbDevices(_ devices: [USBDevice]) {
         connectedUsbDevices = devices
     }
@@ -300,6 +316,7 @@ extension UTMRegistryEntry: UTMRegistryEntryDecodable {}
         resolutionSettings = other.resolutionSettings
         hasMigratedConfig = other.hasMigratedConfig
         connectedUsbDevices = other.connectedUsbDevices
+        disposableOverlayDirectory = other.disposableOverlayDirectory
     }
     
     func setIsSuspended(_ isSuspended: Bool) {

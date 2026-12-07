@@ -64,4 +64,24 @@ final class VMSnapshotsViewTests: XCTestCase {
     func testRegistryOnlyVMDoesNotOfferRunWithoutSaving() throws {
         XCTAssertThrowsError(try findRunWithoutSaving(for: VMData(from: .empty)))
     }
+
+    #if os(macOS)
+    /// For an Apple VM, the button has a menu that chooses where the changes are kept: here it
+    /// goes back from a chosen folder to a temporary one.
+    func testAppleVMMenuChoosesATemporaryFolder() throws {
+        try XCTSkipUnless(UTMAppleVirtualMachine.capabilities.supportsDisposibleMode, "Apple VMs run without saving changes on macOS 27 and later")
+        let config = UTMAppleConfiguration()
+        config.information.name = "Snapshots"
+        let appleVM = try UTMAppleVirtualMachine(newForConfiguration: config, destinationUrl: storage.url)
+        appleVM.registryEntry.disposableOverlayDirectory = .init(dummyFromPath: "/Volumes/RAM Disk")
+        let view = VMSnapshotsView(vm: VMData(wrapping: appleVM)).environmentObject(data!)
+        let menu = try view.inspect().find(viewWithAccessibilityIdentifier: UTMAccessibilityID.Details.runWithoutSaving).menu()
+        let temporary = try menu.find(viewWithAccessibilityIdentifier: UTMAccessibilityID.Details.keepChangesInTemporaryFolder).toggle()
+        XCTAssertFalse(try temporary.isOn())
+        XCTAssertEqual(try menu.toggle(1).labelView().text().string(), "Keep Changes in “RAM Disk”")
+        XCTAssertNoThrow(try menu.find(viewWithAccessibilityIdentifier: UTMAccessibilityID.Details.chooseChangesFolder))
+        try temporary.tap()
+        XCTAssertNil(appleVM.registryEntry.disposableOverlayDirectory)
+    }
+    #endif
 }

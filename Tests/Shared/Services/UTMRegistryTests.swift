@@ -131,9 +131,11 @@ final class UTMRegistryTests: XCTestCase {
         XCTAssertEqual(Set(dict.keys), ["Name", "Package", "UUID", "Suspended", "ExternalDrives", "SharedDirectories", "WindowSettings", "TerminalSettings", "ResolutionSettings"])
         entry.hasMigratedConfig = true
         entry.setConnectedUsbDevices([.init(vendorId: 0x1234, productId: 0x5678, serial: "S1", uuid: nil)])
+        entry.disposableOverlayDirectory = .init(dummyFromPath: "/Volumes/RAM Disk")
         dict = try entry.asDictionary()
         XCTAssertEqual(dict["MigratedConfig"] as? Bool, true)
         XCTAssertEqual((dict["ConnectedUsbDevices"] as? [Any])?.count, 1)
+        XCTAssertEqual((dict["DisposableOverlayDirectory"] as? [String: Any])?["Path"] as? String, "/Volumes/RAM Disk")
     }
 
     /// An entry written by an older UTM has none of the keys added since.
@@ -157,6 +159,7 @@ final class UTMRegistryTests: XCTestCase {
         XCTAssertFalse(entry.hasMigratedConfig)
         XCTAssertNil(entry.macRecoveryIpsw)
         XCTAssertTrue(entry.connectedUsbDevices.isEmpty)
+        XCTAssertNil(entry.disposableOverlayDirectory)
     }
 
     /// A drive or shared directory whose bookmark no longer resolves (its file was
@@ -219,6 +222,7 @@ final class UTMRegistryTests: XCTestCase {
         entry.hasMigratedConfig = true
         let device = UTMRegistryEntry.USBDevice(vendorId: 1, productId: 2, serial: nil, uuid: UUID())
         entry.setConnectedUsbDevices([device])
+        entry.disposableOverlayDirectory = .init(dummyFromPath: "/Volumes/RAM Disk")
 
         let again = try UTMRegistryEntry(fromPropertyList: try entry.asDictionary())
         XCTAssertEqual(again.uuid, entry.uuid)
@@ -228,6 +232,7 @@ final class UTMRegistryTests: XCTestCase {
         XCTAssertTrue(again.isSuspended)
         XCTAssertTrue(again.hasMigratedConfig)
         XCTAssertEqual(again.connectedUsbDevices, [device])
+        XCTAssertEqual(again.disposableOverlayDirectory?.path, "/Volumes/RAM Disk")
     }
 
     /// Copying another entry's state (as a clone or a move does) keeps the identity.
@@ -236,6 +241,7 @@ final class UTMRegistryTests: XCTestCase {
         source.setIsSuspended(true)
         source.terminalSettings = [0: .init(columns: 100, rows: 50)]
         source.hasMigratedConfig = true
+        source.disposableOverlayDirectory = .init(dummyFromPath: "/Volumes/RAM Disk")
         let target = UTMRegistryEntry(uuid: UUID(), name: "Target", path: "/tmp/Target.utm")
         target.update(copying: source)
         XCTAssertNotEqual(target.uuid, source.uuid)
@@ -244,5 +250,6 @@ final class UTMRegistryTests: XCTestCase {
         XCTAssertTrue(target.isSuspended)
         XCTAssertEqual(target.terminalSettings, [0: .init(columns: 100, rows: 50)])
         XCTAssertTrue(target.hasMigratedConfig)
+        XCTAssertEqual(target.disposableOverlayDirectory?.path, "/Volumes/RAM Disk")
     }
 }

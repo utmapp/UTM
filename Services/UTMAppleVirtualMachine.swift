@@ -129,6 +129,9 @@ final class UTMAppleVirtualMachine: UTMVirtualMachine {
     /// Holds the ephemeral copy-on-write layers while running without saving changes
     private var disposableOverlayDirectoryURL: URL?
 
+    /// Folder chosen for the ephemeral layers, accessed until they are removed
+    private var disposableOverlayScopedURL: URL?
+
     /// `UTMAppleUSBPassthroughState` on macOS 27, always nil on older versions
     private var usbPassthroughState: Any?
 
@@ -246,7 +249,7 @@ final class UTMAppleVirtualMachine: UTMVirtualMachine {
             // discard the overlays of a run that did not stop cleanly
             removeDisposableOverlayDirectory()
             if isDisposible {
-                try createDisposableOverlayDirectory()
+                try await createDisposableOverlayDirectory()
             }
             try await beginAccessingResources()
             try await createAppleVM(isRestoring: isRestoring)
@@ -296,14 +299,46 @@ final class UTMAppleVirtualMachine: UTMVirtualMachine {
         }
     }
 
-    /// Create a directory for the ephemeral copy-on-write layers of a disposable run
-    private func createDisposableOverlayDirectory() throws {
+    /// Create a directory for the ephemeral copy-on-write layers of a disposable run, in the
+    /// folder chosen for them or in a temporary folder
+    @MainActor private func createDisposableOverlayDirectory() throws {
         guard #available(macOS 27, *) else {
             throw UTMAppleVirtualMachineError.operationNotAvailable
         }
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("disposable-\(UUID().uuidString)")
-        try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
-        disposableOverlayDirectoryURL = url
+        var parentURL = FileManager.default.temporaryDirectory
+        if let chosenURL = registryEntry.disposableOverlayDirectory?.url {
+            if chosenURL.startAccessingSecurityScopedResource() {
+                disposableOverlayScopedURL = chosenURL
+            }
+            parentURL = chosenURL
+        }
+        disposableOverlayDirectoryURL = try Self.createDisposableOverlayDirectory(in: parentURL, for: id)
+    }
+
+    /// Create the directory for the ephemeral copy-on-write layers of a disposable run
+    ///
+    /// The directory is named after the VM, so one left behind by a run that did not stop
+    /// cleanly is replaced.
+    /// - Parameters:
+    ///   - parentURL: Folder to create the directory in
+    ///   - id: Identifier of the VM
+    /// - Returns: URL of the new directory
+    static func createDisposableOverlayDirectory(in parentURL: URL, for id: UUID) throws -> URL {
+        let fileManager = FileManager.default
+        var isDirectory: ObjCBool = false
+        guard fileManager.fileExists(atPath: parentURL.path, isDirectory: &isDirectory), isDirectory.boolValue else {
+            throw UTMAppleVirtualMachineError.disposableOverlayDirectoryNotFound(parentURL)
+        }
+        let url = parentURL.appendingPathComponent("disposable-\(id.uuidString)")
+        do {
+            if fileManager.fileExists(atPath: url.path) {
+                try fileManager.removeItem(at: url)
+            }
+            try fileManager.createDirectory(at: url, withIntermediateDirectories: true)
+        } catch {
+            throw UTMAppleVirtualMachineError.disposableOverlayDirectoryNotWritable(parentURL)
+        }
+        return url
     }
 
     /// Discard the ephemeral copy-on-write layers of a disposable run
@@ -312,6 +347,8 @@ final class UTMAppleVirtualMachine: UTMVirtualMachine {
             try? FileManager.default.removeItem(at: url)
         }
         disposableOverlayDirectoryURL = nil
+        disposableOverlayScopedURL?.stopAccessingSecurityScopedResource()
+        disposableOverlayScopedURL = nil
     }
 
     /// Discard the ephemeral copy-on-write layers left behind by a previous process that did not stop cleanly
@@ -1527,6 +1564,8 @@ enum UTMAppleVirtualMachineError: Error {
     case usbDeviceNotConnected(String)
     case usbDeviceNotSupported(String)
     case cannotSaveInDisposibleMode
+    case disposableOverlayDirectoryNotFound(URL)
+    case disposableOverlayDirectoryNotWritable(URL)
     case guestProvisioningNotSupported
     case guestProvisioningNotAvailable
     case guestProvisioningInvalidFullName
@@ -1572,6 +1611,10 @@ extension UTMAppleVirtualMachineError: LocalizedError {
             return String.localizedStringWithFormat(NSLocalizedString("The USB device '%@' is not supported for capture by virtual machines.", comment: "UTMAppleVirtualMachine"), name)
         case .cannotSaveInDisposibleMode:
             return NSLocalizedString("Suspend state cannot be saved when running without saving changes.", comment: "UTMAppleVirtualMachine")
+        case .disposableOverlayDirectoryNotFound(let url):
+            return String.localizedStringWithFormat(NSLocalizedString("The folder chosen for running without saving changes cannot be found: %@\n\nConnect the disk it is on, or choose another folder in the Snapshots tab.", comment: "UTMAppleVirtualMachine"), url.path)
+        case .disposableOverlayDirectoryNotWritable(let url):
+            return String.localizedStringWithFormat(NSLocalizedString("The folder chosen for running without saving changes cannot be written to: %@\n\nChoose another folder in the Snapshots tab.", comment: "UTMAppleVirtualMachine"), url.path)
         case .guestProvisioningNotSupported:
             return NSLocalizedString("Setting up the guest automatically requires a macOS virtual machine and macOS 27 or later on Apple Silicon.", comment: "UTMAppleVirtualMachine")
         case .guestProvisioningNotAvailable:

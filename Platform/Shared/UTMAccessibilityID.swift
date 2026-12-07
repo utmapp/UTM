@@ -46,6 +46,8 @@ enum UTMAccessibilityID {
         static let share = "utm.details.share"
         static let size = "utm.details.size"
         static let runWithoutSaving = "utm.details.snapshots.runWithoutSaving"
+        static let keepChangesInTemporaryFolder = "utm.details.snapshots.keepChangesInTemporaryFolder"
+        static let chooseChangesFolder = "utm.details.snapshots.chooseChangesFolder"
     }
     
     enum Wizard {
