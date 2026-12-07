@@ -1,7 +1,7 @@
 From 07ba2d801b4a03125dee3f9d5f4a13cad8d62008 Mon Sep 17 00:00:00 2001
 From: osy <osy@turing.llc>
 Date: Fri, 4 Mar 2022 16:35:26 -0800
-Subject: [PATCH 1/5] spice-util: support for non-default GMainContext
+Subject: [PATCH 1/6] spice-util: support for non-default GMainContext
 
 When spice-gtk is used in an application with its own GMainContext, the
 wrong context will be used leading to various issues.
@@ -265,7 +265,7 @@ index 421b4b0..e161c83 100644
 From 92ac46d9328afa036e2e3aebf0f7218ba5b2910f Mon Sep 17 00:00:00 2001
 From: osy <osy@turing.llc>
 Date: Fri, 4 Mar 2022 16:44:20 -0800
-Subject: [PATCH 2/5] spice-gtk: user specified GMainContext for events
+Subject: [PATCH 2/6] spice-gtk: user specified GMainContext for events
 
 Following the previous commit, this replaces all GLib calls that
 implicitly uses the default main context with versions that can use the
@@ -903,7 +903,7 @@ index e26b939..6054f3e 100644
 From f648e0730b8ddbb03f2f9e45c121a5bbcc3ba00f Mon Sep 17 00:00:00 2001
 From: osy <osy@turing.llc>
 Date: Sun, 6 Aug 2023 01:11:31 -0700
-Subject: [PATCH 3/5] meson: disable version script
+Subject: [PATCH 3/6] meson: disable version script
 
 Fails to build on Xcode 15
 ---
@@ -929,7 +929,7 @@ index daff1aa..61e60fa 100644
 From 00cdb145ca1f34e47a1c8ba0d933595709318f85 Mon Sep 17 00:00:00 2001
 From: osy <osy@turing.llc>
 Date: Sun, 17 Aug 2025 19:32:49 -0700
-Subject: [PATCH 4/5] main: only send physical size when used
+Subject: [PATCH 4/6] main: only send physical size when used
 
 Since introducing physical size support four years ago, the
 feature has been broken on Linux. In VDAgent, there is a
@@ -1027,7 +1027,7 @@ index 7830f6f..d4d1a1e 100644
 From 954015a8fdb6f3888d4dfd1667389d187c13a95b Mon Sep 17 00:00:00 2001
 From: Evan Champion <306651197+evan314159@users.noreply.github.com>
 Date: Sat, 5 Sep 2026 10:48:43 +0800
-Subject: [PATCH 5/5] spice-gstaudio: serialize GStreamer pipe state changes
+Subject: [PATCH 5/6] spice-gstaudio: serialize GStreamer pipe state changes
  off the main context
 
 AudioOutputUnitStop() called from GStreamer in the main context thread
@@ -1181,6 +1181,59 @@ index b6fc4eb..2b90774 100644
  
      if (!p->playback.fake && p->mmtime_id == 0) {
          update_mmtime_timeout_cb(gstaudio);
+-- 
+2.54.0 (Apple Git-157)
+
+From e1742faefea84d074a1e3580869dcec43084d589 Mon Sep 17 00:00:00 2001
+From: osy <osy@turing.llc>
+Date: Mon, 7 Dec 2026 13:37:25 -0800
+Subject: [PATCH 6/6] spice-gstaudio: drop old playback audio when the sink stalls
+
+The playback appsrc is not leaky and does not block, so once its queue
+is past max-bytes it only emits enough-data, which nothing handles, and
+keeps queuing every buffer pushed to it. When the sink stops consuming
+while the guest keeps playing (seen after a USB audio device was power
+cycled while a VM was running), every playback packet was held until the
+stream stopped: about 14 MB per minute for a 48 kHz stereo stream, and
+20 GB a day for a guest that never closes its output.
+
+Make the appsrc leaky downstream, so the oldest queued audio is dropped
+once max-bytes (200000 by default, about one second at 48 kHz stereo) is
+reached. A pipeline from SPICE_GST_AUDIOSINK whose appsrc already blocks
+or sets its own leaky type is left as it is.
+
+This only bounds the memory: playback does not resume by itself while
+the sink stays stalled.
+
+Assisted-by: Claude:claude-opus-5-5
+---
+ src/spice-gstaudio.c | 13 +++++++++++++
+ 1 file changed, 13 insertions(+)
+
+diff --git a/src/spice-gstaudio.c b/src/spice-gstaudio.c
+index 2b90774..4c8b51a 100644
+--- a/src/spice-gstaudio.c
++++ b/src/spice-gstaudio.c
+@@ -373,6 +373,19 @@ static void playback_start(SpicePlaybackChannel *channel, gint format, gint chan
+             goto cleanup;
+         }
+         p->playback.src = gst_bin_get_by_name(GST_BIN(p->playback.pipe), "appsrc");
++        /* appsrc queues every buffer past max-bytes unless it is leaky or
++         * blocks, so a sink that stops consuming (e.g. after the audio
++         * device was power cycled) made memory grow at the stream's data
++         * rate until playback stopped. Drop the oldest audio instead,
++         * unless a custom pipeline already chose how appsrc handles this. */
++        if (p->playback.src != NULL && GST_IS_APP_SRC(p->playback.src)) {
++            GstAppSrc *appsrc = GST_APP_SRC(p->playback.src);
++            gboolean block = FALSE;
++
++            g_object_get(appsrc, "block", &block, NULL);
++            if (!block && gst_app_src_get_leaky_type(appsrc) == GST_APP_LEAKY_TYPE_NONE)
++                gst_app_src_set_leaky_type(appsrc, GST_APP_LEAKY_TYPE_DOWNSTREAM);
++        }
+         p->playback.sink = gst_bin_get_by_name(GST_BIN(p->playback.pipe), "audiosink");
+         p->playback.rate = frequency;
+         p->playback.channels = channels;
 -- 
 2.54.0 (Apple Git-157)
 
