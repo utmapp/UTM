@@ -31,6 +31,19 @@ final class VMLibraryFlowTests: UTMUITestCase {
         XCTAssertTrue(card.waitForNonExistence(timeout: 30), "the VM is still listed after deletion")
     }
 
+    /// Running without saving changes is offered in the Snapshots tab instead of the context
+    /// menu. The tab itself is not opened: listing a QEMU VM's snapshots starts QEMULauncher,
+    /// which cannot run in a test build.
+    func testContextMenuDoesNotOfferRunWithoutSaving() {
+        createVM(named: vmName)
+        element(UTMAccessibilityID.Library.card(named: vmName), timeout: 30).rightClick()
+        let run = app.menuItems["Run"].firstMatch
+        XCTAssertTrue(run.waitForExistence(timeout: 10), "the context menu did not open")
+        XCTAssertFalse(app.menuItems["Run without saving changes"].exists, "the context menu still offers it")
+        app.typeKey(.escape, modifierFlags: [])
+        XCTAssertTrue(run.waitForNonExistence(timeout: 10), "the context menu did not close")
+    }
+
     /// A failed create reports its error (dfb8fdb5): here a second VM with the same name.
     func testCreatingAVmWithAnExistingNameShowsAnError() {
         createVM(named: vmName)
