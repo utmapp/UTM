@@ -67,4 +67,6 @@ final class UTMQemuConfigurationDeviceTests: XCTestCase {
         XCTAssertFalse(config.canAddSound)
         XCTAssertTrue(config.canAddNetwork)
     }
+
+    // TODO: Test `UTMQemuConfiguration.reset(forArchitecture:target:)` on `raspi*` leaves `networks` and `sound` empty, sets `system.memorySize` to `fixedMemorySize`, and defaults `hasClipboardSharing` and `isDynamicResolution` to `false`.
 }

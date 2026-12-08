@@ -41,6 +41,7 @@ struct VMConfigSystemView: View {
                     .help("If checked, the CPU flag will be disabled. Otherwise, the default value will be used.")
                 DetailedSection("CPU Cores", description: "Force multicore may improve speed of emulation but also might result in unstable and incorrect emulation.") {
                     HStack {
+                        // FIXME: The CPU count should be locked when the target has fixed CPU count.
                         NumberTextField("", number: $config.cpuCount, prompt: "Default", onEditingChanged: validateCpuCount)
                             .multilineTextAlignment(.trailing)
                         Text("Cores")

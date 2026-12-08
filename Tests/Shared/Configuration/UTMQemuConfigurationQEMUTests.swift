@@ -87,6 +87,9 @@ final class UTMQemuConfigurationQEMUTests: XCTestCase {
         XCTAssertFalse(QEMUTarget_x86_64.microvm.hasPS2ControllerSupport)
         XCTAssertFalse(QEMUTarget_aarch64.virt.hasPS2ControllerSupport)
     }
+
+    // TODO: Test `QEMUTarget` capability flags for all `raspi*` targets.
+    // TODO: Test `UTMQemuConfigurationQEMU(forArchitecture:target:)` sets `hasHypervisor == false` and `hasUefiBoot == false` on `raspi*`.
 }
 
 // MARK: - Secure Boot support

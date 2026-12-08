@@ -585,4 +585,13 @@ import XCTest
         XCTAssertEqual(args.devices(ofType: "rtl8139").count, 1, "\(args.strings)")
         XCTAssertEqual(args.devices(ofType: "ES1370").count, 1, "\(args.strings)")
     }
+
+    // MARK: Raspberry Pi
+
+    // TODO: Add tests covering all `raspi*` targets.
+    // TODO: Assert default `raspi*` configurations omit `-nographic` and emit only the built-in USB HID `-device` types (`usb-tablet`, `usb-mouse`, `usb-kbd`) — no PCI devices or `virtserialport`.
+    // TODO: Assert `-smp` emits appropriate `cpus` when `system.cpuCount == 0` (and stays clamped if a custom CPU count is set).
+    // TODO: Assert `-m` matches `fixedMemorySize`.
+    // TODO: Assert `-accel tcg` is emitted instead of `hvf` on `raspi*` even when `UTMCapabilities.current` contains `.hasHypervisorSupport`.
+    // TODO: Assert no UEFI firmware `-drive` arguments are emitted on `raspi*` (`hasUefiSupport == false`).
 }
