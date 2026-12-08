@@ -103,4 +103,6 @@ final class VMWizardHardwareViewTests: XCTestCase {
         state.setSystemArchitecture(.x86_64)
         XCTAssertNil(state.selectedMachine)
     }
+
+    // TODO: Test with ViewInspector that selecting a `raspi*` target in `VMWizardHardwareView` updates `wizardState.systemMemoryMib` to `fixedMemorySize` and disables the memory control.
 }

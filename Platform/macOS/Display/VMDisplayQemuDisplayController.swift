@@ -558,6 +558,7 @@ extension VMDisplayQemuWindowController {
             let config = vmQemuConfig.displays[id]
             let item = NSMenuItem()
             let format = NSLocalizedString("Display %lld: %@", comment: "VMDisplayQemuDisplayController")
+            // FIXME: Replace prettyValue with "Built-in Framebuffer" when the target has built-in framebuffer.
             let title = String.localizedStringWithFormat(format, id + 1, config.hardware.prettyValue)
             let isCurrent = self is VMDisplayQemuMetalWindowController && self.id == id
             item.title = title

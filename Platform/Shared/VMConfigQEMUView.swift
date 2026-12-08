@@ -44,7 +44,7 @@ struct VMConfigQEMUView: View {
                 }
                 DetailedSection("Tweaks", description: "These are advanced settings affecting QEMU which should be kept default unless you are running into issues.") {
                     Toggle("UEFI Boot", isOn: $config.qemu.hasUefiBoot)
-                        .disabled(!config.system.architecture.hasUefiSupport)
+                        .disabled(!config.system.architecture.hasUefiSupport || !config.system.target.hasUefiSupport)
                         .help("Should be off for older operating systems such as Windows 7 or lower.")
                     Toggle("RNG Device", isOn: $config.qemu.hasRNGDevice)
                         .help("Should be on always unless the guest cannot boot because of this.")
@@ -57,7 +57,7 @@ struct VMConfigQEMUView: View {
                         }
                     Toggle("Use Hypervisor", isOn: $config.qemu.hasHypervisor)
                         .help("Only available if host architecture matches the target. Otherwise, TCG emulation is used.")
-                        .disabled(!config.system.architecture.hasHypervisorSupport)
+                        .disabled(!config.system.architecture.hasHypervisorSupport || !config.system.target.hasHypervisorSupport)
                     if config.qemu.hasHypervisor {
                         Toggle("Use TSO", isOn: $config.qemu.hasTSO)
                             .help("Only available when Hypervisor is used on supported hardware. TSO speeds up Intel emulation in the guest at the cost of decreased performance in general.")
