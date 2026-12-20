@@ -313,7 +313,8 @@ class VMMetalView: MTKView {
     override func scrollWheel(with event: NSEvent) {
         guard event.deltaY != 0 else { return }
         logger.trace("scroll: \(event.deltaY)")
-        inputDelegate?.mouseScroll(dy: event.deltaY,
+        // A negative delta scrolls the guest up, the opposite of AppKit, so the guest scrolls the way the host does.
+        inputDelegate?.mouseScroll(dy: -event.deltaY,
                                    buttonMask: NSEvent.pressedMouseButtons.inputButtons())
     }
 
