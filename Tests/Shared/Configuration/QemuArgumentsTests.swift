@@ -314,6 +314,22 @@ import XCTest
         XCTAssertTrue(arguments(config).values(of: "-audio").isEmpty)
     }
 
+    // MARK: Agent Support
+
+    func testIsapcDoesNotSupportAgent() {
+        let config = configuration(architecture: .x86_64, target: QEMUTarget_x86_64.isapc)
+        let args = arguments(config)
+        let options = args.devices(ofType: "virtserialport").map(QEMUArgumentList.options)
+        XCTAssertFalse(options.contains(where: { $0.contains("name=org.qemu.guest_agent.0") }))
+    }
+
+    func testPcSupportsAgent() {
+        let config = configuration(architecture: .x86_64, target: QEMUTarget_x86_64.q35)
+        let args = arguments(config)
+        let options = args.devices(ofType: "virtserialport").map(QEMUArgumentList.options)
+        XCTAssertTrue(options.contains(where: { $0.contains("name=org.qemu.guest_agent.0") }))
+    }
+
     // MARK: Sharing
 
     /// VirtFS sharing must produce the `-fsdev` without any further user action (#5531).
