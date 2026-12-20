@@ -60,7 +60,7 @@ extension UTMQemuConfigurationSharing {
     init(forArchitecture architecture: QEMUArchitecture, target: any QEMUTarget) {
         self.init()
         let rawTarget = target.rawValue
-        if !architecture.hasAgentSupport {
+        if !architecture.hasAgentSupport || !target.hasAgentSupport {
             hasClipboardSharing = false
         }
         if !architecture.hasSharingSupport {

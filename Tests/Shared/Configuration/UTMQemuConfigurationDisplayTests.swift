@@ -42,4 +42,17 @@ final class UTMQemuConfigurationDisplayTests: XCTestCase {
             XCTAssertFalse(display(hardware).hasVgaRamSetting, "\(hardware)")
         }
     }
+
+    func testOnlyPlatformsWithAgentSupportExceptPCSupportDynamicResolution() {
+        let pc = UTMQemuConfigurationDisplay(forArchitecture: .x86_64, target: QEMUTarget_x86_64.pc)
+        let isapc = UTMQemuConfigurationDisplay(forArchitecture: .x86_64, target: QEMUTarget_x86_64.isapc)
+        let ppc64 = UTMQemuConfigurationDisplay(forArchitecture: .ppc64, target: QEMUTarget_ppc64.none)
+        let x86_64 = UTMQemuConfigurationDisplay(forArchitecture: .x86_64, target: QEMUTarget_x86_64.none)
+        let aarch64 = UTMQemuConfigurationDisplay(forArchitecture: .aarch64, target: QEMUTarget_aarch64.none)
+        XCTAssertEqual(pc?.isDynamicResolution, false)
+        XCTAssertEqual(isapc?.isDynamicResolution, false)
+        XCTAssertEqual(ppc64?.isDynamicResolution, false)
+        XCTAssertEqual(x86_64?.isDynamicResolution, true)
+        XCTAssertEqual(aarch64?.isDynamicResolution, true)
+    }
 }
