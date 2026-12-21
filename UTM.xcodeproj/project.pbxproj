@@ -2383,6 +2383,8 @@
 		CED297132CE425CA00F1E3EB /* soup-3.0.0.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = "soup-3.0.0.framework"; path = "$(SYSROOT_DIR)/Frameworks/soup-3.0.0.framework"; sourceTree = "<group>"; };
 		CED779E42C78C82A00EB82AE /* UTMTips.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UTMTips.swift; sourceTree = "<group>"; };
 		CED779E92C7938D500EB82AE /* ar */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ar; path = ar.lproj/Localizable.strings; sourceTree = "<group>"; };
+		BB3D555406930AB2FA91DE5B /* pt-BR */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "pt-BR"; path = "pt-BR.lproj/Localizable.strings"; sourceTree = "<group>"; };
+		474C76D6D3DBC7281C80F0ED /* pt-BR */ = {isa = PBXFileReference; lastKnownFileType = text.plist.stringsdict; name = "pt-BR"; path = "pt-BR.lproj/Localizable.stringsdict"; sourceTree = "<group>"; };
 		CED814E824C79F070042F0F1 /* VMConfigDriveCreateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VMConfigDriveCreateView.swift; sourceTree = "<group>"; };
 		CED814EB24C7C2850042F0F1 /* VMConfigInfoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VMConfigInfoView.swift; sourceTree = "<group>"; };
 		CED814EE24C7EB760042F0F1 /* ImagePicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImagePicker.swift; sourceTree = "<group>"; };
@@ -4210,6 +4212,7 @@
 				ru,
 				it,
 				ar,
+				"pt-BR",
 			);
 			mainGroup = CE550BC0225947990063E575;
 			packageReferences = (
@@ -5578,6 +5581,7 @@
 				61EBDEA22AACA83100B959A2 /* ru */,
 				037DAA1F2B0B92580061ACB3 /* it */,
 				CED779E92C7938D500EB82AE /* ar */,
+				BB3D555406930AB2FA91DE5B /* pt-BR */,
 			);
 			name = Localizable.strings;
 			sourceTree = "<group>";
@@ -5640,6 +5644,7 @@
 				F6DA2DB12AAFF0640070DCD1 /* zh-Hans */,
 				61EBDEA32AACA83100B959A2 /* ru */,
 				037DAA202B0B92580061ACB3 /* it */,
+				474C76D6D3DBC7281C80F0ED /* pt-BR */,
 			);
 			name = Localizable.stringsdict;
 			sourceTree = "<group>";

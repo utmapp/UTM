@@ -1,0 +1,3011 @@
+/* No comment provided by engineer. */
+"-option value" = "-opção valor";
+
+/* VMDisplayAppleWindowController */
+"'%@' is connected to '%@'. Do you want to disconnect it and connect it to this virtual machine instead?" = "“%1$@” está conectado a “%2$@”. Deseja desconectá-lo e conectá-lo a esta máquina virtual?";
+
+/* A removable drive that has no image file inserted. */
+"(empty)" = "(vazio)";
+
+/* VMConfigAppleDriveDetailsView */
+"(New Drive)" = "(Nova Unidade)";
+
+/* No comment provided by engineer. */
+"(new)" = "(novo)";
+
+/* VMData */
+"(Unavailable)" = "(Indisponível)";
+
+/* QEMUConstant */
+"%@ (%@)" = "%@ (%@)";
+
+/* VMDisplayQemuDisplayController
+VMToolbarDriveMenuView */
+"%@ (%@): %@" = "%@ (%@): %@";
+
+/* VMDisplayMetalWindowController */
+"%@ (Display %lld)" = "%@ (Tela %lld)";
+
+/* VMDisplayAppleTerminalWindowController
+VMDisplayQemuTerminalWindowController */
+"%@ (Terminal %lld)" = "%@ (Terminal %lld)";
+
+/* VMRemovableDrivesView */
+"%@ %@" = "%@ %@";
+
+/* No comment provided by engineer. */
+"%@ ➡️ %@" = "%@ ➡️ %@";
+
+/* VMDrivesSettingsView */
+"%@ Drive" = "Unidade %@";
+
+/* VMDrivesSettingsView */
+"%@ Image" = "Imagem %@";
+
+/* Format string for remaining time until a download finishes */
+"%@ remaining" = "%@ restantes";
+
+/* Format string for the 'per second' part of a download speed. */
+"%@/s" = "%@/s";
+
+/* Format string for download progress and speed, e. g. 5 MB of 6 GB (200 kbit/s) */
+"%1$@ of %2$@ (%3$@)" = "%1$@ de %2$@ (%3$@)";
+
+/* UTMDonateView */
+"%d days" = "%d dias";
+
+/* UTMDonateView */
+"%d months" = "%d meses";
+
+/* UTMDonateView */
+"%d weeks" = "%d semanas";
+
+/* UTMDonateView */
+"%d years" = "%d anos";
+
+/* No comment provided by engineer. */
+"• " = "•";
+
+/* UTMScriptingConfigImpl */
+"A drive can only be made larger." = "Uma unidade só pode ser aumentada.";
+
+/* UTMAppleDiskImage */
+"A drive cannot be read only once a snapshot has been taken of it." = "Uma unidade não pode ser somente leitura depois que um snapshot dela foi criado.";
+
+/* UTMAppleDiskImage */
+"A drive cannot be resized once a snapshot has been taken of it." = "Uma unidade não pode ser redimensionada depois que um snapshot dela foi criado.";
+
+/* AppDelegate */
+"A running VM became unavailable before requesting power down." = "Uma VM em execução ficou indisponível antes de solicitar o desligamento.";
+
+/* UTMSnapshotService */
+"A snapshot needs a drive that the virtual machine can write to." = "Um snapshot precisa de uma unidade na qual a máquina virtual possa gravar.";
+
+/* UTMScriptingAppDelegate */
+"A valid backend must be specified." = "É necessário especificar um backend válido.";
+
+/* UTMScriptingAppDelegate */
+"A valid configuration must be specified." = "É necessário especificar uma configuração válida.";
+
+/* UTMAppleConfiguration */
+"A valid kernel image must be specified." = "É necessário especificar uma imagem de kernel válida.";
+
+/* UTMScriptingAppDelegate */
+"A valid UTM file must be specified." = "É necessário especificar um arquivo UTM válido.";
+
+/* No comment provided by engineer. */
+"Add" = "Adicionar";
+
+/* VMDisplayAppleController */
+"Add…" = "Adicionar…";
+
+/* No comment provided by engineer. */
+"Additional Options" = "Opções Adicionais";
+
+/* No comment provided by engineer. */
+"Additional Settings" = "Configurações Adicionais";
+
+/* VMConfigSystemView */
+"Allocating too much memory will crash the VM." = "Alocar memória demais fará a VM travar.";
+
+/* UTMData */
+"AltJIT error: %@" = "Erro do AltJIT: %@";
+
+/* UTMData */
+"An existing virtual machine already exists with this name." = "Já existe uma máquina virtual com este nome.";
+
+/* UTMConfiguration */
+"An internal error has occurred." = "Ocorreu um erro interno.";
+
+/* UTMConfiguration */
+"An invalid value of '%@' is used in the configuration file." = "Um valor inválido “%@” é usado no arquivo de configuração.";
+
+/* UTMScriptingAppDelegate */
+"An IPSW recovery image must be specified to create a macOS virtual machine." = "É necessário especificar uma imagem de recuperação IPSW para criar uma máquina virtual macOS.";
+
+/* UTMRemoteSpiceVirtualMachine */
+"An operation is already in progress." = "Uma operação já está em andamento.";
+
+/* UTMQemuImage */
+"An unknown QEMU error has occurred." = "Ocorreu um erro desconhecido do QEMU.";
+
+/* VMDisplayAppleDisplayController */
+"An USB device containing the installer will be mounted in the virtual machine. Only macOS Sequoia (15.0) and newer guests are supported." = "Um dispositivo USB contendo o instalador será montado na máquina virtual. Somente convidados macOS Sequoia (15.0) ou posteriores são compatíveis.";
+
+/* No comment provided by engineer. */
+"ANGLE (Metal)" = "ANGLE (Metal)";
+
+/* No comment provided by engineer. */
+"ANGLE (OpenGL)" = "ANGLE (OpenGL)";
+
+/* VMConfigSystemView */
+"Any unsaved changes will be lost." = "Todas as alterações não salvas serão perdidas.";
+
+/* No comment provided by engineer. */
+"Apple Core OpenGL" = "Apple Core OpenGL";
+
+/* No comment provided by engineer. */
+"Approve" = "Aprovar";
+
+/* No comment provided by engineer. */
+"Architecture" = "Arquitetura";
+
+/* No comment provided by engineer. */
+"Are you sure you want to exit UTM?" = "Tem certeza de que deseja sair do UTM?";
+
+/* No comment provided by engineer. */
+"Are you sure you want to permanently delete this disk image?" = "Tem certeza de que deseja excluir permanentemente esta imagem de disco?";
+
+/* No comment provided by engineer. */
+"Are you sure you want to reset this VM? Any unsaved changes will be lost." = "Tem certeza de que deseja redefinir esta VM? Todas as alterações não salvas serão perdidas.";
+
+/* No comment provided by engineer. */
+"Are you sure you want to stop this VM and exit? Any unsaved changes will be lost." = "Tem certeza de que deseja parar esta VM e sair? Todas as alterações não salvas serão perdidas.";
+
+/* No comment provided by engineer. */
+"Argument" = "Argumento";
+
+/* UTMAppleDiskImage */
+"ASIF" = "ASIF";
+
+/* VMDisplayAppleWindowController */
+"Assign a device from the Virtual Machine Accessories menu bar item." = "Atribua um dispositivo pelo item Acessórios da Máquina Virtual na barra de menus.";
+
+/* No comment provided by engineer. */
+"Authentication" = "Autenticação";
+
+/* VMDisplayQemuDisplayController */
+"Auto connect on start" = "Conectar automaticamente ao iniciar";
+
+/* No comment provided by engineer. */
+"Automatic" = "Automático";
+
+/* UTMQemuConstants */
+"Automatic Serial Device (max 4)" = "Dispositivo Serial Automático (máx. 4)";
+
+/* VMSessionState */
+"Background task is about to expire" = "A tarefa em segundo plano está prestes a expirar";
+
+/* UTMLegacyQemuConfiguration
+UTMQemuConstants */
+"BIOS" = "BIOS";
+
+/* No comment provided by engineer. */
+"Block" = "Bloco";
+
+/* No comment provided by engineer. */
+"Blocked" = "Bloqueado";
+
+/* UTMQemuConstants */
+"Bold" = "Negrito";
+
+/* No comment provided by engineer. */
+"Boot" = "Inicialização";
+
+/* No comment provided by engineer. */
+"Boot Arguments" = "Argumentos de Inicialização";
+
+/* No comment provided by engineer. */
+"Boot from ISO image" = "Iniciar a partir de imagem ISO";
+
+/* No comment provided by engineer. */
+"Boot from kernel image" = "Iniciar a partir de imagem de kernel";
+
+/* No comment provided by engineer. */
+"Boot IMG Image" = "Imagem IMG de Inicialização";
+
+/* No comment provided by engineer. */
+"Boot ISO Image" = "Imagem ISO de Inicialização";
+
+/* No comment provided by engineer. */
+"Boot ISO Image (optional)" = "Imagem ISO de Inicialização (opcional)";
+
+/* UTMAppleConfigurationNetwork
+UTMQemuConstants */
+"Bridged (Advanced)" = "Em Ponte (Avançado)";
+
+/* No comment provided by engineer. */
+"Bridged Settings" = "Configurações de Ponte";
+
+/* VMDisplayQemuWindowController */
+"Browse…" = "Procurar…";
+
+/* UTMAppleConfigurationTerminal
+UTMQemuConstants */
+"Built-in Terminal" = "Terminal Integrado";
+
+/* No comment provided by engineer. */
+"Busy…" = "Ocupado…";
+
+/* VMDisplayWindowController
+VMQemuDisplayMetalWindowController */
+"Cancel" = "Cancelar";
+
+/* UTMQemuImage */
+"Cannot access '%@'." = "Não é possível acessar “%@”.";
+
+/* UTMAppleVirtualMachine */
+"Cannot access resource: %@" = "Não é possível acessar o recurso: %@";
+
+/* UTMSWTPM */
+"Cannot access TPM data." = "Não é possível acessar os dados do TPM.";
+
+/* UTMAppleVirtualMachine */
+"Cannot create virtual terminal." = "Não é possível criar o terminal virtual.";
+
+/* UTMData */
+"Cannot find AltServer for JIT enable. You cannot run VMs until JIT is enabled." = "Não foi possível encontrar o AltServer para ativar o JIT. Você não pode executar VMs até que o JIT seja ativado.";
+
+/* UTMRemoteServer */
+"Cannot find VM with ID: %@" = "Não foi possível encontrar a VM com ID: %@";
+
+/* UTMData */
+"Cannot import this VM. Either the configuration is invalid, created in a newer version of UTM, or on a platform that is incompatible with this version of UTM." = "Não é possível importar esta VM. A configuração é inválida, foi criada em uma versão mais recente do UTM ou em uma plataforma incompatível com esta versão do UTM.";
+
+/* UTMRemoteServer */
+"Cannot reserve port %d for external access from NAT. Make sure no other device on the network has reserved it." = "Não é possível reservar a porta %d para acesso externo pelo NAT. Verifique se nenhum outro dispositivo na rede a reservou.";
+
+/* VMKeyboardAccessoryView */
+"Caps Lock" = "Caps Lock";
+
+/* No comment provided by engineer. */
+"Caps Lock (⇪) is treated as a key" = "Caps Lock (⇪) é tratado como uma tecla";
+
+/* VMMetalView */
+"Capture Input" = "Capturar Entrada";
+
+/* No comment provided by engineer. */
+"Capture input automatically when entering full screen" = "Capturar entrada automaticamente ao entrar em tela cheia";
+
+/* No comment provided by engineer. */
+"Capture input automatically when window is focused" = "Capturar entrada automaticamente quando a janela estiver em foco";
+
+/* VMDisplayQemuMetalWindowController */
+"Captured mouse" = "Mouse capturado";
+
+/* Configuration boot device */
+"CD/DVD" = "CD/DVD";
+
+/* UTMLegacyQemuConfiguration
+UTMQemuConstants */
+"CD/DVD (ISO) Image" = "Imagem de CD/DVD (ISO)";
+
+/* No comment provided by engineer. */
+"CD/DVD Image" = "Imagem de CD/DVD";
+
+/* VMDisplayWindowController */
+"Change" = "Alterar";
+
+/* VMDisplayAppleController */
+"Change…" = "Alterar…";
+
+/* No comment provided by engineer. */
+"Choose" = "Escolher";
+
+/* No comment provided by engineer. */
+"Clear" = "Limpar";
+
+/* No comment provided by engineer. */
+"Cloning" = "Clonando";
+
+/* VMDisplayWindowController */
+"Close" = "Fechar";
+
+/* No comment provided by engineer. */
+"Closing the window stops the virtual machine. Any unsaved changes will be lost." = "Fechar a janela para a máquina virtual. Todas as alterações não salvas serão perdidas.";
+
+/* VMQemuDisplayMetalWindowController */
+"Closing this window will kill the VM." = "Fechar esta janela encerrará a VM à força.";
+
+/* VMKeyboardAccessoryView */
+"Command" = "Command";
+
+/* No comment provided by engineer. */
+"Command Line" = "Linha de Comando";
+
+/* VMQemuDisplayMetalWindowController */
+"Confirm" = "Confirmar";
+
+/* No comment provided by engineer. */
+"Confirm Delete" = "Confirmar Exclusão";
+
+/* AppDelegate
+VMDisplayWindowController */
+"Confirmation" = "Confirmação";
+
+/* No comment provided by engineer. */
+"Connect" = "Conectar";
+
+/* VMDisplayAppleWindowController
+VMDisplayQemuDisplayController */
+"Connect…" = "Conectar…";
+
+/* No comment provided by engineer. */
+"Connected" = "Conectado";
+
+/* VMDisplayAppleWindowController */
+"Connected to '%@'" = "Conectado a “%@”";
+
+/* No comment provided by engineer. */
+"Connection" = "Conexão";
+
+/* VMSessionState */
+"Connection to the server was lost." = "A conexão com o servidor foi perdida.";
+
+/* No comment provided by engineer. */
+"Console" = "Console";
+
+/* No comment provided by engineer. */
+"Continue" = "Continuar";
+
+/* VMKeyboardAccessoryView */
+"Control" = "Control";
+
+/* No comment provided by engineer. */
+"Copy" = "Copiar";
+
+/* No comment provided by engineer. */
+"CoreAudio (Output Only)" = "CoreAudio (Somente Saída)";
+
+/* No comment provided by engineer. */
+"Cores" = "Núcleos";
+
+/* No comment provided by engineer. */
+"CPU" = "CPU";
+
+/* No comment provided by engineer. */
+"CPU Cores" = "Núcleos de CPU";
+
+/* No comment provided by engineer. */
+"Create" = "Criar";
+
+/* No comment provided by engineer. */
+"Create a new emulated machine from scratch." = "Criar uma nova máquina emulada do zero.";
+
+/* Welcome view */
+"Create a New Virtual Machine" = "Criar uma Nova Máquina Virtual";
+
+/* No comment provided by engineer. */
+"Create a new virtual machine or import an existing one." = "Crie uma nova máquina virtual ou importe uma existente.";
+
+/* No comment provided by engineer. */
+"Created %@" = "Criado em %@";
+
+/* No comment provided by engineer. */
+"Current State" = "Estado Atual";
+
+/* VMConfigAppleDisplayView */
+"Custom" = "Personalizado";
+
+/* No comment provided by engineer. */
+"Custom Arguments" = "Argumentos Personalizados";
+
+/* No comment provided by engineer. */
+"Custom arguments are for debugging only. Compatibility with future versions is not guaranteed." = "Argumentos personalizados servem apenas para depuração. A compatibilidade com versões futuras não é garantida.";
+
+/* No comment provided by engineer. */
+"D3DMetal" = "D3DMetal";
+
+/* UTMSWTPM */
+"Data not specified." = "Dados não especificados.";
+
+/* UTMDonateView */
+"day" = "dia";
+
+/* No comment provided by engineer. */
+"Debug Logging" = "Registro de Depuração";
+
+/* QEMUConstantGenerated
+UTMQemuConstants */
+"Default" = "Padrão";
+
+/* No comment provided by engineer. */
+"Default (private)" = "Padrão (privado)";
+
+/* VMWizardSummaryView */
+"Default Cores" = "Núcleos Padrão";
+
+/* No comment provided by engineer. */
+"Delete" = "Excluir";
+
+/* No comment provided by engineer. */
+"Details" = "Detalhes";
+
+/* No comment provided by engineer. */
+"Devices" = "Dispositivos";
+
+/* VMDisplayAppleWindowController */
+"Directory sharing" = "Compartilhamento de diretório";
+
+/* No comment provided by engineer. */
+"Disable VM screenshot" = "Desativar captura de tela da VM";
+
+/* UTMAppleConfigurationDevices
+UTMQemuConstants */
+"Disabled" = "Desativado";
+
+/* No comment provided by engineer. */
+"Disconnect" = "Desconectar";
+
+/* VMDisplayAppleWindowController
+VMDisplayQemuDisplayController */
+"Disconnect…" = "Desconectar…";
+
+/* No comment provided by engineer. */
+"Discovered" = "Descoberto";
+
+/* UTMLegacyQemuConfiguration
+UTMQemuConstants */
+"Disk Image" = "Imagem de Disco";
+
+/* No comment provided by engineer. */
+"Disks Only" = "Somente Discos";
+
+/* VMDisplayAppleWindowController */
+"Display" = "Tela";
+
+/* VMDisplayQemuDisplayController */
+"Display %lld: %@" = "Tela %lld: %@";
+
+/* VMDisplayWindowController */
+"Displays" = "Telas";
+
+/* VMDisplayAppleWindowController
+VMDisplayQemuDisplayController */
+"Disposable Mode" = "Modo Descartável";
+
+/* No comment provided by engineer. */
+"Do not save VM screenshot to disk" = "Não salvar a captura de tela da VM no disco";
+
+/* No comment provided by engineer. */
+"Do not show confirmation when closing a running VM" = "Não mostrar confirmação ao fechar uma VM em execução";
+
+/* No comment provided by engineer. */
+"Do not show prompt when USB device is plugged in" = "Não mostrar aviso quando um dispositivo USB for conectado";
+
+/* No comment provided by engineer. */
+"Do you want to copy this VM and all its data to internal storage?" = "Deseja copiar esta VM e todos os seus dados para o armazenamento interno?";
+
+/* No comment provided by engineer. */
+"Do you want to delete the snapshot “%@” and all its data?" = "Deseja excluir o snapshot “%@” e todos os seus dados?";
+
+/* No comment provided by engineer. */
+"Do you want to delete the suspended state? The virtual machine will start up normally and all unsaved data will be lost." = "Deseja excluir o estado suspenso? A máquina virtual será iniciada normalmente e todos os dados não salvos serão perdidos.";
+
+/* No comment provided by engineer. */
+"Do you want to delete this VM and all its data?" = "Deseja excluir esta VM e todos os seus dados?";
+
+/* No comment provided by engineer. */
+"Do you want to download '%@'?" = "Deseja baixar “%@”?";
+
+/* No comment provided by engineer. */
+"Do you want to duplicate this VM and all its data?" = "Deseja duplicar esta VM e todos os seus dados?";
+
+/* No comment provided by engineer. */
+"Do you want to force stop this VM and lose all unsaved data?" = "Deseja forçar a parada desta VM e perder todos os dados não salvos?";
+
+/* No comment provided by engineer. */
+"Do you want to forget all clients and generate a new server identity? Any clients that previously paired with this server will be instructed to manually unpair with this server before they can connect again." = "Deseja esquecer todos os clientes e gerar uma nova identidade de servidor? Os clientes que já foram emparelhados com este servidor serão instruídos a desfazer manualmente o emparelhamento antes de poderem se conectar novamente.";
+
+/* No comment provided by engineer. */
+"Do you want to forget the selected client(s)?" = "Deseja esquecer o(s) cliente(s) selecionado(s)?";
+
+/* No comment provided by engineer. */
+"Do you want to move this VM to another location? This will copy the data to the new location, delete the data from the original location, and then create a shortcut." = "Deseja mover esta VM para outro local? Os dados serão copiados para o novo local, excluídos do local original e, em seguida, um atalho será criado.";
+
+/* No comment provided by engineer. */
+"Do you want to overwrite the snapshot “%@” with the current state of the virtual machine? What it holds now will be lost." = "Deseja substituir o snapshot “%@” pelo estado atual da máquina virtual? O conteúdo atual dele será perdido.";
+
+/* No comment provided by engineer. */
+"Do you want to remove this shortcut? The data will not be deleted." = "Deseja remover este atalho? Os dados não serão excluídos.";
+
+/* No comment provided by engineer. */
+"Do you want to restore the snapshot “%@”? The current state of the virtual machine will be overwritten and any changes that are not saved as a snapshot will be lost." = "Deseja restaurar o snapshot “%@”? O estado atual da máquina virtual será substituído e todas as alterações não salvas como snapshot serão perdidas.";
+
+/* No comment provided by engineer. */
+"Do you wish to reset all saved USB devices?" = "Deseja redefinir todos os dispositivos USB salvos?";
+
+/* No comment provided by engineer. */
+"Done" = "OK";
+
+/* VMKeyboardAccessoryView */
+"Down" = "Para Baixo";
+
+/* No comment provided by engineer. */
+"Download" = "Baixar";
+
+/* No comment provided by engineer. */
+"Download prebuilt from UTM Gallery…" = "Baixar pronta da Galeria UTM…";
+
+/* No comment provided by engineer. */
+"Download VM" = "Baixar VM";
+
+/* No comment provided by engineer. */
+"Drag and drop IPSW file here" = "Arraste e solte o arquivo IPSW aqui";
+
+/* UTMScriptingConfigImpl */
+"Drive description is invalid." = "A descrição da unidade é inválida.";
+
+/* No comment provided by engineer. */
+"Drive Image" = "Imagem da Unidade";
+
+/* VMDisplayWindowController */
+"Drives" = "Unidades";
+
+/* No comment provided by engineer. */
+"DXMT" = "DXMT";
+
+/* No comment provided by engineer. */
+"Edit" = "Editar";
+
+/* VMDisplayQemuMetalWindowController */
+"Edit…" = "Editar…";
+
+/* VMDrivesSettingsView */
+"EFI Variables" = "Variáveis EFI";
+
+/* VMDisplayWindowController */
+"Eject" = "Ejetar";
+
+/* No comment provided by engineer. */
+"Emulate" = "Emular";
+
+/* UTMQemuConstants */
+"Emulated VLAN" = "VLAN Emulada";
+
+/* No comment provided by engineer. */
+"Enable Clipboard Sharing" = "Ativar Compartilhamento da Área de Transferência";
+
+/* VMKeyboardAccessoryView */
+"End" = "End";
+
+/* No comment provided by engineer. */
+"Enjoying the app? Consider making a donation to support development." = "Está gostando do app? Considere fazer uma doação para apoiar o desenvolvimento.";
+
+/* VMDisplayWindowController */
+"Error" = "Erro";
+
+/* VMKeyboardAccessoryView */
+"Escape" = "Esc";
+
+/* No comment provided by engineer. */
+"Existing" = "Existente";
+
+/* Word for decompressing a compressed folder */
+"Extracting…" = "Extraindo…";
+
+/* UTMQemuVirtualMachine */
+"Failed to access data from shortcut." = "Falha ao acessar os dados do atalho.";
+
+/* UTMQemuVirtualMachine */
+"Failed to access drive image path." = "Falha ao acessar o caminho da imagem da unidade.";
+
+/* UTMRemoteClient
+UTMRemoteServer */
+"Failed to access file." = "Falha ao acessar o arquivo.";
+
+/* UTMQemuVirtualMachine */
+"Failed to access shared directory." = "Falha ao acessar o diretório compartilhado.";
+
+/* ContentView */
+"Failed to attach to JitStreamer:\n%@" = "Falha ao conectar ao JitStreamer:\n%@";
+
+/* UTMData */
+"Failed to attach to JitStreamer." = "Falha ao conectar ao JitStreamer.";
+
+/* UTMSpiceIO */
+"Failed to change current directory." = "Falha ao alterar o diretório atual.";
+
+/* UTMData */
+"Failed to clone VM." = "Falha ao clonar a VM.";
+
+/* UTMRemoteSpiceVirtualMachine */
+"Failed to connect to SPICE: %@" = "Falha ao conectar ao SPICE: %@";
+
+/* UTMPipeInterface */
+"Failed to create pipe for communications." = "Falha ao criar o pipe de comunicação.";
+
+/* UTMAppleVmnetNetworkManager */
+"Failed to create the virtual network (vmnet error %@)." = "Falha ao criar a rede virtual (erro do vmnet %@).";
+
+/* UTMData */
+"Failed to decode JitStreamer response." = "Falha ao decodificar a resposta do JitStreamer.";
+
+/* UTMRemoteClient */
+"Failed to determine host name." = "Falha ao determinar o nome do host.";
+
+/* UTMRemoteKeyManager */
+"Failed to generate a key pair." = "Falha ao gerar um par de chaves.";
+
+/* UTMQemuVirtualMachine */
+"Failed to generate TLS key for server." = "Falha ao gerar a chave TLS para o servidor.";
+
+/* UTMRemoteClient */
+"Failed to get host fingerprint." = "Falha ao obter a impressão digital do host.";
+
+/* VMWizardState */
+"Failed to get latest macOS version from Apple." = "Falha ao obter a versão mais recente do macOS da Apple.";
+
+/* UTMRemoteKeyManager */
+"Failed to import generated key." = "Falha ao importar a chave gerada.";
+
+/* UTMQemuConfigurationError */
+"Failed to migrate configuration from a previous UTM version." = "Falha ao migrar a configuração de uma versão anterior do UTM.";
+
+/* UTMRemoteKeyManager */
+"Failed to parse generated key pair." = "Falha ao analisar o par de chaves gerado.";
+
+/* UTMData */
+"Failed to parse imported VM." = "Falha ao analisar a VM importada.";
+
+/* UTMDownloadVMTask */
+"Failed to parse the downloaded VM." = "Falha ao analisar a VM baixada.";
+
+/* UTMData */
+"Failed to reconnect to the server." = "Falha ao reconectar ao servidor.";
+
+/* AppDelegate */
+"Failed to request power down for %@: %@" = "Falha ao solicitar o desligamento de %1$@: %2$@";
+
+/* AppDelegate
+VMDisplayWindowController */
+"Failed to save suspend state" = "Falha ao salvar o estado suspenso";
+
+/* UTMQemuVirtualMachine */
+"Failed to save VM snapshot. Usually this means at least one device does not support snapshots. %@" = "Falha ao salvar o snapshot da VM. Normalmente isso significa que pelo menos um dispositivo não é compatível com snapshots. %@";
+
+/* UTMAppleConfiguration */
+"Failed to set up Secure Boot for this virtual machine." = "Falha ao configurar a Inicialização Segura para esta máquina virtual.";
+
+/* UTMSpiceIO */
+"Failed to start SPICE client." = "Falha ao iniciar o cliente SPICE.";
+
+/* No comment provided by engineer. */
+"Faster, but can only run the native CPU architecture." = "Mais rápido, mas só executa a arquitetura de CPU nativa.";
+
+/* No comment provided by engineer. */
+"Fill the area beside the camera housing in full screen" = "Preencher a área ao lado da câmera em tela cheia";
+
+/* No comment provided by engineer. */
+"Fingerprint" = "Impressão Digital";
+
+/* Configuration boot device
+UTMQemuConstants */
+"Floppy" = "Disquete";
+
+/* No comment provided by engineer. */
+"Floppy Image" = "Imagem de Disquete";
+
+/* No comment provided by engineer. */
+"Font Size" = "Tamanho da Fonte";
+
+/* VMDisplayWindowController */
+"Force kill" = "Encerrar à força";
+
+/* VMDisplayWindowController */
+"Force kill the VM process with high risk of data corruption." = "Encerra à força o processo da VM, com alto risco de corrupção de dados.";
+
+/* No comment provided by engineer. */
+"Force Multicore" = "Forçar Multinúcleo";
+
+/* VMDisplayWindowController */
+"Force shut down" = "Forçar desligamento";
+
+/* VMKeyboardAccessoryView */
+"Forward Delete" = "Apagar à Frente";
+
+/* No comment provided by engineer. */
+"From “%@”" = "De “%@”";
+
+/* UTMQemuConstants */
+"GDB Debug Stub" = "Stub de Depuração GDB";
+
+/* No comment provided by engineer. */
+"Generic" = "Genérico";
+
+/* UTMAppleConfigurationDevices */
+"Generic Mouse" = "Mouse Genérico";
+
+/* UTMAppleConfigurationDevices */
+"Generic USB" = "USB Genérico";
+
+/* No comment provided by engineer. */
+"Gesture and Cursor Settings" = "Configurações de Gestos e Cursor";
+
+/* No comment provided by engineer. */
+"GiB" = "GiB";
+
+/* AppDelegate */
+"Graceful quit cancelled: %@" = "Encerramento normal cancelado: %@";
+
+/* No comment provided by engineer. */
+"Guest drivers are required for 3D acceleration." = "Drivers do convidado são necessários para a aceleração 3D.";
+
+/* No comment provided by engineer. */
+"Handle input on initial click" = "Processar entrada no clique inicial";
+
+/* Configuration boot device */
+"Hard Disk" = "Disco Rígido";
+
+/* No comment provided by engineer. */
+"Hardware" = "Hardware";
+
+/* VMKeyboardAccessoryView */
+"Hide Keyboard" = "Ocultar Teclado";
+
+/* No comment provided by engineer. */
+"Hide Unused…" = "Ocultar Não Usados…";
+
+/* No comment provided by engineer. */
+"Hold Control (⌃) for right click" = "Segure Control (⌃) para clique direito";
+
+/* VMKeyboardAccessoryView */
+"Home" = "Home";
+
+/* No comment provided by engineer. */
+"Host" = "Host";
+
+/* No comment provided by engineer. */
+"Host Networks" = "Redes do Host";
+
+/* UTMAppleConfigurationNetwork
+UTMQemuConstants */
+"Host Only" = "Somente Host";
+
+/* UTMQemuVirtualMachine */
+"Host OS version is too old to support the selected Vulkan driver." = "A versão do sistema operacional do host é antiga demais para o driver Vulkan selecionado.";
+
+/* No comment provided by engineer. */
+"Hostname or IP address" = "Nome do host ou endereço IP";
+
+/* No comment provided by engineer. */
+"Icon" = "Ícone";
+
+/* UTMQemuConstants */
+"IDE" = "IDE";
+
+/* UTMScriptingConfigImpl */
+"Identifier '%@' cannot be found." = "O identificador '%@' não foi encontrado.";
+
+/* No comment provided by engineer. */
+"Image File Type" = "Tipo de Arquivo de Imagem";
+
+/* No comment provided by engineer. */
+"Image format: %@" = "Formato da imagem: %@";
+
+/* No comment provided by engineer. */
+"Import Disk Image" = "Importar Imagem de Disco";
+
+/* No comment provided by engineer. */
+"Import Drive…" = "Importar Unidade…";
+
+/* No comment provided by engineer. */
+"Import existing drive" = "Importar unidade existente";
+
+/* No comment provided by engineer. */
+"Import IPSW" = "Importar IPSW";
+
+/* No comment provided by engineer. */
+"Import…" = "Importar…";
+
+/* VMDetailsView */
+"Inactive" = "Inativo";
+
+/* UTMScriptingConfigImpl */
+"Index %lld cannot be found." = "O índice %lld não foi encontrado.";
+
+/* No comment provided by engineer. */
+"Information" = "Informações";
+
+/* UTMAppleConfigurationDevices */
+"Input and Output" = "Entrada e Saída";
+
+/* UTMAppleConfigurationDevices */
+"Input Only" = "Somente Entrada";
+
+/* VMKeyboardAccessoryView */
+"Insert" = "Insert";
+
+/* VMDisplayAppleWindowController */
+"Install Guest Tools…" = "Instalar Ferramentas do Convidado…";
+
+/* VMDisplayWindowController */
+"Install Windows Guest Tools…" = "Instalar Ferramentas do Convidado Windows…";
+
+/* UTMAppleVirtualMachine */
+"Installation failed because macOS %1$@ is newer than macOS %2$@ running on this Mac. Update this Mac to macOS %1$@ or later and try again, or install an older version of macOS." = "A instalação falhou porque o macOS %1$@ é mais recente que o macOS %2$@ em execução neste Mac. Atualize este Mac para o macOS %1$@ ou posterior e tente novamente, ou instale uma versão mais antiga do macOS.";
+
+/* VMDisplayAppleWindowController */
+"Installation: %@" = "Instalação: %@";
+
+/* UTMProcess */
+"Internal error has occurred." = "Ocorreu um erro interno.";
+
+/* UTMSpiceIO */
+"Internal error trying to connect to SPICE server." = "Erro interno ao tentar conectar ao servidor SPICE.";
+
+/* VMDisplayMetalWindowController */
+"Internal error." = "Erro interno.";
+
+/* UTMRemoteServer */
+"Invalid backend." = "Backend inválido.";
+
+/* VMWizardState */
+"Invalid drive size specified." = "O tamanho de unidade especificado é inválido.";
+
+/* UTMData */
+"Invalid JitStreamer attach URL:\n%@" = "URL de anexação do JitStreamer inválida:\n%@";
+
+/* VMConfigAppleNetworkingView */
+"Invalid MAC address." = "Endereço MAC inválido.";
+
+/* VMWizardState */
+"Invalid RAM size specified." = "O tamanho de RAM especificado é inválido.";
+
+/* No comment provided by engineer. */
+"Invert scrolling" = "Inverter rolagem";
+
+/* No comment provided by engineer. */
+"IP Configuration" = "Configuração de IP";
+
+/* No comment provided by engineer. */
+"Isolate Guest from Host" = "Isolar Convidado do Host";
+
+/* UTMQemuConstants */
+"Italic" = "Itálico";
+
+/* UTMQemuConstants */
+"Italic, Bold" = "Itálico, Negrito";
+
+/* No comment provided by engineer. */
+"Keep UTM running after last window is closed and all VMs are shut down" = "Manter o UTM em execução depois que a última janela for fechada e todas as VMs forem desligadas";
+
+/* No comment provided by engineer. */
+"KosmicKrisp" = "KosmicKrisp";
+
+/* UTMAppleDiskImage */
+"Layered" = "Em camadas";
+
+/* VMKeyboardAccessoryView */
+"Left" = "Esquerda";
+
+/* No comment provided by engineer. */
+"License" = "Licença";
+
+/* UTMQemuConstants */
+"Linear" = "Linear";
+
+/* UTMAppleConfigurationBoot */
+"Linux" = "Linux";
+
+/* UTMLegacyQemuConfiguration
+UTMQemuConstants */
+"Linux Device Tree Binary" = "Binário de Device Tree do Linux";
+
+/* No comment provided by engineer. */
+"Linux initial ramdisk (optional)" = "Ramdisk inicial do Linux (opcional)";
+
+/* UTMLegacyQemuConfiguration
+UTMQemuConstants */
+"Linux Kernel" = "Kernel do Linux";
+
+/* No comment provided by engineer. */
+"Linux kernel (required)" = "Kernel do Linux (obrigatório)";
+
+/* UTMLegacyQemuConfiguration
+UTMQemuConstants */
+"Linux RAM Disk" = "RAM Disk do Linux";
+
+/* No comment provided by engineer. */
+"Linux Root FS Image (optional)" = "Imagem do Root FS do Linux (opcional)";
+
+/* No comment provided by engineer. */
+"Linux Settings" = "Configurações do Linux";
+
+/* No comment provided by engineer. */
+"Lock drive images when in use" = "Bloquear imagens de unidade quando em uso";
+
+/* No comment provided by engineer. */
+"Logging" = "Registro";
+
+/* UTMAppleConfigurationDevices */
+"Mac Keyboard (macOS 14+)" = "Teclado do Mac (macOS 14+)";
+
+/* UTMAppleConfigurationDevices */
+"Mac Trackpad (macOS 13+)" = "Trackpad do Mac (macOS 13+)";
+
+/* UTMAppleConfigurationBoot */
+"macOS" = "macOS";
+
+/* UTMDownloadMacSupportToolsTask */
+"macOS Guest Support Tools" = "Ferramentas de Suporte para Convidado macOS";
+
+/* VMWizardOSMacView */
+"macOS guests are only supported on ARM64 devices." = "Convidados macOS só são compatíveis com dispositivos ARM64.";
+
+/* VMWizardState */
+"macOS is not supported with QEMU." = "O macOS não é compatível com o QEMU.";
+
+/* No comment provided by engineer. */
+"macOS Settings" = "Configurações do macOS";
+
+/* No comment provided by engineer. */
+"Make sure the latest version of UTM is running on your Mac and UTM Server is enabled. You can download UTM from the Mac App Store." = "Verifique se a versão mais recente do UTM está em execução no seu Mac e se o UTM Server está ativado. Você pode baixar o UTM na Mac App Store.";
+
+/* UTMQemuConstants */
+"Manual Serial Device (advanced)" = "Dispositivo Serial Manual (avançado)";
+
+/* No comment provided by engineer. */
+"Maximum Shared USB Devices" = "Máximo de Dispositivos USB Compartilhados";
+
+/* No comment provided by engineer. */
+"Memory" = "Memória";
+
+/* VMDisplayMetalWindowController */
+"Metal is not supported on this device. Cannot render display." = "O Metal não é compatível com este dispositivo. Não é possível renderizar a tela.";
+
+/* No comment provided by engineer. */
+"MiB" = "MiB";
+
+/* No comment provided by engineer. */
+"Minimum size: %@" = "Tamanho mínimo: %@";
+
+/* No comment provided by engineer. */
+"Modified %@" = "Modificado em %@";
+
+/* No comment provided by engineer. */
+"MoltenVK" = "MoltenVK";
+
+/* UTMDonateView */
+"month" = "mês";
+
+/* No comment provided by engineer. */
+"Mouse/Keyboard" = "Mouse/Teclado";
+
+/* UTMQemuConstants */
+"MTD (NAND/NOR)" = "MTD (NAND/NOR)";
+
+/* No comment provided by engineer. */
+"Name" = "Nome";
+
+/* No comment provided by engineer. */
+"Name (optional)" = "Nome (opcional)";
+
+/* VMWizardState */
+"Name cannot be empty." = "O nome não pode ficar vazio.";
+
+/* UTMAppleConfigurationNetwork */
+"NAT Network" = "Rede NAT";
+
+/* UTMQemuConstants */
+"Nearest Neighbor" = "Vizinho Mais Próximo";
+
+/* No comment provided by engineer. */
+"Network" = "Rede";
+
+/* No comment provided by engineer. */
+"New" = "Novo";
+
+/* No comment provided by engineer. */
+"New Drive…" = "Nova Unidade…";
+
+/* No comment provided by engineer. */
+"New Machine" = "Nova Máquina";
+
+/* No comment provided by engineer. */
+"New…" = "Novo…";
+
+/* No comment provided by engineer. */
+"No" = "Não";
+
+/* UTMScriptingAppDelegate */
+"No architecture specified in the configuration." = "Nenhuma arquitetura especificada na configuração.";
+
+/* VMDisplayWindowController */
+"No drives connected." = "Nenhuma unidade conectada.";
+
+/* UTMDownloadSupportToolsTaskError */
+"No empty removable drive found. Make sure you have at least one removable drive that is not in use." = "Nenhuma unidade removível vazia encontrada. Verifique se há pelo menos uma unidade removível que não esteja em uso.";
+
+/* UTMScriptingAppDelegate */
+"No file specified in the command." = "Nenhum arquivo especificado no comando.";
+
+/* UTMScriptingVirtualMachineImpl */
+"No installation was started for this virtual machine." = "Nenhuma instalação foi iniciada para esta máquina virtual.";
+
+/* UTMScriptingAppDelegate */
+"No name specified in the configuration." = "Nenhum nome especificado na configuração.";
+
+/* No comment provided by engineer. */
+"No output device is selected for this window." = "Nenhum dispositivo de saída está selecionado para esta janela.";
+
+/* No comment provided by engineer. */
+"No release notes found for version %@." = "Nenhuma nota de versão encontrada para a versão %@.";
+
+/* No comment provided by engineer. */
+"No Snapshots" = "Nenhum Snapshot";
+
+/* VMDisplayAppleWindowController */
+"No USB devices assigned to UTM." = "Nenhum dispositivo USB atribuído ao UTM.";
+
+/* VMQemuDisplayMetalWindowController */
+"No USB devices detected." = "Nenhum dispositivo USB detectado.";
+
+/* No comment provided by engineer. */
+"No virtual machines found." = "Nenhuma máquina virtual encontrada.";
+
+/* VMDisplayAppleDisplayController
+VMDisplayQemuDisplayController
+VMToolbarDriveMenuView */
+"none" = "nenhum";
+
+/* UTMAppleConfigurationBoot
+UTMLegacyQemuConfiguration
+UTMQemuConstants */
+"None" = "Nenhum";
+
+/* UTMQemuConstants */
+"None (Advanced)" = "Nenhum (Avançado)";
+
+/* UTMRemoteServer */
+"Not authenticated." = "Não autenticado.";
+
+/* UTMASIFImage
+UTMVirtualMachine */
+"Not implemented." = "Não implementado.";
+
+/* VMSnapshotsView */
+"Not running" = "Não está em execução";
+
+/* No comment provided by engineer. */
+"Note: No DHCP will be provided by UTM" = "Observação: o UTM não fornecerá DHCP";
+
+/* No comment provided by engineer. */
+"Notes" = "Notas";
+
+/* VMKeyboardAccessoryView */
+"Num Lock" = "Num Lock";
+
+/* No comment provided by engineer. */
+"Num Lock is forced on" = "Num Lock sempre ativado";
+
+/* UTMQemuConstants */
+"NVMe" = "NVMe";
+
+/* VMDisplayWindowController */
+"OK" = "OK";
+
+/* UTMScriptingVirtualMachineImpl */
+"One or more required parameters are missing or invalid." = "Um ou mais parâmetros obrigatórios estão ausentes ou são inválidos.";
+
+/* UTMScriptingConfigImpl */
+"Only a QCOW2 drive stored in the virtual machine can be resized." = "Somente uma unidade QCOW2 armazenada na máquina virtual pode ser redimensionada.";
+
+/* Welcome view */
+"Open Existing Virtual Machine" = "Abrir Máquina Virtual Existente";
+
+/* No comment provided by engineer. */
+"Open Settings" = "Abrir Configurações";
+
+/* No comment provided by engineer. */
+"Open…" = "Abrir…";
+
+/* No comment provided by engineer. */
+"Operating System" = "Sistema Operacional";
+
+/* UTMScriptingVirtualMachineImpl */
+"Operation not available." = "Operação indisponível.";
+
+/* UTMData
+UTMScriptingVirtualMachineImpl */
+"Operation not supported by the backend." = "Operação não suportada pelo backend.";
+
+/* VMKeyboardAccessoryView */
+"Option" = "Option";
+
+/* No comment provided by engineer. */
+"Option (⌥) is Meta key" = "Option (⌥) é a tecla Meta";
+
+/* No comment provided by engineer. */
+"Options" = "Opções";
+
+/* No comment provided by engineer. */
+"Other" = "Outro";
+
+/* UTMAppleConfigurationDevices */
+"Output Only" = "Somente Saída";
+
+/* VMKeyboardAccessoryView */
+"Page Down" = "Page Down";
+
+/* VMKeyboardAccessoryView */
+"Page Up" = "Page Up";
+
+/* No comment provided by engineer. */
+"Password" = "Senha";
+
+/* UTMRemoteClient */
+"Password is incorrect." = "A senha está incorreta.";
+
+/* UTMRemoteClient */
+"Password is required." = "A senha é obrigatória.";
+
+/* VMKeyboardAccessoryView */
+"Paste" = "Colar";
+
+/* VMDisplayWindowController */
+"Pause" = "Pausar";
+
+/* VMData */
+"Paused" = "Pausado";
+
+/* VMData */
+"Pausing" = "Pausando";
+
+/* UTMQemuConstants */
+"PC System Flash" = "Flash do Sistema do PC";
+
+/* No comment provided by engineer. */
+"Pending" = "Pendente";
+
+/* UTMDonateView */
+"period" = "período";
+
+/* UTMRemoteClient */
+"Please allow this app to access your local network when prompted or in Settings." = "Permita que este app acesse sua rede local quando solicitado ou nas Configurações.";
+
+/* VMWizardState */
+"Please select a boot image." = "Selecione uma imagem de inicialização.";
+
+/* VMWizardState */
+"Please select a kernel file." = "Selecione um arquivo de kernel.";
+
+/* No comment provided by engineer. */
+"Please select a macOS recovery IPSW." = "Selecione um IPSW de recuperação do macOS.";
+
+/* VMWizardState */
+"Please select a ROM file." = "Selecione um arquivo de ROM.";
+
+/* No comment provided by engineer. */
+"Please select an uncompressed Linux kernel image." = "Selecione uma imagem de kernel do Linux não compactada.";
+
+/* No comment provided by engineer. */
+"Port" = "Porta";
+
+/* No comment provided by engineer. */
+"Port Forward" = "Redirecionamento de Porta";
+
+/* VMDisplayWindowController */
+"Power" = "Energia";
+
+/* No comment provided by engineer. */
+"Preconfigured" = "Pré-configurado";
+
+/* A download process is about to begin. */
+"Preparing…" = "Preparando…";
+
+/* VMDisplayQemuMetalWindowController */
+"Press %@ to release cursor" = "Pressione %@ para liberar o cursor";
+
+/* No comment provided by engineer. */
+"Prevent system from sleeping when any VM is running" = "Impedir que o sistema entre em repouso quando alguma VM estiver em execução";
+
+/* VMKeyboardAccessoryView */
+"Print Screen" = "Print Screen";
+
+/* UTMAppleConfigurationTerminal
+UTMQemuConstants */
+"Pseudo-TTY Device" = "Dispositivo Pseudo-TTY";
+
+/* No comment provided by engineer. */
+"QEMU Backend" = "Backend QEMU";
+
+/* No comment provided by engineer. */
+"QEMU Graphics Acceleration" = "Aceleração Gráfica QEMU";
+
+/* No comment provided by engineer. */
+"QEMU Keyboard" = "Teclado QEMU";
+
+/* UTMQemuConstants */
+"QEMU Monitor (HMP)" = "Monitor QEMU (HMP)";
+
+/* No comment provided by engineer. */
+"QEMU Pointer" = "Ponteiro QEMU";
+
+/* No comment provided by engineer. */
+"QEMU Sound" = "Som QEMU";
+
+/* No comment provided by engineer. */
+"QEMU USB" = "USB QEMU";
+
+/* VMDisplayWindowController */
+"Querying drives status..." = "Consultando o status das unidades...";
+
+/* VMDisplayAppleWindowController
+VMQemuDisplayMetalWindowController */
+"Querying USB devices..." = "Consultando dispositivos USB...";
+
+/* AppDelegate */
+"Quit" = "Encerrar";
+
+/* VMQemuDisplayMetalWindowController */
+"Quitting UTM will kill all running VMs." = "Encerrar o UTM forçará o encerramento de todas as VMs em execução.";
+
+/* UTMAppleDiskImage */
+"RAW" = "RAW";
+
+/* No comment provided by engineer. */
+"Raw Image" = "Imagem Raw";
+
+/* VMDisplayAppleController */
+"Read Only" = "Somente Leitura";
+
+/* No comment provided by engineer. */
+"Reclaim" = "Recuperar";
+
+/* UTMQemuConstants */
+"Regular" = "Normal";
+
+/* VMRemovableDrivesView */
+"Removable" = "Removível";
+
+/* No comment provided by engineer. */
+"Removable Drive" = "Unidade Removível";
+
+/* No comment provided by engineer. */
+"Remove" = "Remover";
+
+/* VMDisplayAppleController */
+"Remove…" = "Remover…";
+
+/* VMDisplayWindowController */
+"Request power down" = "Solicitar desligamento";
+
+/* No comment provided by engineer. */
+"Request Power Down" = "Solicitar Desligamento";
+
+/* No comment provided by engineer. */
+"Reset" = "Redefinir";
+
+/* No comment provided by engineer. */
+"Reset Identity" = "Redefinir Identidade";
+
+/* No comment provided by engineer. */
+"Resize" = "Redimensionar";
+
+/* No comment provided by engineer. */
+"Resize display to screen size and orientation automatically" = "Redimensionar a exibição automaticamente para o tamanho e a orientação da tela";
+
+/* No comment provided by engineer. */
+"Resize display to window size automatically" = "Redimensionar a exibição automaticamente para o tamanho da janela";
+
+/* No comment provided by engineer. */
+"Resizing is experimental and could result in data loss. You are strongly encouraged to back-up this VM before proceeding. Would you like to resize to %@ GiB?" = "O redimensionamento é experimental e pode resultar em perda de dados. É altamente recomendável fazer backup desta VM antes de continuar. Deseja redimensionar para %@ GiB?";
+
+/* VMDisplayWindowController */
+"Restart" = "Reiniciar";
+
+/* VMData */
+"Restoring" = "Restaurando";
+
+/* VMData */
+"Resuming" = "Retomando";
+
+/* No comment provided by engineer. */
+"Retina Mode" = "Modo Retina";
+
+/* No comment provided by engineer. */
+"Retry" = "Tentar Novamente";
+
+/* VMKeyboardAccessoryView */
+"Right" = "Direita";
+
+/* UTMAppleConfiguration */
+"Rosetta is not supported on the current host machine." = "O Rosetta não é compatível com a máquina host atual.";
+
+/* No comment provided by engineer. */
+"Running" = "Em execução";
+
+/* No comment provided by engineer. */
+"Running low on memory! UTM might soon be killed by iOS. You can prevent this by decreasing the amount of memory and/or JIT cache assigned to this VM" = "Memória baixa! O UTM pode ser encerrado em breve pelo iOS. Você pode evitar isso diminuindo a quantidade de memória e/ou de cache JIT atribuída a esta VM";
+
+/* No comment provided by engineer. */
+"Save" = "Salvar";
+
+/* No comment provided by engineer. */
+"Save State (Default)" = "Salvar Estado (Padrão)";
+
+/* No comment provided by engineer. */
+"Save the current state of the virtual machine as a snapshot to return to it later." = "Salve o estado atual da máquina virtual como um snapshot para voltar a ele mais tarde.";
+
+/* No comment provided by engineer. */
+"Saved" = "Salvo";
+
+/* VMData */
+"Saving" = "Salvando";
+
+/* No comment provided by engineer. */
+"Scaling" = "Escala";
+
+/* VMKeyboardAccessoryView */
+"Scroll Lock" = "Scroll Lock";
+
+/* UTMQemuConstants */
+"SCSI" = "SCSI";
+
+/* UTMQemuConstants */
+"SD Card" = "Cartão SD";
+
+/* No comment provided by engineer. */
+"Select a file." = "Selecione um arquivo.";
+
+/* No comment provided by engineer. */
+"Select a UTM Server" = "Selecione um UTM Server";
+
+/* VMDisplayWindowController */
+"Select Drive Image" = "Selecionar Imagem de Unidade";
+
+/* VMDisplayAppleWindowController
+VMDisplayWindowController */
+"Select Shared Folder" = "Selecionar Pasta Compartilhada";
+
+/* SavePanel */
+"Select where to save debug log:" = "Selecione onde salvar o registro de depuração:";
+
+/* SavePanel */
+"Select where to save UTM Virtual Machine:" = "Selecione onde salvar a Máquina Virtual do UTM:";
+
+/* VMDisplayWindowController */
+"Send Key" = "Enviar Tecla";
+
+/* VMDisplayWindowController */
+"Sends power down request to the guest. This simulates pressing the power button on a PC." = "Envia uma solicitação de desligamento ao convidado. Isso simula o pressionamento do botão liga/desliga de um PC.";
+
+/* VMDisplayAppleWindowController
+VMDisplayQemuDisplayController */
+"Serial %lld" = "Serial %lld";
+
+/* Server view */
+"Server" = "Servidor";
+
+/* No comment provided by engineer. */
+"Server IP: %@, Port: %@" = "IP do Servidor: %@, Porta: %@";
+
+/* UTMAppleVirtualMachine */
+"Setting up the guest automatically requires a macOS virtual machine and macOS 27 or later on Apple Silicon." = "A configuração automática do convidado requer uma máquina virtual macOS e o macOS 27 ou posterior em Apple Silicon.";
+
+/* No comment provided by engineer. */
+"Share USB devices from host" = "Compartilhar dispositivos USB do host";
+
+/* No comment provided by engineer. */
+"Shared directories in macOS VMs are only available in macOS 13 and later." = "Diretórios compartilhados em VMs macOS só estão disponíveis no macOS 13 e posterior.";
+
+/* No comment provided by engineer. */
+"Shared Directory" = "Diretório Compartilhado";
+
+/* VMDisplayWindowController */
+"Shared Folder" = "Pasta Compartilhada";
+
+/* UTMAppleConfigurationNetwork
+UTMQemuConstants */
+"Shared Network" = "Rede Compartilhada";
+
+/* No comment provided by engineer. */
+"Sharing" = "Compartilhamento";
+
+/* VMKeyboardAccessoryView */
+"Shift" = "Shift";
+
+/* No comment provided by engineer. */
+"Show Advanced Settings" = "Mostrar Configurações Avançadas";
+
+/* No comment provided by engineer. */
+"Show All" = "Mostrar Tudo";
+
+/* No comment provided by engineer. */
+"Show All…" = "Mostrar Tudo…";
+
+/* No comment provided by engineer. */
+"Show dock icon" = "Mostrar ícone no Dock";
+
+/* No comment provided by engineer. */
+"Show menu bar icon" = "Mostrar ícone na barra de menus";
+
+/* VMKeyboardAccessoryView */
+"Show Touchpad" = "Mostrar Touchpad";
+
+/* No comment provided by engineer. */
+"Size" = "Tamanho";
+
+/* No comment provided by engineer. */
+"Slower, but can run other CPU architectures." = "Mais lento, mas pode executar outras arquiteturas de CPU.";
+
+/* UTMSnapshotService */
+"Snapshot %lld" = "Snapshot %lld";
+
+/* No comment provided by engineer. */
+"Snapshots" = "Snapshots";
+
+/* UTMSnapshotService */
+"Snapshots are not supported for this virtual machine." = "Snapshots não são compatíveis com esta máquina virtual.";
+
+/* UTMSWTPM */
+"Socket not specified." = "Socket não especificado.";
+
+/* UTMData */
+"Space cannot be reclaimed from a drive while it holds snapshots or a suspended state." = "Não é possível recuperar espaço de uma unidade enquanto ela contém snapshots ou um estado suspenso.";
+
+/* No comment provided by engineer. */
+"Specify the size of the drive where data will be stored into." = "Especifique o tamanho da unidade onde os dados serão armazenados.";
+
+/* UTMQemuConstants */
+"SPICE WebDAV" = "SPICE WebDAV";
+
+/* No comment provided by engineer. */
+"SPICE with GStreamer (Input & Output)" = "SPICE com GStreamer (Entrada e Saída)";
+
+/* VMDisplayWindowController */
+"Start" = "Iniciar";
+
+/* No comment provided by engineer. */
+"Start Here" = "Comece Aqui";
+
+/* VMData */
+"Started" = "Iniciado";
+
+/* VMData */
+"Starting" = "Iniciando";
+
+/* No comment provided by engineer. */
+"Startup" = "Inicialização";
+
+/* VMDisplayWindowController */
+"Stop" = "Parar";
+
+/* VMData */
+"Stopped" = "Parado";
+
+/* VMData */
+"Stopping" = "Parando";
+
+/* No comment provided by engineer. */
+"Style" = "Estilo";
+
+/* No comment provided by engineer. */
+"Summary" = "Resumo";
+
+/* Welcome view */
+"Support" = "Suporte";
+
+/* No comment provided by engineer. */
+"Support UTM" = "Apoie o UTM";
+
+/* UTMQemuVirtualMachine */
+"Suspend is not supported for virtualization." = "A suspensão não é compatível com a virtualização.";
+
+/* UTMQemuVirtualMachine */
+"Suspend is not supported when an emulated NVMe device is active." = "A suspensão não é compatível quando um dispositivo NVMe emulado está ativo.";
+
+/* UTMQemuVirtualMachine */
+"Suspend is not supported when GPU acceleration is enabled." = "A suspensão não é compatível quando a aceleração de GPU está ativada.";
+
+/* UTMQemuVirtualMachine */
+"Suspend state cannot be saved when running in disposible mode." = "O estado de suspensão não pode ser salvo ao executar no modo descartável.";
+
+/* UTMAppleVirtualMachine */
+"Suspend state cannot be saved when running without saving changes." = "O estado de suspensão não pode ser salvo ao executar sem salvar as alterações.";
+
+/* VMData
+VMSnapshotsView */
+"Suspended" = "Suspenso";
+
+/* UTMSWTPM */
+"SW TPM failed to start. %@" = "Falha ao iniciar o SW TPM. %@";
+
+/* No comment provided by engineer. */
+"Swap Command (⌘) and Option (⌥)" = "Trocar Command (⌘) e Option (⌥)";
+
+/* No comment provided by engineer. */
+"Swap Control (⌃) and Command (⌘)" = "Trocar Control (⌃) e Command (⌘)";
+
+/* No comment provided by engineer. */
+"Swap the leftmost key on the number row and the key next to left shift on ISO keyboards" = "Trocar a tecla mais à esquerda da fileira de números pela tecla ao lado do Shift esquerdo em teclados ISO";
+
+/* VMSessionState */
+"Switch back to UTM to avoid termination." = "Volte ao UTM para evitar o encerramento.";
+
+/* No comment provided by engineer. */
+"System" = "Sistema";
+
+/* VMKeyboardAccessoryView */
+"Tab" = "Tab";
+
+/* No comment provided by engineer. */
+"Tap to hide/show toolbar" = "Toque para ocultar/mostrar a barra de ferramentas";
+
+/* UTMQemuConstants */
+"TCP" = "TCP";
+
+/* UTMQemuConstants */
+"TCP Client Connection" = "Conexão de Cliente TCP";
+
+/* UTMQemuConstants */
+"TCP Server Connection" = "Conexão de Servidor TCP";
+
+/* VMDisplayWindowController */
+"Tells the VM process to shut down with risk of data corruption. This simulates holding down the power button on a PC." = "Instrui o processo da VM a desligar, com risco de corrupção de dados. Isso simula manter pressionado o botão de energia de um PC.";
+
+/* UTMConfiguration */
+"The backend for this configuration is not supported." = "O backend desta configuração não é compatível.";
+
+/* UTMRemoteServer */
+"The client interface version does not match the server." = "A versão da interface do cliente não corresponde à do servidor.";
+
+/* UTMSnapshotService */
+"The data of the snapshot '%@' is missing. It may have been removed by another application." = "Os dados do snapshot '%@' estão ausentes. Eles podem ter sido removidos por outro aplicativo.";
+
+/* UTMScriptingUSBDeviceImpl */
+"The device cannot be found." = "Não foi possível encontrar o dispositivo.";
+
+/* UTMScriptingUSBDeviceImpl */
+"The device is not currently connected." = "O dispositivo não está conectado no momento.";
+
+/* UTMAppleDiskImage */
+"The disk image has no snapshot '%@'." = "A imagem de disco não tem o snapshot '%@'.";
+
+/* UTMAppleDiskImage */
+"The disk image is incomplete because some of its data could not be read." = "A imagem de disco está incompleta porque alguns dos seus dados não puderam ser lidos.";
+
+/* UTMDownloadSupportToolsTaskError */
+"The download of the guest support tools was cancelled." = "O download das ferramentas de suporte do convidado foi cancelado.";
+
+/* Error shown when importing a ZIP file from web that contains an entry pointing outside of the virtual machine directory. */
+"The downloaded ZIP archive contains an invalid path." = "O arquivo ZIP baixado contém um caminho inválido.";
+
+/* UTMConfiguration */
+"The drive '%@' already exists and cannot be created." = "A unidade '%@' já existe e não pode ser criada.";
+
+/* UTMAppleVirtualMachine */
+"The full name for the guest account is not valid." = "O nome completo da conta do convidado não é válido.";
+
+/* UTMAppleVirtualMachine */
+"The guest can only be set up automatically on the first start after macOS is installed. It cannot be set up before macOS is installed, from a saved state, or in recovery mode." = "O convidado só pode ser configurado automaticamente no primeiro início após a instalação do macOS. Ele não pode ser configurado antes da instalação do macOS, a partir de um estado salvo ou no modo de recuperação.";
+
+/* UTMDownloadSupportToolsTaskError */
+"The guest support tools have already been mounted." = "As ferramentas de suporte do convidado já foram montadas.";
+
+/* UTMHelperProcess */
+"The helper for this operation is not installed." = "O auxiliar desta operação não está instalado.";
+
+/* UTMHelperProcess */
+"The helper for this operation quit unexpectedly." = "O auxiliar desta operação foi encerrado inesperadamente.";
+
+/* UTMRemoteClient */
+"The host fingerprint does not match the saved value. This means that UTM Server was reset, a different host is using the same name, or an attacker is pretending to be the host. For your protection, you need to delete this saved host to continue." = "A impressão digital do host não corresponde ao valor salvo. Isso significa que o UTM Server foi redefinido, que outro host está usando o mesmo nome ou que um invasor está se passando pelo host. Para sua proteção, você precisa excluir este host salvo para continuar.";
+
+/* UTMAppleConfiguration */
+"The host operating system needs to be updated to support one or more features requested by the guest." = "O sistema operacional do host precisa ser atualizado para oferecer suporte a um ou mais recursos solicitados pelo convidado.";
+
+/* UTMScriptingConfigImpl */
+"The icon named '%@' cannot be found in the built-in icons." = "O ícone chamado '%@' não foi encontrado entre os ícones integrados.";
+
+/* UTMAppleVirtualMachine */
+"The operating system cannot be installed on this machine." = "O sistema operacional não pode ser instalado nesta máquina.";
+
+/* UTMAppleVirtualMachine */
+"The operation is not available." = "A operação não está disponível.";
+
+/* UTMAppleVirtualMachine */
+"The password for the guest account is not valid." = "A senha da conta do convidado não é válida.";
+
+/* UTMScriptingConfigImpl */
+"The protocol of a port forward must be TCP or UDP." = "O protocolo de um redirecionamento de porta deve ser TCP ou UDP.";
+
+/* UTMScriptingVirtualMachineImpl */
+"The QEMU guest agent is not running or not installed on the guest." = "O agente de convidado do QEMU não está em execução ou não está instalado no convidado.";
+
+/* UTMAppleVirtualMachine */
+"The recovery IPSW cannot be read. Please select a new IPSW in Boot settings." = "Não é possível ler o IPSW de recuperação. Selecione um novo IPSW nas configurações de Inicialização.";
+
+/* No comment provided by engineer. */
+"The selected architecture is unsupported in this version of UTM." = "A arquitetura selecionada não é compatível com esta versão do UTM.";
+
+/* VMWizardState */
+"The selected boot image contains the word '%@' but the guest architecture is '%@'. Please ensure you have selected an image that is compatible with '%@'." = "A imagem de inicialização selecionada contém a palavra '%@', mas a arquitetura do convidado é '%@'. Verifique se você selecionou uma imagem compatível com '%@'.";
+
+/* No comment provided by engineer. */
+"The selected renderer backend does not support Vulkan." = "O backend de renderização selecionado não é compatível com Vulkan.";
+
+/* UTMQemuVirtualMachine */
+"The selected Vulkan driver is not compatible with the selected renderer backend." = "O driver Vulkan selecionado não é compatível com o backend de renderização selecionado.";
+
+/* UTMRemoteClient */
+"The server interface version does not match the client." = "A versão da interface do servidor não corresponde à do cliente.";
+
+/* UTMSnapshotService */
+"The snapshot '%@' cannot be restored because it does not cover every drive of the virtual machine, such as a drive added after it was taken." = "O snapshot '%@' não pode ser restaurado porque não abrange todas as unidades da máquina virtual, como uma unidade adicionada depois que ele foi criado.";
+
+/* UTMSnapshotService */
+"The snapshot '%@' does not exist." = "O snapshot '%@' não existe.";
+
+/* UTMScriptingAppDelegate */
+"The specified operating system is not supported on your machine." = "O sistema operacional especificado não é compatível com a sua máquina.";
+
+/* No comment provided by engineer. */
+"The target does not support hardware emulated serial connections." = "O destino não é compatível com conexões seriais emuladas por hardware.";
+
+/* UTMAppleConfiguration */
+"The UEFI variables of this virtual machine could not be accessed." = "Não foi possível acessar as variáveis UEFI desta máquina virtual.";
+
+/* UTMAppleVirtualMachine */
+"The USB device '%@' cannot be found." = "Não foi possível encontrar o dispositivo USB '%@'.";
+
+/* UTMAppleVirtualMachine */
+"The USB device '%@' is already connected to another virtual machine." = "O dispositivo USB '%@' já está conectado a outra máquina virtual.";
+
+/* UTMAppleVirtualMachine */
+"The USB device '%@' is not connected to this virtual machine." = "O dispositivo USB '%@' não está conectado a esta máquina virtual.";
+
+/* UTMAppleVirtualMachine */
+"The USB device '%@' is not supported for capture by virtual machines." = "O dispositivo USB '%@' não pode ser capturado por máquinas virtuais.";
+
+/* UTMAppleVirtualMachine */
+"The username for the guest account is not valid." = "O nome de usuário da conta do convidado não é válido.";
+
+/* UTMSnapshotService */
+"The virtual machine is in an invalid state for this snapshot operation." = "A máquina virtual está em um estado inválido para esta operação de snapshot.";
+
+/* UTMQemuVirtualMachine */
+"The virtual machine is in an invalid state." = "A máquina virtual está em um estado inválido.";
+
+/* UTMScriptingVirtualMachineImpl */
+"The virtual machine is not running." = "A máquina virtual não está em execução.";
+
+/* UTMScriptingVirtualMachineImpl */
+"The virtual machine must be stopped before this operation can be performed." = "A máquina virtual precisa ser parada antes que esta operação possa ser realizada.";
+
+/* UTMSnapshotService */
+"The virtual machine must be stopped for this snapshot operation." = "A máquina virtual precisa ser parada para esta operação de snapshot.";
+
+/* Error shown when importing a ZIP file from web that doesn't contain a UTM Virtual Machine. */
+"There is no UTM file in the downloaded ZIP archive." = "Não há nenhum arquivo UTM no arquivo ZIP baixado.";
+
+/* No comment provided by engineer. */
+"This audio card is not supported." = "Esta placa de áudio não é compatível.";
+
+/* UTMScriptingAppDelegate */
+"This backend is not supported on your machine." = "Este backend não é compatível com a sua máquina.";
+
+/* No comment provided by engineer. */
+"This build does not emulation." = "Esta compilação não oferece suporte a emulação.";
+
+/* UTMQemuVirtualMachine */
+"This build of UTM does not support emulating the architecture of this VM." = "Esta compilação do UTM não oferece suporte à emulação da arquitetura desta VM.";
+
+/* VMConfigSystemView */
+"This change will reset all settings" = "Esta alteração redefinirá todas as configurações";
+
+/* UTMConfiguration */
+"This configuration is saved with a newer version of UTM and is not compatible with this version." = "Esta configuração foi salva com uma versão mais recente do UTM e não é compatível com esta versão.";
+
+/* UTMConfiguration */
+"This configuration is too old and is not supported." = "Esta configuração é antiga demais e não é compatível.";
+
+/* UTMScriptingConfigImpl */
+"This device is not supported by the target." = "Este dispositivo não é compatível com o destino.";
+
+/* VMConfigAppleSharingView */
+"This directory is already being shared." = "Esta pasta já está sendo compartilhada.";
+
+/* UTMAppleDiskImage */
+"This drive holds snapshots and can only be used on macOS 27 or later." = "Esta unidade contém snapshots e só pode ser usada no macOS 27 ou posterior.";
+
+/* VMData */
+"This function is not implemented." = "Esta função não está implementada.";
+
+/* UTMData */
+"This functionality is not yet implemented." = "Este recurso ainda não foi implementado.";
+
+/* UTMRemoteClient */
+"This host is not yet trusted. You should verify that the fingerprints match what is displayed on the host and then select Trust to continue." = "Este host ainda não é confiável. Verifique se as impressões digitais correspondem ao que é exibido no host e selecione Confiar para continuar.";
+
+/* UTMAppleConfiguration */
+"This is not a valid Apple Virtualization configuration." = "Esta não é uma configuração válida do Apple Virtualization.";
+
+/* VMDisplayWindowController */
+"This may corrupt the VM and any unsaved changes will be lost. To quit safely, shut down from the guest." = "Isso pode corromper a VM, e as alterações não salvas serão perdidas. Para sair com segurança, desligue a partir do convidado.";
+
+/* UTMScriptingVirtualMachineImpl */
+"This operation cannot be performed while macOS is being installed." = "Esta operação não pode ser realizada enquanto o macOS está sendo instalado.";
+
+/* UTMHelperProcess */
+"This operation requires a newer version of iOS." = "Esta operação requer uma versão mais recente do iOS.";
+
+/* UTMDataExtension */
+"This virtual machine cannot be run on this machine." = "Esta máquina virtual não pode ser executada nesta máquina.";
+
+/* UTMAppleConfiguration */
+"This virtual machine cannot run on the current host machine." = "Esta máquina virtual não pode ser executada no host atual.";
+
+/* UTMAppleConfiguration */
+"This virtual machine contains an invalid hardware model. The configuration may be corrupted or is outdated." = "Esta máquina virtual contém um modelo de hardware inválido. A configuração pode estar corrompida ou desatualizada.";
+
+/* No comment provided by engineer. */
+"This virtual machine has been removed." = "Esta máquina virtual foi removida.";
+
+/* UTMScriptingVirtualMachineImpl */
+"This virtual machine has no IPSW recovery image configured, so there is nothing to install from." = "Esta máquina virtual não tem uma imagem de recuperação IPSW configurada, portanto não há nada para instalar.";
+
+/* UTMDataExtension */
+"This virtual machine is already running. In order to run it from this device, you must stop it first." = "Esta máquina virtual já está em execução. Para executá-la a partir deste dispositivo, você precisa pará-la primeiro.";
+
+/* UTMData */
+"This virtual machine is currently unavailable, make sure it is not open in another session." = "Esta máquina virtual não está disponível no momento. Verifique se ela não está aberta em outra sessão.";
+
+/* VMData */
+"This VM is not available or is configured for a backend that does not support remote clients." = "Esta VM não está disponível ou está configurada para um backend que não oferece suporte a clientes remotos.";
+
+/* No comment provided by engineer. */
+"This VM is unavailable." = "Esta VM não está disponível.";
+
+/* VMDisplayWindowController */
+"This will reset the VM and any unsaved state will be lost." = "Isso redefinirá a VM, e qualquer estado não salvo será perdido.";
+
+/* AppDelegate */
+"Timed out after 45 seconds waiting for running VMs to stop." = "Tempo esgotado após 45 segundos aguardando a parada das VMs em execução.";
+
+/* UTMRemoteConnectView */
+"Timed out trying to connect." = "Tempo esgotado ao tentar conectar.";
+
+/* VMDisplayAppleWindowController */
+"To access the shared directory, the guest OS must have Virtiofs drivers installed. You can then run `sudo mount -t virtiofs share /path/to/share` to mount to the share path." = "Para acessar o diretório compartilhado, o SO convidado precisa ter os drivers Virtiofs instalados. Em seguida, você pode executar `sudo mount -t virtiofs share /path/to/share` para montar no caminho do compartilhamento.";
+
+/* VMMetalView */
+"To capture input or to release the capture, press Command and Option at the same time." = "Para capturar a entrada ou liberar a captura, pressione Command e Option ao mesmo tempo.";
+
+/* No comment provided by engineer. */
+"To install macOS, you need to download a recovery IPSW. If you do not select an existing IPSW, the latest macOS IPSW will be downloaded from Apple." = "Para instalar o macOS, você precisa baixar um IPSW de recuperação. Se você não selecionar um IPSW existente, o IPSW mais recente do macOS será baixado da Apple.";
+
+/* VMDisplayQemuMetalWindowController */
+"To release the mouse cursor, press %@ at the same time." = "Para liberar o cursor do mouse, pressione %@ ao mesmo tempo.";
+
+/* No comment provided by engineer. */
+"Trust" = "Confiar";
+
+/* UTMQemuConstants */
+"UDP" = "UDP";
+
+/* No comment provided by engineer. */
+"UEFI" = "UEFI";
+
+/* UTMQemuConfigurationError */
+"UEFI is not supported with this architecture." = "O UEFI não é compatível com esta arquitetura.";
+
+/* UTMData */
+"Unable to add a shortcut to the new location." = "Não foi possível adicionar um atalho no novo local.";
+
+/* VMData */
+"Unavailable" = "Indisponível";
+
+/* VMWizardState */
+"Unavailable for this platform." = "Indisponível para esta plataforma.";
+
+/* No comment provided by engineer. */
+"Uncompressed Linux initial ramdisk (optional)" = "Ramdisk inicial do Linux sem compressão (opcional)";
+
+/* No comment provided by engineer. */
+"Uncompressed Linux kernel (required)" = "Kernel do Linux sem compressão (obrigatório)";
+
+/* UTMAppleDiskImage */
+"Unknown" = "Desconhecido";
+
+/* VMKeyboardAccessoryView */
+"Up" = "Para cima";
+
+/* No comment provided by engineer. */
+"Update" = "Atualizar";
+
+/* No comment provided by engineer. */
+"Update Interface" = "Atualizar Interface";
+
+/* UTMQemuConstants */
+"USB" = "USB";
+
+/* UTMQemuConstants */
+"USB 2.0" = "USB 2.0";
+
+/* UTMQemuConstants */
+"USB 3.0 (XHCI)" = "USB 3.0 (XHCI)";
+
+/* VMQemuDisplayMetalWindowController */
+"USB Device" = "Dispositivo USB";
+
+/* UTMAppleUSBDevice */
+"USB Device %04X:%04X" = "Dispositivo USB %04X:%04X";
+
+/* VMDisplayWindowController */
+"USB Devices" = "Dispositivos USB";
+
+/* VMDisplayAppleDisplayController */
+"USB Mass Storage: %@" = "Armazenamento em Massa USB: %@";
+
+/* No comment provided by engineer. */
+"USB Sharing" = "Compartilhamento USB";
+
+/* No comment provided by engineer. */
+"USB sharing not supported in this build of UTM." = "O compartilhamento USB não é compatível com esta compilação do UTM.";
+
+/* No comment provided by engineer. */
+"Use Apple Sparse Image Format" = "Usar o formato Apple Sparse Image";
+
+/* No comment provided by engineer. */
+"Use Command+Option (⌘+⌥) for input capture/release" = "Usar Command+Option (⌘+⌥) para capturar/liberar a entrada";
+
+/* No comment provided by engineer. */
+"Use NVMe Interface" = "Usar Interface NVMe";
+
+/* Welcome view */
+"User Guide" = "Guia do Usuário";
+
+/* UTMScriptingAppDelegate
+UTMScriptingUSBDeviceImpl */
+"UTM is not ready to accept commands." = "O UTM não está pronto para aceitar comandos.";
+
+/* UTMQemuConstants */
+"VirtFS" = "VirtFS";
+
+/* UTMQemuConstants */
+"VirtIO" = "VirtIO";
+
+/* UTMConfigurationInfo
+UTMData
+VMDisplayWindowController
+VMMetalView */
+"Virtual Machine" = "Máquina Virtual";
+
+/* No comment provided by engineer. */
+"Virtual Machine Gallery" = "Galeria de Máquinas Virtuais";
+
+/* VMData */
+"Virtual machine not loaded." = "Máquina virtual não carregada.";
+
+/* No comment provided by engineer. */
+"Virtualization is not supported on your system." = "A virtualização não é compatível com o seu sistema.";
+
+/* No comment provided by engineer. */
+"Virtualize" = "Virtualizar";
+
+/* No comment provided by engineer. */
+"Waiting for VM to connect to display..." = "Aguardando a VM se conectar ao monitor...";
+
+/* UTMDonateView */
+"week" = "semana";
+
+/* No comment provided by engineer. */
+"Welcome to UTM" = "Bem-vindo ao UTM";
+
+/* No comment provided by engineer. */
+"What's New" = "Novidades";
+
+/* No comment provided by engineer. */
+"When the toolbar is hidden, the icon will disappear after a few seconds. To show the icon again, tap anywhere on the screen." = "Quando a barra de ferramentas estiver oculta, o ícone desaparecerá após alguns segundos. Para mostrar o ícone novamente, toque em qualquer lugar da tela.";
+
+/* UTMDownloadSupportToolsTask */
+"Windows Guest Support Tools" = "Ferramentas de Suporte do Convidado Windows";
+
+/* VMQemuDisplayMetalWindowController */
+"Would you like to connect '%@' to this virtual machine?" = "Deseja conectar '%@' a esta máquina virtual?";
+
+/* VMDisplayAppleWindowController */
+"Would you like to install macOS? If an existing operating system is already installed on the primary drive of this VM, then it will be erased." = "Deseja instalar o macOS? Se já houver um sistema operacional instalado na unidade principal desta VM, ele será apagado.";
+
+/* No comment provided by engineer. */
+"Would you like to re-convert this disk image to reclaim unused space and apply compression? Note this will require enough temporary space to perform the conversion. Compression only applies to existing data and new data will still be written uncompressed. You are strongly encouraged to back-up this VM before proceeding." = "Deseja reconverter esta imagem de disco para recuperar o espaço não utilizado e aplicar compressão? Observe que isso exigirá espaço temporário suficiente para realizar a conversão. A compressão se aplica apenas aos dados existentes; os novos dados continuarão sendo gravados sem compressão. É altamente recomendável fazer backup desta VM antes de continuar.";
+
+/* No comment provided by engineer. */
+"Would you like to re-convert this disk image to reclaim unused space? Note this will require enough temporary space to perform the conversion. You are strongly encouraged to back-up this VM before proceeding." = "Deseja reconverter esta imagem de disco para recuperar o espaço não utilizado? Observe que isso exigirá espaço temporário suficiente para realizar a conversão. É altamente recomendável fazer backup desta VM antes de continuar.";
+
+/* UTMDonateView */
+"year" = "ano";
+
+/* No comment provided by engineer. */
+"Yes" = "Sim";
+
+/* UTMAppleVirtualMachine */
+"You need to update macOS to run this virtual machine. A separate pop-up should prompt you to install this update. If you are trying to install a new beta version of macOS, you must manually download the Device Support package from the Apple Developer website." = "Você precisa atualizar o macOS para executar esta máquina virtual. Uma janela separada deve solicitar que você instale esta atualização. Se você estiver tentando instalar uma nova versão beta do macOS, precisará baixar manualmente o pacote Device Support no site Apple Developer.";
+
+/* VMConfigSystemView */
+"Your device has %llu MB of memory and the estimated usage is %llu MB." = "Seu dispositivo tem %llu MB de memória e o uso estimado é de %llu MB.";
+
+/* UTMScriptingAppDelegate
+VMConfigAppleBootView
+VMWizardOSMacView */
+"Your machine does not support running this IPSW." = "Sua máquina não é compatível com a execução deste IPSW.";
+
+/* UTMDonateView */
+"Your purchase could not be verified by the App Store." = "Não foi possível verificar sua compra pela App Store.";
+
+/* No comment provided by engineer. */
+"Your support is the driving force that helps UTM stay independent. Your contribution, no matter the size, makes a significant difference. It enables us to develop new features and maintain existing ones. Thank you for considering a donation to support us." = "Seu apoio é a força motriz que ajuda o UTM a se manter independente. Sua contribuição, independentemente do valor, faz uma grande diferença. Ela nos permite desenvolver novos recursos e manter os existentes. Obrigado por considerar uma doação para nos apoiar.";
+
+/* ContentView */
+"Your version of iOS does not support running VMs while unmodified. You must either run UTM while jailbroken or with a remote debugger attached. See https://getutm.app/install/ for more details." = "Sua versão do iOS não permite executar VMs sem modificações. Você precisa executar o UTM com jailbreak ou com um depurador remoto conectado. Consulte https://getutm.app/install/ para mais detalhes.";
+
+/* No comment provided by engineer. */
+"" = "";
+
+/* No comment provided by engineer. */
+"(Delete)" = "(Excluir)";
+
+/* No comment provided by engineer. */
+"Add" = "Adicionar";
+
+/* No comment provided by engineer. */
+"Add a new device." = "Adicionar um novo dispositivo.";
+
+/* No comment provided by engineer. */
+"Add a new drive." = "Adicionar uma nova unidade.";
+
+/* No comment provided by engineer. */
+"Add read only" = "Adicionar somente leitura";
+
+/* No comment provided by engineer. */
+"Advanced" = "Avançado";
+
+/* No comment provided by engineer. */
+"Advanced. If checked, a raw disk image is used. Raw disk image does not support snapshots and will not dynamically expand in size." = "Avançado. Se marcado, será usada uma imagem de disco bruta. A imagem de disco bruta não oferece suporte a snapshots e não se expande dinamicamente.";
+
+/* No comment provided by engineer. */
+"Allow access from external clients" = "Permitir acesso de clientes externos";
+
+/* No comment provided by engineer. */
+"Allow Remote Connection" = "Permitir Conexão Remota";
+
+/* No comment provided by engineer. */
+"Allows passing through additional input from trackpads. Only supported on macOS 13+ guests." = "Permite repassar entradas adicionais de trackpads. Compatível apenas com convidados macOS 13 ou posterior.";
+
+/* No comment provided by engineer. */
+"Any" = "Qualquer";
+
+/* No comment provided by engineer. */
+"Apple Virtualization is experimental and only for advanced use cases. Leave unchecked to use QEMU, which is recommended." = "O Apple Virtualization é experimental e destina-se apenas a casos de uso avançados. Deixe desmarcado para usar o QEMU, que é o recomendado.";
+
+/* No comment provided by engineer. */
+"Application" = "Aplicativo";
+
+/* No comment provided by engineer. */
+"Architecture" = "Arquitetura";
+
+/* No comment provided by engineer. */
+"Arguments" = "Argumentos";
+
+/* No comment provided by engineer. */
+"ASIF is more efficient and performant but is not compatible with older versions of macOS hosts." = "O ASIF é mais eficiente e tem melhor desempenho, mas não é compatível com versões mais antigas de hosts macOS.";
+
+/* No comment provided by engineer. */
+"Auto Resolution" = "Resolução Automática";
+
+/* No comment provided by engineer. */
+"Automatic" = "Automático";
+
+/* No comment provided by engineer. */
+"Automatically start UTM server" = "Iniciar o servidor do UTM automaticamente";
+
+/* No comment provided by engineer. */
+"Background Color" = "Cor de Fundo";
+
+/* No comment provided by engineer. */
+"Balloon Device" = "Dispositivo Balloon";
+
+/* No comment provided by engineer. */
+"Blinking cursor?" = "Cursor piscante?";
+
+/* No comment provided by engineer. */
+"Boot arguments" = "Argumentos de inicialização";
+
+/* No comment provided by engineer. */
+"Boot Arguments" = "Argumentos de Inicialização";
+
+/* No comment provided by engineer. */
+"Boot Device" = "Dispositivo de Inicialização";
+
+/* No comment provided by engineer. */
+"Boot from kernel image" = "Inicializar a partir de imagem do kernel";
+
+/* No comment provided by engineer. */
+"Boot Image" = "Imagem de Inicialização";
+
+/* No comment provided by engineer. */
+"Boot Image Type" = "Tipo de Imagem de Inicialização";
+
+/* No comment provided by engineer. */
+"Boot into recovery mode." = "Inicializar no modo de recuperação.";
+
+/* No comment provided by engineer. */
+"Boot VHDX Image" = "Inicializar Imagem VHDX";
+
+/* No comment provided by engineer. */
+"Bootloader" = "Carregador de inicialização";
+
+/* No comment provided by engineer. */
+"Bridged Interface" = "Interface em Ponte";
+
+/* No comment provided by engineer. */
+"Bridged Settings" = "Configurações da Ponte";
+
+/* Welcome view */
+"Browse UTM Gallery" = "Explorar a Galeria do UTM";
+
+/* No comment provided by engineer. */
+"Build" = "Compilação";
+
+/* No comment provided by engineer. */
+"By default, the best backend for the target will be used. If the selected backend is not available for any reason, an alternative will automatically be selected." = "Por padrão, será usado o melhor backend para o destino. Se o backend selecionado não estiver disponível por qualquer motivo, uma alternativa será selecionada automaticamente.";
+
+/* No comment provided by engineer. */
+"By default, the best renderer for this device will be used. You can override this with to always use a specific renderer. This only applies to QEMU VMs with GPU accelerated graphics." = "Por padrão, será usado o melhor renderizador para este dispositivo. Você pode substituir isso para sempre usar um renderizador específico. Isso se aplica apenas a VMs QEMU com gráficos acelerados por GPU.";
+
+/* No comment provided by engineer. */
+"By default, the server is only available on LAN but setting this will use UPnP/NAT-PMP to port forward to WAN." = "Por padrão, o servidor fica disponível apenas na LAN, mas esta opção usará UPnP/NAT-PMP para redirecionar a porta para a WAN.";
+
+/* No comment provided by engineer. */
+"Calculating current size..." = "Calculando o tamanho atual...";
+
+/* No comment provided by engineer. */
+"Cancel Download" = "Cancelar Download";
+
+/* No comment provided by engineer. */
+"Change…" = "Alterar…";
+
+/* No comment provided by engineer. */
+"Clear…" = "Limpar…";
+
+/* No comment provided by engineer. */
+"Clears all saved USB devices." = "Limpa todos os dispositivos USB salvos.";
+
+/* No comment provided by engineer. */
+"Clipboard Sharing" = "Compartilhamento da Área de Transferência";
+
+/* No comment provided by engineer. */
+"Clone" = "Clonar";
+
+/* No comment provided by engineer. */
+"Clone selected VM" = "Clonar a VM selecionada";
+
+/* No comment provided by engineer. */
+"Clone…" = "Clonar…";
+
+/* No comment provided by engineer. */
+"Close" = "Fechar";
+
+/* No comment provided by engineer. */
+"Closing a VM without properly shutting it down could result in data loss." = "Fechar uma VM sem desligá-la corretamente pode causar perda de dados.";
+
+/* No comment provided by engineer. */
+"Compress" = "Comprimir";
+
+/* No comment provided by engineer. */
+"Compress by re-converting the disk image and compressing the data." = "Comprimir reconvertendo a imagem de disco e comprimindo os dados.";
+
+/* No comment provided by engineer. */
+"Control, Option, and Command keys" = "Teclas Control, Option e Command";
+
+/* No comment provided by engineer. */
+"Create a new VM" = "Criar uma nova VM";
+
+/* No comment provided by engineer. */
+"Create a new VM with the same configuration as this one but without any data." = "Criar uma nova VM com a mesma configuração desta, mas sem nenhum dado.";
+
+/* No comment provided by engineer. */
+"Create an empty drive." = "Criar uma unidade vazia.";
+
+/* No comment provided by engineer. */
+"Debian Install Guide" = "Guia de Instalação do Debian";
+
+/* No comment provided by engineer. */
+"Default is 1/4 of the RAM size (above). The JIT cache size is additive to the RAM size in the total memory usage!" = "O padrão é 1/4 do tamanho da RAM (acima). O tamanho do cache do JIT é somado ao tamanho da RAM no uso total de memória!";
+
+/* No comment provided by engineer. */
+"Delete this drive." = "Excluir esta unidade.";
+
+/* No comment provided by engineer. */
+"Delete selected VM" = "Excluir a VM selecionada";
+
+/* No comment provided by engineer. */
+"Delete this shortcut. The underlying data will not be deleted." = "Excluir este atalho. Os dados subjacentes não serão excluídos.";
+
+/* No comment provided by engineer. */
+"Delete this VM and all its data." = "Excluir esta VM e todos os seus dados.";
+
+/* No comment provided by engineer. */
+"Delete Drive" = "Excluir Unidade";
+
+/* No comment provided by engineer. */
+"Description" = "Descrição";
+
+/* No comment provided by engineer. */
+"Devices" = "Dispositivos";
+
+/* No comment provided by engineer. */
+"Different versions of Mac OS require different VIA option." = "Versões diferentes do Mac OS exigem opções VIA diferentes.";
+
+/* No comment provided by engineer. */
+"Directory" = "Pasta";
+
+/* No comment provided by engineer. */
+"Directory Share Mode" = "Modo de Compartilhamento de Pasta";
+
+/* No comment provided by engineer. */
+"DirectX Driver" = "Driver DirectX";
+
+/* No comment provided by engineer. */
+"Disk" = "Disco";
+
+/* No comment provided by engineer. */
+"Display Output" = "Saída de Vídeo";
+
+/* No comment provided by engineer. */
+"DHCP Domain Name" = "Nome de Domínio DHCP";
+
+/* No comment provided by engineer. */
+"DHCP End" = "Fim do DHCP";
+
+/* No comment provided by engineer. */
+"DNS Search Domains" = "Domínios de Pesquisa DNS";
+
+/* No comment provided by engineer. */
+"DNS Server" = "Servidor DNS";
+
+/* No comment provided by engineer. */
+"DNS Server (IPv6)" = "Servidor DNS (IPv6)";
+
+/* No comment provided by engineer. */
+"DHCP Start" = "Início do DHCP";
+
+/* No comment provided by engineer. */
+"Done" = "OK";
+
+/* No comment provided by engineer. */
+"Duplicate this VM along with all its data." = "Duplicar esta VM com todos os seus dados.";
+
+/* No comment provided by engineer. */
+"Download and mount the guest support package for Windows. This is required for some features including dynamic resolution and clipboard sharing." = "Baixar e montar o pacote de suporte do convidado para Windows. Isso é necessário para alguns recursos, incluindo resolução dinâmica e compartilhamento da área de transferência.";
+
+/* No comment provided by engineer. */
+"Download and mount the guest tools for Windows." = "Baixar e montar as ferramentas do convidado para Windows.";
+
+/* No comment provided by engineer. */
+"Download Windows 11 for ARM64 Preview VHDX" = "Baixar o VHDX do Windows 11 para ARM64 Preview";
+
+/* No comment provided by engineer. */
+"Downscaling" = "Redução de escala";
+
+/* No comment provided by engineer. */
+"Dynamic Resolution" = "Resolução Dinâmica";
+
+/* No comment provided by engineer. */
+"Edit" = "Editar";
+
+/* No comment provided by engineer. */
+"Edit selected VM" = "Editar a VM selecionada";
+
+/* No comment provided by engineer. */
+"Edit…" = "Editar…";
+
+/* No comment provided by engineer. */
+"Eject…" = "Ejetar…";
+
+/* No comment provided by engineer. */
+"Emulated Audio Card" = "Placa de Áudio Emulada";
+
+/* No comment provided by engineer. */
+"Emulated Display Card" = "Placa de Vídeo Emulada";
+
+/* No comment provided by engineer. */
+"Emulated Network Card" = "Placa de Rede Emulada";
+
+/* No comment provided by engineer. */
+"Emulated Serial Device" = "Dispositivo Serial Emulado";
+
+/* No comment provided by engineer. */
+"Enable Balloon Device" = "Ativar Dispositivo Balloon";
+
+/* No comment provided by engineer. */
+"Enable display output" = "Ativar saída de vídeo";
+
+/* No comment provided by engineer. */
+"Enable Entropy Device" = "Ativar Dispositivo de Entropia";
+
+/* No comment provided by engineer. */
+"Enable hardware OpenGL acceleration" = "Ativar aceleração OpenGL por hardware";
+
+/* No comment provided by engineer. */
+"Enable Keyboard" = "Ativar Teclado";
+
+/* No comment provided by engineer. */
+"Enable Pointer" = "Ativar Ponteiro";
+
+/* No comment provided by engineer. */
+"Enable Rosetta (x86_64 Emulation)" = "Ativar Rosetta (emulação x86_64)";
+
+/* No comment provided by engineer. */
+"Enable Rosetta on Linux (x86_64 Emulation)" = "Ativar Rosetta no Linux (emulação x86_64)";
+
+/* No comment provided by engineer. */
+"Enable Secure Boot with Microsoft UEFI keys. This is required to Secure Boot Windows." = "Ativar a Inicialização Segura com as chaves UEFI da Microsoft. Isso é necessário para a Inicialização Segura do Windows.";
+
+/* No comment provided by engineer. */
+"Enable Sound" = "Ativar Som";
+
+/* No comment provided by engineer. */
+"Enable UTM Server" = "Ativar UTM Server";
+
+/* No comment provided by engineer. */
+"Engine" = "Mecanismo";
+
+/* No comment provided by engineer. */
+"Expert Mode" = "Modo Especialista";
+
+/* No comment provided by engineer. */
+"Export all arguments as a text file. This is only for debugging purposes as UTM's built-in QEMU differs from upstream QEMU in supported arguments." = "Exportar todos os argumentos como um arquivo de texto. Isso serve apenas para depuração, pois o QEMU integrado do UTM difere do QEMU original quanto aos argumentos compatíveis.";
+
+/* No comment provided by engineer. */
+"Export Debug Log" = "Exportar Registro de Depuração";
+
+/* No comment provided by engineer. */
+"Export QEMU Command…" = "Exportar Comando do QEMU…";
+
+/* No comment provided by engineer. */
+"External Drive" = "Unidade Externa";
+
+/* UTMData */
+"Failed to parse download URL." = "Falha ao analisar a URL de download.";
+
+/* No comment provided by engineer. */
+"Fetch latest Windows installer…" = "Obter o instalador mais recente do Windows…";
+
+/* No comment provided by engineer. */
+"File" = "Arquivo";
+
+/* No comment provided by engineer. */
+"Font" = "Fonte";
+
+/* No comment provided by engineer. */
+"Force Disable CPU Flags" = "Forçar Desativação de Flags da CPU";
+
+/* No comment provided by engineer. */
+"Force Enable CPU Flags" = "Forçar Ativação de Flags da CPU";
+
+/* No comment provided by engineer. */
+"Force multicore may improve speed of emulation but also might result in unstable and incorrect emulation." = "Forçar multinúcleo pode melhorar a velocidade da emulação, mas também pode resultar em uma emulação instável e incorreta.";
+
+/* No comment provided by engineer. */
+"Force PS/2 controller" = "Forçar controlador PS/2";
+
+/* No comment provided by engineer. */
+"FPS Limit" = "Limite de FPS";
+
+/* No comment provided by engineer. */
+"Go Back" = "Voltar";
+
+/* No comment provided by engineer. */
+"GPU Acceleration Supported" = "Aceleração de GPU Suportada";
+
+/* No comment provided by engineer. */
+"Guest Address" = "Endereço do Convidado";
+
+/* No comment provided by engineer. */
+"Guest Network" = "Rede do Convidado";
+
+/* No comment provided by engineer. */
+"Guest Network (IPv6)" = "Rede do Convidado (IPv6)";
+
+/* No comment provided by engineer. */
+"Guest Port" = "Porta do Convidado";
+
+/* No comment provided by engineer. */
+"Hardware interface on the guest used to mount this image. Different operating systems support different interfaces. The default will be the most common interface." = "Interface de hardware no convidado usada para montar esta imagem. Sistemas operacionais diferentes suportam interfaces diferentes. O padrão será a interface mais comum.";
+
+/* No comment provided by engineer. */
+"Hardware OpenGL Acceleration" = "Aceleração OpenGL por Hardware";
+
+/* No comment provided by engineer. */
+"Height" = "Altura";
+
+/* No comment provided by engineer. */
+"Hello" = "Olá";
+
+/* No comment provided by engineer. */
+"Hide" = "Ocultar";
+
+/* No comment provided by engineer. */
+"Hide dock icon on next launch" = "Ocultar ícone do Dock na próxima abertura";
+
+/* VMKeyboardAccessoryView */
+"Hide Keyboard" = "Ocultar Teclado";
+
+/* No comment provided by engineer. */
+"Host Address" = "Endereço do Host";
+
+/* No comment provided by engineer. */
+"Host Address (IPv6)" = "Endereço do Host (IPv6)";
+
+/* No comment provided by engineer. */
+"Host Port" = "Porta do Host";
+
+/* No comment provided by engineer. */
+"If checked, emulated devices with higher compatibility will be instantiated at the cost of performance." = "Se marcado, dispositivos emulados com maior compatibilidade serão instanciados em detrimento do desempenho.";
+
+/* No comment provided by engineer. */
+"If checked, no drive image will be stored with the VM. Instead you can mount/unmount image while the VM is running." = "Se marcado, nenhuma imagem de unidade será armazenada com a VM. Em vez disso, você pode montar/desmontar a imagem enquanto a VM estiver em execução.";
+
+/* No comment provided by engineer. */
+"If checked, the CPU flag will be enabled. Otherwise, the default value will be used." = "Se marcado, a flag da CPU será ativada. Caso contrário, o valor padrão será usado.";
+
+/* No comment provided by engineer. */
+"If checked, the CPU flag will be disabled. Otherwise, the default value will be used." = "Se marcado, a flag da CPU será desativada. Caso contrário, o valor padrão será usado.";
+
+/* No comment provided by engineer. */
+"If checked, the drive image will be stored with the VM." = "Se marcado, a imagem da unidade será armazenada com a VM.";
+
+/* No comment provided by engineer. */
+"If checked, use local time for RTC which is required for Windows. Otherwise, use UTC clock." = "Se marcado, usa a hora local para o RTC, o que é necessário para o Windows. Caso contrário, usa o relógio UTC.";
+
+/* VMConfigAppleDriveDetailsView
+ VMConfigAppleDriveCreateView*/
+"If checked, use NVMe instead of virtio as the disk interface, available on macOS 14+ for Linux guests only. This interface is slower but less likely to encounter filesystem errors." = "Se marcado, usa NVMe em vez de virtio como interface de disco, disponível no macOS 14+ apenas para convidados Linux. Essa interface é mais lenta, mas tem menos chance de apresentar erros no sistema de arquivos.";
+
+/* No comment provided by engineer. */
+"If checked, you will not be prompted about any unknown connection and they will be rejected." = "Se marcado, você não será consultado sobre conexões desconhecidas, e elas serão rejeitadas.";
+
+/* No comment provided by engineer. */
+"If disabled, the default combination Control+Option (⌃+⌥) will be used." = "Se desativado, será usada a combinação padrão Control+Option (⌃+⌥).";
+
+/* No comment provided by engineer. */
+"If enabled, a virtiofs share tagged 'rosetta' will be available on the Linux guest for installing Rosetta for emulating x86_64 on ARM64." = "Se ativado, um compartilhamento virtiofs com a tag 'rosetta' estará disponível no convidado Linux para instalar o Rosetta e emular x86_64 em ARM64.";
+
+/* No comment provided by engineer. */
+"If enabled, all writable drive images will be locked when the VM is running. Read-only drive images will not be locked." = "Se ativado, todas as imagens de unidade graváveis serão bloqueadas enquanto a VM estiver em execução. Imagens de unidade somente leitura não serão bloqueadas.";
+
+/* No comment provided by engineer. */
+"If enabled, any existing screenshot will be deleted the next time the VM is started." = "Se ativado, qualquer captura de tela existente será apagada na próxima vez que a VM for iniciada.";
+
+/* No comment provided by engineer. */
+"If enabled, caps lock will be handled like other keys. If disabled, it is treated as a toggle that is synchronized with the host." = "Se ativado, o Caps Lock será tratado como as outras teclas. Se desativado, ele funcionará como uma alternância sincronizada com o host.";
+
+/* No comment provided by engineer. */
+"If enabled, clients must enter a password. This is required if you want to access the server externally." = "Se ativado, os clientes precisarão digitar uma senha. Isso é necessário se você quiser acessar o servidor externamente.";
+
+/* No comment provided by engineer. */
+"If enabled, input capture will toggle automatically when entering and exiting full screen mode." = "Se ativado, a captura de entrada será alternada automaticamente ao entrar e sair do modo de tela cheia.";
+
+/* No comment provided by engineer. */
+"If enabled, input capture will toggle automatically when the VM's window is focused." = "Se ativado, a captura de entrada será alternada automaticamente quando a janela da VM estiver em foco.";
+
+/* No comment provided by engineer. */
+"If enabled, num lock will always be on to the guest. Note this may make your keyboard's num lock indicator out of sync." = "Se ativado, o Num Lock estará sempre ativo para o convidado. Observe que isso pode deixar o indicador de Num Lock do seu teclado fora de sincronia.";
+
+/* No comment provided by engineer. */
+"If enabled, Option will be mapped to the Meta key which can be useful for emacs. Otherwise, option will work as the system intended (such as for entering international text)." = "Se ativado, a tecla Option será mapeada para a tecla Meta, o que pode ser útil no emacs. Caso contrário, a tecla Option funcionará como o sistema prevê (por exemplo, para digitar texto internacional).";
+
+/* No comment provided by engineer. */
+"If enabled, resizing of the VM window will not be allowed." = "Se ativado, não será permitido redimensionar a janela da VM.";
+
+/* No comment provided by engineer. */
+"If enabled, scroll wheel input will be inverted." = "Se ativado, a entrada da roda de rolagem será invertida.";
+
+/* No comment provided by engineer. */
+"If enabled, the default input devices will be emulated on the USB bus." = "Se ativado, os dispositivos de entrada padrão serão emulados no barramento USB.";
+
+/* No comment provided by engineer. */
+"If enabled, when the VM is out of focus, the first click will be handled by the VM. Otherwise, the first click will only bring the window into focus." = "Se ativado, quando a VM estiver fora de foco, o primeiro clique será tratado pela VM. Caso contrário, o primeiro clique apenas trará a janela para o foco.";
+
+/* No comment provided by engineer. */
+"If set, a frame limit can improve smoothness in rendering by preventing stutters when set to the lowest value your device can handle." = "Se definido, um limite de quadros pode deixar a renderização mais fluida, evitando engasgos, quando ajustado para o menor valor que seu dispositivo suporta.";
+
+/* No comment provided by engineer. */
+"If set, boot directly from a raw kernel image and initrd. Otherwise, boot from a supported ISO." = "Se definido, inicializa diretamente a partir de uma imagem de kernel bruta e de um initrd. Caso contrário, inicializa a partir de uma ISO compatível.";
+
+/* No comment provided by engineer. */
+"Image Type" = "Tipo de Imagem";
+
+/* No comment provided by engineer. */
+"Import Drive…" = "Importar Unidade…";
+
+/* No comment provided by engineer. */
+"Import from VMware Fusion" = "Importar do VMware Fusion";
+
+/* No comment provided by engineer. */
+"Import VHDX Image" = "Importar Imagem VHDX";
+
+/* No comment provided by engineer. */
+"Increase the size of the disk image." = "Aumentar o tamanho da imagem de disco.";
+
+/* No comment provided by engineer. */
+"Initial Ramdisk" = "Ramdisk Inicial";
+
+/* No comment provided by engineer. */
+"Input" = "Entrada";
+
+/* No comment provided by engineer. */
+"Install drivers and SPICE tools" = "Instalar drivers e ferramentas SPICE";
+
+/* No comment provided by engineer. */
+"Install Windows 10 or higher" = "Instalar o Windows 10 ou superior";
+
+/* No comment provided by engineer. */
+"Installation Instructions" = "Instruções de Instalação";
+
+/* No comment provided by engineer. */
+"Instantiate PS/2 controller even when USB input is supported. Required for older Windows." = "Instanciar o controlador PS/2 mesmo quando a entrada USB for suportada. Necessário para versões mais antigas do Windows.";
+
+/* No comment provided by engineer. */
+"Interface" = "Interface";
+
+/* No comment provided by engineer. */
+"IPSW Install Image" = "Imagem de Instalação IPSW";
+
+/* No comment provided by engineer. */
+"JIT Cache" = "Cache JIT";
+
+/* No comment provided by engineer. */
+"Kernel" = "Kernel";
+
+/* No comment provided by engineer. */
+"Kernel Image" = "Imagem do Kernel";
+
+/* No comment provided by engineer. */
+"Keyboard" = "Teclado";
+
+/* No comment provided by engineer. */
+"Keyboard Shortcuts…" = "Atalhos de Teclado…";
+
+/* No comment provided by engineer. */
+"Last Seen" = "Visto por Último";
+
+/* No comment provided by engineer. */
+"Legacy Hardware" = "Hardware Legado";
+
+/* No comment provided by engineer. */
+"List all supported hardware. May require manual configuration to boot." = "Listar todo o hardware suportado. Pode exigir configuração manual para inicializar.";
+
+/* No comment provided by engineer. */
+"MAC Address" = "Endereço MAC";
+
+/* No comment provided by engineer. */
+"Machine" = "Máquina";
+
+/* No comment provided by engineer. */
+"Maintenance" = "Manutenção";
+
+/* No comment provided by engineer. */
+"Mode" = "Modo";
+
+/* No comment provided by engineer. */
+"Modify settings for this VM." = "Modificar as configurações desta VM.";
+
+/* UTMAppleConfigurationDevices */
+"Mouse" = "Mouse";
+
+/* No comment provided by engineer. */
+"Move" = "Mover";
+
+/* No comment provided by engineer. */
+"Move…" = "Mover…";
+
+/* No comment provided by engineer. */
+"Move Down" = "Mover para Baixo";
+
+/* No comment provided by engineer. */
+"Move selected VM" = "Mover a VM selecionada";
+
+/* No comment provided by engineer. */
+"Move this VM from internal storage to elsewhere." = "Mover esta VM do armazenamento interno para outro local.";
+
+/* No comment provided by engineer. */
+"Move Up" = "Mover para Cima";
+
+/* No comment provided by engineer. */
+"Navigate to '/Library/Preferences/VMware Fusion' (⌘+Shift+G) and select the 'networking' file" = "Navegue até '/Library/Preferences/VMware Fusion' (⌘+Shift+G) e selecione o arquivo 'networking'";
+
+/* No comment provided by engineer. */
+"Network" = "Rede";
+
+/* No comment provided by engineer. */
+"Network Mode" = "Modo de Rede";
+
+/* No comment provided by engineer. */
+"New Drive…" = "Nova Unidade…";
+
+/* No comment provided by engineer. */
+"New from template…" = "Novo a partir de modelo…";
+
+/* No comment provided by engineer. */
+"New Key" = "Nova Chave";
+
+/* No comment provided by engineer. */
+"New Shared Directory…" = "Novo Diretório Compartilhado…";
+
+/* No comment provided by engineer. */
+"New VM" = "Nova VM";
+
+/* No comment provided by engineer. */
+"No VM screenshots will be taken." = "Nenhuma captura de tela da VM será feita.";
+
+/* No comment provided by engineer. */
+"Older versions of UTM added each IDE device to a separate bus. Check this to change the configuration to place two units on each bus." = "Versões mais antigas do UTM adicionavam cada dispositivo IDE a um barramento separado. Marque esta opção para alterar a configuração e colocar duas unidades em cada barramento.";
+
+/* No comment provided by engineer. */
+"One Time Donation" = "Doação Única";
+
+/* No comment provided by engineer. */
+"Only available if host architecture matches the target. Otherwise, TCG emulation is used." = "Disponível apenas se a arquitetura do host corresponder à do destino. Caso contrário, é usada a emulação TCG.";
+
+/* No comment provided by engineer. */
+"Only available on macOS 14+ virtual machines." = "Disponível apenas em máquinas virtuais macOS 14+.";
+
+/* No comment provided by engineer. */
+"Only available on macOS virtual machines." = "Disponível apenas em máquinas virtuais macOS.";
+
+/* No comment provided by engineer. */
+"Only available when Hypervisor is used on supported hardware. TSO speeds up Intel emulation in the guest at the cost of decreased performance in general." = "Disponível apenas quando o Hypervisor é usado em hardware compatível. O TSO acelera a emulação Intel no convidado, ao custo de uma redução geral de desempenho.";
+
+/* No comment provided by engineer. */
+"Open VM Settings" = "Abrir Configurações da VM";
+
+/* No comment provided by engineer. */
+"Optionally select a directory to make accessible inside the VM. Note that support for shared directories varies by the guest operating system and may require additional guest drivers to be installed. See UTM support pages for more details." = "Opcionalmente, selecione um diretório para tornar acessível dentro da VM. Observe que o suporte a diretórios compartilhados varia conforme o sistema operacional convidado e pode exigir a instalação de drivers adicionais no convidado. Consulte as páginas de suporte do UTM para mais detalhes.";
+
+/* No comment provided by engineer. */
+"Options here only apply on next boot and are not saved." = "As opções aqui só se aplicam na próxima inicialização e não são salvas.";
+
+/* No comment provided by engineer. */
+"Path" = "Caminho";
+
+/* VMDisplayWindowController */
+"Play" = "Iniciar";
+
+/* No comment provided by engineer. */
+"Pointer" = "Ponteiro";
+
+/* No comment provided by engineer. */
+"Port" = "Porta";
+
+/* No comment provided by engineer. */
+"Power Off" = "Desligar";
+
+/* No comment provided by engineer. */
+"Preload Secure Boot Keys" = "Pré-carregar Chaves de Inicialização Segura";
+
+/* No comment provided by engineer. */
+"Prompt" = "Perguntar";
+
+/* No comment provided by engineer. */
+"Protocol" = "Protocolo";
+
+/* No comment provided by engineer. */
+"QEMU Arguments" = "Argumentos do QEMU";
+
+/* No comment provided by engineer. */
+"QEMU Machine Properties" = "Propriedades da Máquina QEMU";
+
+/* No comment provided by engineer. */
+"QEMU machines in 'Host' network mode can be placed in the same network to communicate with each other." = "Máquinas QEMU no modo de rede 'Host' podem ser colocadas na mesma rede para se comunicarem entre si.";
+
+/* No comment provided by engineer. */
+"Quit" = "Encerrar";
+
+/* No comment provided by engineer. */
+"RAM" = "RAM";
+
+/* No comment provided by engineer. */
+"Ramdisk (optional)" = "Ramdisk (opcional)";
+
+/* No comment provided by engineer. */
+"Random" = "Aleatório";
+
+/* No comment provided by engineer. */
+"Read Only?" = "Somente Leitura?";
+
+/* No comment provided by engineer. */
+"Reclaim disk space by re-converting the disk image." = "Recuperar espaço em disco reconvertendo a imagem de disco.";
+
+/* No comment provided by engineer. */
+"Reclaim Space" = "Recuperar Espaço";
+
+/* No comment provided by engineer. */
+"Regenerate MAC addresses on clone" = "Gerar novos endereços MAC ao clonar";
+
+/* No comment provided by engineer. */
+"Reject unknown connections by default" = "Rejeitar conexões desconhecidas por padrão";
+
+/* No comment provided by engineer. */
+"Remove selected shortcut" = "Remover o atalho selecionado";
+
+/* No comment provided by engineer. */
+"Renderer Backend" = "Backend de Renderização";
+
+/* No comment provided by engineer. */
+"Require Password" = "Exigir Senha";
+
+/* No comment provided by engineer. */
+"Requires restarting UTM to take affect." = "É necessário reiniciar o UTM para que tenha efeito.";
+
+/* No comment provided by engineer. */
+"Requires SPICE guest agent tools to be installed." = "Requer a instalação das ferramentas do agente convidado SPICE.";
+
+/* No comment provided by engineer. */
+"Reset auto connect devices…" = "Redefinir dispositivos de conexão automática…";
+
+/* No comment provided by engineer. */
+"Reset UEFI Variables" = "Redefinir Variáveis UEFI";
+
+/* No comment provided by engineer. */
+"Resize Console Command" = "Comando de Redimensionamento do Console";
+
+/* No comment provided by engineer. */
+"Resize…" = "Redimensionar…";
+
+/* No comment provided by engineer. */
+"Resizing is experimental and could result in data loss. You are strongly encouraged to back-up this VM before proceeding. Would you like to resize to %lld GiB?" = "O redimensionamento é experimental e pode resultar em perda de dados. É altamente recomendável fazer backup desta VM antes de continuar. Deseja redimensionar para %lld GiB?";
+
+/* No comment provided by engineer. */
+"Resolution" = "Resolução";
+
+/* No comment provided by engineer. */
+"Restart" = "Reiniciar";
+
+/* No comment provided by engineer. */
+"Resume" = "Retomar";
+
+/* No comment provided by engineer. */
+"Resume running VM." = "Retomar a execução da VM.";
+
+/* No comment provided by engineer. */
+"Reveal where the VM is stored." = "Mostrar onde a VM está armazenada.";
+
+/* No comment provided by engineer. */
+"RNG Device" = "Dispositivo RNG";
+
+/* No comment provided by engineer. */
+"Root Image" = "Imagem Raiz";
+
+/* No comment provided by engineer. */
+"Run" = "Executar";
+
+/* No comment provided by engineer. */
+"Run Recovery" = "Executar Recuperação";
+
+/* No comment provided by engineer. */
+"Run selected VM" = "Executar a VM selecionada";
+
+/* No comment provided by engineer. */
+"Run the VM in the foreground." = "Executar a VM em primeiro plano.";
+
+/* No comment provided by engineer. */
+"Run the VM in the foreground, without saving data changes to disk." = "Executar a VM em primeiro plano, sem salvar as alterações de dados no disco.";
+
+/* No comment provided by engineer. */
+"Run without saving changes" = "Executar sem salvar alterações";
+
+/* No comment provided by engineer. */
+"Running VMs on quit" = "VMs em execução ao encerrar";
+
+/* No comment provided by engineer. */
+"Section" = "Seção";
+
+/* No comment provided by engineer. */
+"Secure Boot with TPM 2.0" = "Inicialização Segura com TPM 2.0";
+
+/* No comment provided by engineer. */
+"Select an existing disk image." = "Selecionar uma imagem de disco existente.";
+
+/* SavePanel */
+"Select where to export QEMU command:" = "Selecione onde exportar o comando do QEMU:";
+
+/* No comment provided by engineer. */
+"Selected:" = "Selecionado:";
+
+/* No comment provided by engineer. */
+"Serial" = "Serial";
+
+/* No comment provided by engineer. */
+"Server Address" = "Endereço do Servidor";
+
+/* No comment provided by engineer. */
+"Set up custom keyboard shortcuts that can be triggered from the keyboard menu." = "Configure atalhos de teclado personalizados que podem ser acionados pelo menu de teclado.";
+
+/* No comment provided by engineer. */
+"Settings" = "Configurações";
+
+/* No comment provided by engineer. */
+"Share" = "Compartilhar";
+
+/* No comment provided by engineer. */
+"Share…" = "Compartilhar…";
+
+/* No comment provided by engineer. */
+"Share a copy of this VM and all its data." = "Compartilhar uma cópia desta VM e de todos os seus dados.";
+
+/* No comment provided by engineer. */
+"Share Directory" = "Compartilhar Diretório";
+
+/* No comment provided by engineer. */
+"Shared Directory: %@" = "Diretório Compartilhado: %@";
+
+/* No comment provided by engineer. */
+"Share is read only" = "O compartilhamento é somente leitura";
+
+/* No comment provided by engineer. */
+"Share selected VM" = "Compartilhar a VM selecionada";
+
+/* No comment provided by engineer. */
+"Shared Directory Path" = "Caminho do Diretório Compartilhado";
+
+/* No comment provided by engineer. */
+"Shared Path" = "Caminho Compartilhado";
+
+/* No comment provided by engineer. */
+"Should be off for older operating systems such as Windows 7 or lower." = "Deve ficar desativado em sistemas operacionais mais antigos, como o Windows 7 ou anteriores.";
+
+/* No comment provided by engineer. */
+"Should be on always unless the guest cannot boot because of this." = "Deve ficar sempre ativado, a menos que o convidado não consiga inicializar por causa disso.";
+
+/* No comment provided by engineer. */
+"Show all devices…" = "Mostrar todos os dispositivos…";
+
+/* No comment provided by engineer. */
+"Show in Finder" = "Mostrar no Finder";
+
+/* VMTouchpadView */
+"Show Keyboard" = "Mostrar Teclado";
+
+/* No comment provided by engineer. */
+"Show the main window." = "Mostrar a janela principal.";
+
+/* No comment provided by engineer. */
+"Show UTM" = "Mostrar o UTM";
+
+/* No comment provided by engineer. */
+"Show UTM preferences" = "Mostrar as preferências do UTM";
+
+/* No comment provided by engineer. */
+"Skip Boot Image" = "Ignorar Imagem de Inicialização";
+
+/* No comment provided by engineer. */
+"Skip ISO boot" = "Ignorar inicialização por ISO";
+
+/* No comment provided by engineer. */
+"Some older systems do not support UEFI boot, such as Windows 7 and below." = "Alguns sistemas mais antigos não suportam inicialização UEFI, como o Windows 7 e anteriores.";
+
+/* No comment provided by engineer. */
+"Sound" = "Som";
+
+/* No comment provided by engineer. */
+"Sound Backend" = "Backend de Som";
+
+/* No comment provided by engineer. */
+"Specify a port number to listen on. This is required if external clients are permitted." = "Especifique um número de porta para escutar. Isso é necessário se clientes externos forem permitidos.";
+
+/* No comment provided by engineer. */
+"Start" = "Iniciar";
+
+/* No comment provided by engineer. */
+"Status" = "Estado";
+
+/* No comment provided by engineer. */
+"Stop selected VM" = "Parar a VM selecionada";
+
+/* No comment provided by engineer. */
+"Stop the running VM." = "Parar a VM em execução.";
+
+/* No comment provided by engineer. */
+"Storage" = "Armazenamento";
+
+/* No comment provided by engineer. */
+"stty cols $COLS rows $ROWS\n" = "stty cols $COLS rows $ROWS\n";
+
+/* No comment provided by engineer. */
+"Suspend" = "Suspender";
+
+/* No comment provided by engineer. */
+"Swap Control (⌃) and Command (⌘) keys" = "Trocar as teclas Control (⌃) e Command (⌘)";
+
+/* No comment provided by engineer. */
+"Target" = "Destino";
+
+/* No comment provided by engineer. */
+"Terminate UTM and stop all running VMs." = "Encerrar o UTM e parar todas as VMs em execução.";
+
+/* No comment provided by engineer. */
+"Test" = "Teste";
+
+/* No comment provided by engineer. */
+"Test 1" = "Teste 1";
+
+/* No comment provided by engineer. */
+"Test 2" = "Teste 2";
+
+/* No comment provided by engineer. */
+"Text" = "Texto";
+
+/* No comment provided by engineer. */
+"Text Color" = "Cor do Texto";
+
+/* No comment provided by engineer. */
+"The amount of storage to allocate for this image. Ignored if importing an image. If this is a raw image, then an empty file of this size will be stored with the VM. Otherwise, the disk image will dynamically expand up to this size." = "A quantidade de armazenamento a alocar para esta imagem. Ignorada ao importar uma imagem. Se for uma imagem bruta, um arquivo vazio deste tamanho será armazenado com a VM. Caso contrário, a imagem de disco se expandirá dinamicamente até este tamanho.";
+
+/* UTMSnapshotService */
+"The name '%@' is not a valid snapshot name. Use letters, numbers, and the characters _.- (up to 64 characters)." = "O nome '%@' não é um nome de snapshot válido. Use letras, números e os caracteres _.- (até 64 caracteres).";
+
+/* UTMSnapshotService */
+"The name '%@' is reserved and cannot be used for a snapshot." = "O nome '%@' é reservado e não pode ser usado para um snapshot.";
+
+/* UTMSnapshotService */
+"The virtual machine must be stopped before listing snapshots." = "A máquina virtual precisa estar parada antes de listar os snapshots.";
+
+/* UTMSnapshotService */
+"The virtual machine must be stopped before restoring a snapshot." = "A máquina virtual precisa estar parada antes de restaurar um snapshot.";
+
+/* No comment provided by engineer. */
+"Theme" = "Tema";
+
+/* No comment provided by engineer. */
+"There are known issues in some newer Linux drivers including black screen, broken compositing, and apps failing to render." = "Há problemas conhecidos em alguns drivers Linux mais recentes, incluindo tela preta, composição com falhas e apps que não conseguem renderizar.";
+
+/* No comment provided by engineer. */
+"These are advanced settings affecting QEMU which should be kept default unless you are running into issues." = "Estas são configurações avançadas que afetam o QEMU e devem ser mantidas no padrão, a menos que você esteja enfrentando problemas.";
+
+/* No comment provided by engineer. */
+"This does not apply to key binding outside the guest." = "Isso não se aplica a atalhos de teclas fora do convidado.";
+
+/* No comment provided by engineer. */
+"This is appended to the -machine argument." = "Isso é anexado ao argumento -machine.";
+
+/* No comment provided by engineer. */
+"This only applies to ISO layout keyboards." = "Isso só se aplica a teclados com layout ISO.";
+
+/* No comment provided by engineer. */
+"This operating system is unsupported on your machine." = "Este sistema operacional não é suportado na sua máquina.";
+
+/* No comment provided by engineer. */
+"This virtual machine cannot be found at: %@" = "Esta máquina virtual não foi encontrada em: %@";
+
+/* No comment provided by engineer. */
+"This virtual machine must be re-added to UTM by opening it with Finder. You can find it at the path: %@" = "Esta máquina virtual precisa ser adicionada novamente ao UTM abrindo-a pelo Finder. Você pode encontrá-la no caminho: %@";
+
+/* No comment provided by engineer. */
+"This virtual machine uses custom QEMU arguments which is potentially dangerous and can cause damage to your machine. You should only run this virtual machine if you trust it." = "Esta máquina virtual usa argumentos personalizados do QEMU, o que é potencialmente perigoso e pode causar danos à sua máquina. Você só deve executar esta máquina virtual se confiar nela.";
+
+/* No comment provided by engineer. */
+"To change this, remove the shared directory and add it again." = "Para alterar isso, remova o diretório compartilhado e adicione-o novamente.";
+
+/* VMTouchpadView */
+"Touchpad" = "Touchpad";
+
+/* No comment provided by engineer. */
+"TPM 2.0 Device" = "Dispositivo TPM 2.0";
+
+/* No comment provided by engineer. */
+"TPM can be used to protect secrets in the guest operating system. Note that the host will always be able to read these secrets and therefore no expectation of physical security is provided." = "O TPM pode ser usado para proteger segredos no sistema operacional convidado. Observe que o host sempre poderá ler esses segredos e, portanto, não há garantia de segurança física.";
+
+/* UTMAppleConfigurationDevices */
+"Trackpad" = "Trackpad";
+
+/* No comment provided by engineer. */
+"Tweaks" = "Ajustes";
+
+/* No comment provided by engineer. */
+"u{2022} " = "u{2022} ";
+
+/* No comment provided by engineer. */
+"Ubuntu Install Guide" = "Guia de Instalação do Ubuntu";
+
+/* No comment provided by engineer. */
+"UEFI Boot" = "Inicialização UEFI";
+
+/* No comment provided by engineer. */
+"Upscaling" = "Ampliação";
+
+/* No comment provided by engineer. */
+"USB Support" = "Suporte a USB";
+
+/* No comment provided by engineer. */
+"Use Apple Virtualization" = "Usar Apple Virtualization";
+
+/* No comment provided by engineer. */
+"Use Hypervisor" = "Usar Hypervisor";
+
+/* No comment provided by engineer. */
+"Use local time for base clock" = "Usar hora local para o relógio base";
+
+/* VMConfigAppleDriveDetailsView
+ VMConfigAppleDriveCreateView*/
+"Use NVMe Interface" = "Usar Interface NVMe";
+
+/* No comment provided by engineer. */
+"Use Rosetta" = "Usar Rosetta";
+
+/* No comment provided by engineer. */
+"Use Trackpad" = "Usar Trackpad";
+
+/* No comment provided by engineer. */
+"Use TSO" = "Usar TSO";
+
+/* No comment provided by engineer. */
+"Use Virtualization" = "Usar Virtualização";
+
+/* No comment provided by engineer. */
+"UTM Library" = "Biblioteca do UTM";
+
+/* No comment provided by engineer. */
+"UTM Server" = "Servidor UTM";
+
+/* No comment provided by engineer. */
+"Version" = "Versão";
+
+/* No comment provided by engineer. */
+"VGA Device RAM (MB)" = "RAM do Dispositivo VGA (MB)";
+
+/* No comment provided by engineer. */
+"Virtual machines using this mode in the same UTM app can connect to each other and access the internet through your Mac." = "Máquinas virtuais que usam este modo no mesmo app UTM podem se conectar entre si e acessar a internet através do seu Mac.";
+
+/* No comment provided by engineer. */
+"Virtual machines using this mode in the same UTM app can connect to each other and your Mac. This network does not provide internet access." = "Máquinas virtuais que usam este modo no mesmo app UTM podem se conectar entre si e ao seu Mac. Esta rede não fornece acesso à internet.";
+
+/* No comment provided by engineer. */
+"Virtualization" = "Virtualização";
+
+/* No comment provided by engineer. */
+"Virtualization Engine" = "Mecanismo de Virtualização";
+
+/* No comment provided by engineer. */
+"VM display size is fixed" = "O tamanho da tela da VM é fixo";
+
+/* No comment provided by engineer. */
+"Vulkan Driver" = "Driver Vulkan";
+
+/* No comment provided by engineer. */
+"Wait for Connection" = "Aguardar Conexão";
+
+/* No comment provided by engineer. */
+"WebDAV requires installing SPICE daemon. VirtFS requires installing device drivers." = "O WebDAV requer a instalação do daemon SPICE. O VirtFS requer a instalação de drivers de dispositivo.";
+
+/* No comment provided by engineer. */
+"When cloning a VM, regenerate MAC addresses on every network interface to prevent conflicts." = "Ao clonar uma VM, gerar novos endereços MAC em todas as interfaces de rede para evitar conflitos.";
+
+/* No comment provided by engineer. */
+"Width" = "Largura";
+
+/* No comment provided by engineer. */
+"Windows Install Guide" = "Guia de Instalação do Windows";
+
+/* No comment provided by engineer. */
+"You can configure additional host networks in UTM Settings." = "Você pode configurar redes de host adicionais nas Configurações do UTM.";
+
+/* No comment provided by engineer. */
+"You can use this if your boot options are corrupted or if you wish to re-enroll in the default keys for secure boot." = "Você pode usar isso se suas opções de inicialização estiverem corrompidas ou se quiser registrar novamente as chaves padrão da inicialização segura.";
+
+/* No comment provided by engineer. */
+"Zoom" = "Zoom";
+
