@@ -59,8 +59,10 @@ struct VMConfigAppleDriveDetailsView: View {
                     } label: {
                         Label("Resize…", systemImage: "arrowtriangle.left.and.line.vertical.and.arrowtriangle.right")
                     }.help("Increase the size of the disk image.")
+                    // the bookmark of an external image may only permit reading
+                    .disabled(!data.isAppleDriveWritable(imageUrl))
                     .popover(isPresented: $isResizePopoverShown) {
-                        ResizePopoverView(imageURL: imageUrl, proposedSizeMib: $proposedSizeMib) {
+                        AppleDriveResizeView(imageURL: imageUrl, proposedSizeMib: $proposedSizeMib) {
                             confirmAlert = .resize(imageUrl)
                         }.padding()
                         .frame(minHeight: 120)
@@ -87,7 +89,7 @@ struct VMConfigAppleDriveDetailsView: View {
 }
 
 @available(macOS 14, *)
-private struct ResizePopoverView: View {
+struct AppleDriveResizeView: View {
     let imageURL: URL
     @Binding var proposedSizeMib: Int
     let onConfirm: () -> Void
@@ -131,8 +133,13 @@ private struct ResizePopoverView: View {
             }
         }.onAppear {
             Task { @MainActor in
-                (imageFormat, currentSize) = data.appleDriveInfo(for: imageURL)
-                proposedSizeMib = minSizeMib
+                do {
+                    (imageFormat, currentSize) = try data.appleDriveInfo(for: imageURL)
+                    proposedSizeMib = minSizeMib
+                } catch {
+                    presentationMode.wrappedValue.dismiss()
+                    data.showErrorAlert(message: error.localizedDescription)
+                }
             }
         }
     }

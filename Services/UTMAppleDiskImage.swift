@@ -111,6 +111,11 @@ enum UTMAppleDiskImage {
     ///   - sizeMib: New size of the virtual disk in MiB
     @available(macOS 14, *)
     static func resize(_ url: URL, toSizeMib sizeMib: Int) throws {
+        // only an image in a VM bundle can have layers, do not miss them if the bundle cannot be read
+        let directoryURL = url.deletingLastPathComponent()
+        if directoryURL.pathComponents.contains(where: { $0.lowercased().hasSuffix(".utm") }) {
+            _ = try FileManager.default.contentsOfDirectory(atPath: directoryURL.path)
+        }
         // every layer stacked on the image was built on it as it is
         guard layerFileURLs(of: url).isEmpty else {
             throw UTMAppleDiskImageError.hasSnapshots

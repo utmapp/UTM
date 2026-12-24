@@ -997,16 +997,53 @@ enum AlertItem: Identifiable {
 
     #if os(macOS)
     @available(macOS 14, *)
-    func appleDriveInfo(for driveUrl: URL) -> (format: String?, size: Int64?) {
-        guard let info = try? UTMAppleDiskImage.info(for: driveUrl) else {
-            return (nil, nil)
+    func isAppleDriveWritable(_ driveUrl: URL) -> Bool {
+        let scopedAccess = driveUrl.startAccessingSecurityScopedResource()
+        defer {
+            if scopedAccess {
+                driveUrl.stopAccessingSecurityScopedResource()
+            }
         }
+        return fileManager.isWritableFile(atPath: driveUrl.path)
+    }
+
+    @available(macOS 14, *)
+    func appleDriveInfo(for driveUrl: URL) throws -> (format: String, size: Int64) {
+        // an image outside of the bundle can only be read through its bookmark
+        let scopedAccess = driveUrl.startAccessingSecurityScopedResource()
+        defer {
+            if scopedAccess {
+                driveUrl.stopAccessingSecurityScopedResource()
+            }
+        }
+        let info = try UTMAppleDiskImage.info(for: driveUrl)
         return (info.format.localizedDescription, info.size)
     }
 
     @available(macOS 14, *)
     func resizeAppleDrive(for driveUrl: URL, sizeInMib: Int) throws {
+        // the system lets an image be resized while a VM is using it
+        if let vm = virtualMachines.first(where: { $0.state != .stopped && hasDrive(at: driveUrl, in: $0) }) {
+            throw UTMDataError.driveInUse(vm.detailsTitleLabel)
+        }
+        let scopedAccess = driveUrl.startAccessingSecurityScopedResource()
+        defer {
+            if scopedAccess {
+                driveUrl.stopAccessingSecurityScopedResource()
+            }
+        }
         try UTMAppleDiskImage.resize(driveUrl, toSizeMib: sizeInMib)
+    }
+
+    private func hasDrive(at driveUrl: URL, in vm: VMData) -> Bool {
+        var imageUrls = vm.registryEntry?.externalDrives.values.map(\.url) ?? []
+        if let config = vm.config as? UTMAppleConfiguration {
+            imageUrls += config.drives.compactMap(\.imageURL)
+        } else if let config = vm.config as? UTMQemuConfiguration {
+            imageUrls += config.drives.compactMap(\.imageURL)
+        }
+        let path = driveUrl.resolvingSymlinksInPath().path
+        return imageUrls.contains { $0.resolvingSymlinksInPath().path == path }
     }
     #endif
     
@@ -1252,6 +1289,7 @@ enum UTMDataError: Error {
     case notImplemented
     case reconnectFailed
     case driveHasSnapshots
+    case driveInUse(String)
 }
 
 extension UTMDataError: LocalizedError {
@@ -1287,6 +1325,8 @@ extension UTMDataError: LocalizedError {
             return NSLocalizedString("Failed to reconnect to the server.", comment: "UTMData")
         case .driveHasSnapshots:
             return NSLocalizedString("Space cannot be reclaimed from a drive while it holds snapshots or a suspended state.", comment: "UTMData")
+        case .driveInUse(let name):
+            return String.localizedStringWithFormat(NSLocalizedString("The disk image is in use by '%@'. Stop the virtual machine and try again.", comment: "UTMData"), name)
         }
     }
 }
