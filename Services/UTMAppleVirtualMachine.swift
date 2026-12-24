@@ -1602,8 +1602,7 @@ extension UTMAppleVirtualMachine {
         }
         for drive in configDrives {
             if drive.isExternal, let url = drive.imageURL {
-                let file = try UTMRegistryEntry.File(url: url, isReadOnly: drive.isReadOnly)
-                registryEntry.externalDrives[drive.id] = file
+                registryEntry.externalDrives[drive.id] = try externalDriveFile(for: url, isReadOnly: drive.isReadOnly)
             } else if drive.isExternal {
                 registryEntry.externalDrives.removeValue(forKey: drive.id)
             }
@@ -1620,6 +1619,16 @@ extension UTMAppleVirtualMachine {
         }
     }
     
+    /// Keep write access to the image of a read-only drive when possible, or the drive could not be made writable later
+    private func externalDriveFile(for url: URL, isReadOnly: Bool) throws -> UTMRegistryEntry.File {
+        do {
+            return try UTMRegistryEntry.File(url: url)
+        } catch where isReadOnly {
+            // a file that cannot be written only allows a read-only bookmark
+            return try UTMRegistryEntry.File(url: url, isReadOnly: true)
+        }
+    }
+
     @MainActor func updateConfigFromRegistry() {
         // Only update shared directories if they actually changed to avoid unnecessary virtiofs reconnections
         let newShares = registryEntry.sharedDirectories.map({ UTMAppleConfigurationSharedDirectory(directoryURL: $0.url, isReadOnly: $0.isReadOnly )})

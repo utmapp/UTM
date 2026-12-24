@@ -94,5 +94,43 @@ final class AppleVMRegistryTests: XCTestCase {
             XCTAssertTrue(isAccessing, "the removable drive in the \(place) cannot be accessed until its bookmark is resolved")
         }
     }
+
+    /// A read-only removable drive can be made writable later, so saving it must not reduce the
+    /// access to its image to read-only (#8301: the VM did not start once "Read Only?" was
+    /// turned off).
+    func testReadOnlyRemovableDriveKeepsWriteAccess() async throws {
+        let image = packageDirectory.appendingPathComponent("removable.img")
+        try Data(count: 512).write(to: image)
+        let config = UTMAppleConfiguration()
+        config.information.name = "writable"
+        let drive = UTMAppleConfigurationDrive(existingURL: image, isExternal: true)
+        XCTAssertTrue(drive.isReadOnly, "a removable drive is read-only by default")
+        config.drives = [drive]
+        let package = packageDirectory.appendingPathComponent("writable.utm", isDirectory: true)
+        try FileManager.default.createDirectory(at: package, withIntermediateDirectories: true)
+        let vm = try UTMAppleVirtualMachine(packageUrl: package, configuration: config)
+        self.vm = vm
+        try await vm.updateRegistryFromConfig()
+        let file = try XCTUnwrap(vm.registryEntry.externalDrives[drive.id], "the removable drive was not recorded")
+        XCTAssertFalse(file.isReadOnly, "the bookmark of the image only allows reading it")
+    }
+
+    /// An image that cannot be written, such as a protected ISO, is still accepted for a
+    /// read-only removable drive.
+    func testUnwritableImageIsAcceptedForReadOnlyRemovableDrive() async throws {
+        let image = packageDirectory.appendingPathComponent("protected.iso")
+        try Data(count: 512).write(to: image)
+        try FileManager.default.setAttributes([.posixPermissions: 0o444], ofItemAtPath: image.path)
+        let config = UTMAppleConfiguration()
+        config.information.name = "protected"
+        let drive = UTMAppleConfigurationDrive(existingURL: image, isExternal: true)
+        config.drives = [drive]
+        let package = packageDirectory.appendingPathComponent("protected.utm", isDirectory: true)
+        try FileManager.default.createDirectory(at: package, withIntermediateDirectories: true)
+        let vm = try UTMAppleVirtualMachine(packageUrl: package, configuration: config)
+        self.vm = vm
+        try await vm.updateRegistryFromConfig()
+        XCTAssertNotNil(vm.registryEntry.externalDrives[drive.id], "the removable drive was not recorded")
+    }
 }
 #endif
