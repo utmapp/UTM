@@ -10,12 +10,32 @@ on:
   workflow_dispatch:
     inputs:
       kits:
-        description: 'Space-separated: intel mojave'
+        description: 'Space-separated: intel mojave (none: only TLSFix)'
         default: 'intel mojave'
 
 jobs:
+  tlsfix:
+    # Xcode 16 is the last with a linker (ld-classic) that links the i386 slices;
+    # the Intel image because the arm64 ones are often out of capacity.
+    runs-on: macos-15-intel
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: guest-kit
+      - name: Build
+        run: |
+          sudo xcode-select -s /Applications/Xcode_16.4.app
+          ./guest-kit/intel/build-tlsfix.sh "$RUNNER_TEMP/tlsfix"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tlsfix
+          path: ${{ runner.temp }}/tlsfix
+          if-no-files-found: error
   kits:
-    runs-on: macos-15
+    needs: tlsfix
+    if: inputs.kits != 'none'
+    runs-on: xcode-27
     timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
@@ -24,9 +44,15 @@ jobs:
       - name: Python 3.12+
         run: |
           python3 -c 'import sys; sys.exit(sys.version_info < (3, 12))' || brew install python@3.13
+      - uses: actions/download-artifact@v4
+        with:
+          name: tlsfix
+          path: ${{ runner.temp }}/tlsfix
       - name: Build
         env:
           KITS: ${{ inputs.kits || 'intel mojave' }}
+          TLSFIX_DIR: ${{ runner.temp }}/tlsfix
+          GH_TOKEN: ${{ github.token }}   # the ICU tz release lookup
         run: |
           set -e
           OUT="$RUNNER_TEMP/kits"; mkdir -p "$OUT"
