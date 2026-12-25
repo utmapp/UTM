@@ -58,10 +58,10 @@
     {
       "identity" : "qemukit",
       "kind" : "remoteSourceControl",
-      "location" : "https://github.com/utmapp/QEMUKit.git",
+      "location" : "https://github.com/brunocastello/QEMUKit.git",
       "state" : {
-        "branch" : "main",
-        "revision" : "0a62428bba7b246d36a4852cddc4d5c79d98fafb"
+        "branch" : "utm-input",
+        "revision" : "041378e292fe0cdeac8841c6ab5fd9b35baf0db1"
       }
     },
     {

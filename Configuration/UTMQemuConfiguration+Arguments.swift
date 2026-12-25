@@ -200,6 +200,10 @@ import Virtualization // for getting network interfaces
             // added by the user's own arguments.
             f("-global")
             f("usb-tablet.tip-pressure=on")
+            // VirtualIntelMac's tablet: side buttons and the horizontal wheel
+            // (fed through QMP by the display window, see `mouseWheel`).
+            f("-global")
+            f("usb-tablet.extra-controls=on")
         }
         drivesArguments
         sharingArguments

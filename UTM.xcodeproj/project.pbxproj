@@ -6967,9 +6967,9 @@
 		};
 		84A0A8862A47D5C50038F329 /* XCRemoteSwiftPackageReference "QEMUKit" */ = {
 			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/utmapp/QEMUKit.git";
+			repositoryURL = "https://github.com/brunocastello/QEMUKit.git";
 			requirement = {
-				branch = main;
+				branch = "utm-input";
 				kind = branch;
 			};
 		};
