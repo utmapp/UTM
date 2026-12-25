@@ -34,6 +34,13 @@ restarts itself on wake and opens its port again.
 This works with any VM network mode. Mac OS X 10.2 (and earlier) has no PCI serial driver, so
 the helpers can't run there. 10.3 is untested.
 
+Tiger's Apple16X50Serial (1.6, the same file from 10.4.0 to 10.4.11) starts each port's work loop
+twice: `IOWorkLoop::workLoop()` returns it ready and the driver calls `init()` on it again, which
+gives the port two work loop threads. With two processors (a Power Mac G5 VM) one of them can end
+itself by mistake and free the work loop in use, and the kernel panics within minutes. Leopard's
+driver no longer has the second call. `update-16x50.py` takes it out of Tiger's: one instruction,
+only in that exact file. The original is kept and `--uninstall` puts it back.
+
 ## Install
 
 Mount `GuestTools.iso` and open **Install UTM Guest Tools** (*Customize* lists the components),

@@ -8,8 +8,8 @@
   "conclusion": "In UTM, turn on Sharing -> Clipboard Sharing for this VM: text is copied both ways once you are logged in.\n\nTo remove the tools: sudo sh \"/Library/Application Support/UTM Guest Kit/PowerPC/Install.command\" --uninstall\n\nLog: /Library/Logs/UTM Guest Kit Install.log",
   "components": [
     {"id": "agent", "title": "Clipboard sharing",
-     "description": "UTM's guest agent and text clipboard helper (VirtualIntelMac's, UTM's PowerPC build). Text is copied both ways with Sharing -> Clipboard Sharing on. On Leopard it also turns automatic sleep off.",
-     "script": "Install.command", "env": {"UTM_KIT_PARTS": "agent"}, "selected": true},
+     "description": "UTM's guest agent and text clipboard helper (VirtualIntelMac's, UTM's PowerPC build). Text is copied both ways with Sharing -> Clipboard Sharing on. On Leopard it also turns automatic sleep off; on Tiger it also fixes a kernel panic of the PCI serial driver with two processors.",
+     "script": "Install.command", "env": {"UTM_KIT_PARTS": "agent"}, "selected": true, "restart": true},
     {"id": "video", "title": "H.264 video decoded by the host",
      "description": "A QuickTime decoder (Ptolemy Video) that sends H.264 to the host Mac's hardware decoder. Where the host does not offer it, Apple's decoder plays as before.",
      "script": "Install.command", "env": {"UTM_KIT_PARTS": "video"}, "selected": true, "restart": true},

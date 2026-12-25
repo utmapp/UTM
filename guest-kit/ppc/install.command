@@ -44,6 +44,9 @@ if [ "${1:-}" = "--uninstall" ]; then
   case "$(sw_vers -productVersion)" in
     10.4|10.4.*|10.5|10.5.*) /usr/bin/python "$KIT/update-icu-tz.py" "$KIT" "$TOOLS" --uninstall ;;
   esac
+  case "$(sw_vers -productVersion)" in
+    10.4|10.4.*) /usr/bin/python "$KIT/update-16x50.py" "$TOOLS" --uninstall ;;
+  esac
   # Automatic sleep, as it was before the install
   if [ -f "$TOOLS/sleep-pref" ]; then
     pmset -a sleep "$(cat "$TOOLS/sleep-pref")" || true
@@ -79,6 +82,10 @@ launchctl unload "$PLIST" 2>/dev/null || true
 cp "$KIT/Payload/com.utmapp.ppc-guest-agent.plist" "$PLIST"
 chown root:wheel "$PLIST"; chmod 644 "$PLIST"
 launchctl load "$PLIST"
+# Tiger's own driver of the serial ports can panic the kernel on a Mac with two processors.
+case "$(sw_vers -productVersion)" in
+  10.4|10.4.*) /usr/bin/python "$KIT/update-16x50.py" "$TOOLS" ;;
+esac
 # As the Intel kit: Leopard does not go to sleep by itself. Sleep saves nothing in a VM, and
 # Leopard keeps a host core busy after it. The Sleep menu item still works. (On Tiger the agent
 # holds idle sleep off.) The value before the install is saved and --uninstall puts it back.
@@ -126,5 +133,7 @@ echo "both ways once you are logged in."
 if want video || want tz; then
   echo "Restart this Mac: running programs (the menu bar clock, QuickTime) load the new time zone"
   echo "rules and the video decoder only when they start."
+elif [ -f "$TOOLS/16x50-original" ]; then
+  echo "Restart this Mac: it loads the fixed serial driver only when it starts."
 fi
 echo "Undo with: sudo sh \"$0\" --uninstall"
