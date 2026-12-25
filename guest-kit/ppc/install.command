@@ -44,6 +44,11 @@ if [ "${1:-}" = "--uninstall" ]; then
   case "$(sw_vers -productVersion)" in
     10.5|10.5.*) /usr/bin/python "$KIT/update-icu-tz.py" "$KIT" "$TOOLS" --uninstall ;;
   esac
+  # Automatic sleep, as it was before the install
+  if [ -f "$TOOLS/sleep-pref" ]; then
+    pmset -a sleep "$(cat "$TOOLS/sleep-pref")" || true
+    rm -f "$TOOLS/sleep-pref"
+  fi
   # Perian's own setting, as it was before the install
   if [ -f "$TOOLS/perian-pref" ]; then
     read -r who before < "$TOOLS/perian-pref" || true
@@ -74,6 +79,17 @@ launchctl unload "$PLIST" 2>/dev/null || true
 cp "$KIT/Payload/com.utmapp.ppc-guest-agent.plist" "$PLIST"
 chown root:wheel "$PLIST"; chmod 644 "$PLIST"
 launchctl load "$PLIST"
+# As the Intel kit: Leopard does not go to sleep by itself. Sleep saves nothing in a VM, and
+# Leopard keeps a host core busy after it. The Sleep menu item still works. (On Tiger the agent
+# holds idle sleep off.) The value before the install is saved and --uninstall puts it back.
+case "$(sw_vers -productVersion)" in
+  10.5|10.5.*)
+    if [ ! -f "$TOOLS/sleep-pref" ]; then
+      before=$(pmset -g | awk '$1 == "sleep" { print $2; exit }')
+      case "$before" in ''|*[!0-9]*) ;; *) echo "$before" > "$TOOLS/sleep-pref" ;; esac
+    fi
+    pmset -a sleep 0 || echo "Could not turn automatic sleep off." ;;
+esac
 fi
 if want video; then
 # H.264 decoded by the host Mac (QEMU host-video). Where the host does not answer, the component

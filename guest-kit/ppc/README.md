@@ -40,6 +40,9 @@ Mount `GuestTools.iso` and open **Install UTM Guest Tools** (*Customize* lists t
 or open **Install.command** to install all of them from Terminal. Undo it with
 `sudo sh Install.command --uninstall`.
 
+On Leopard the clipboard component also turns automatic sleep off (`pmset -a sleep 0`), as the
+Intel kit does; the Sleep menu item still works.
+
 ## Time zones
 
 The kit also brings current time zone rules (for example Brazil without daylight saving time
