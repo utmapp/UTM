@@ -68,7 +68,7 @@ git -C "$WORK/vim" checkout -q "$VIM_COMMIT" -- \
   Source/vendor/app-firmware-inputs.tar.gz Source/vendor/patches \
   Source/vendor/opengl-opencore-source.tar.xz Source/vendor/opengl-opencore-source.sha256 \
   Source/vendor/opengl-opencore-metadata-source.tar.xz Source/vendor/opengl-opencore-metadata-source.sha256 \
-  Source/prebuilt/firmware/OVMF_CODE.fd Source/vendor/source/VMsvga2 \
+  Source/prebuilt/firmware/OVMF_CODE.fd Source/prebuilt/firmware/VIMSerialStartup Source/vendor/source/VMsvga2 \
   "$P/common" "$P/Firmware" $DIRS LICENSE
 
 # UTM change (vmsvga2-hidpi-modes.patch): VMsvga2 offers sizes with the shape of the host's

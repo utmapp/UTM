@@ -12,6 +12,9 @@ only for the kernel it names (MinKernel/MaxKernel), or a setting the other guest
   * boot-args are the union: slto_us (Snow Leopard's lock deadline), kext-dev-mode (Yosemite's
     kext signing) and amfi_get_out_of_my_way (El Capitan+) are ignored by kernels without them;
   * csr-active-config is ignored before El Capitan;
+  * VIMSerialStartup (VirtualIntelMac) starts the two PC serial ports one after the other on
+    Snow Leopard 10.6.7+ and Lion, which otherwise race and can lose /dev/cu.serial1, the
+    clipboard's port;
   * RebuildAppleMemoryMap (needed by Snow Leopard) and Mavericks' cleared boot background apply
     to the whole disk; the rebuilt map takes SyncRuntimePermissions in place of
     EnableWriteUnprotector, or 10.9+ (which map EFI runtime memory by its attributes) panic
@@ -203,6 +206,20 @@ def main():
         lion_fix = runpy.run_path(str(source / 'scripts/build-unified-efi.py'))['lion_namecache_config']
         config = plistlib.loads(lion_fix(plistlib.dumps(config, sort_keys=False)))
         add = config['Kernel']['Add']
+
+    serial = [g for g in ('snowleopard', 'lion') if g in guests]
+    if serial:
+        # The same kext serves both kernels (identical IOSerialBSDClient ABI, as VirtualIntelMac
+        # uses it): one entry from the first guest's MinKernel to the last one's MaxKernel.
+        entries = runpy.run_path(str(source / 'scripts/build-snowleopard-serial-efi.py'))['serial_profile_entries']
+        executable = (source / 'prebuilt/firmware/VIMSerialStartup').read_bytes()
+        profiles = [entries(plistlib.dumps(config, sort_keys=False), executable, g) for g in serial]
+        config = plistlib.loads(profiles[0].pop('config.plist'))
+        add = config['Kernel']['Add']
+        last = plistlib.loads(profiles[-1]['config.plist'])['Kernel']['Add'][-1] if len(profiles) > 1 else add[-1]
+        add[-1].update(MaxKernel=last['MaxKernel'], Comment='Serialize native PC UART publication')
+        for path, content in profiles[0].items():
+            fat.write('EFI/OC/' + path, content, replace=False)
 
     # QEMU's isa-applesmc answers in time; VirtualSMC's replies time out under emulation
     # (grey screen at login on Snow Leopard). Same as the per-guest kits.

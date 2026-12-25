@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Copy the display drivers (VMsvga2.kext, VMsvga2Accel.kext) out of a built OpenCore disk.
+"""Copy the display drivers (VMsvga2.kext, VMsvga2Accel.kext) and VirtualIntelMac's serial port
+startup lock (VIMSerialStartup.kext, Snow Leopard and Lion) out of a built OpenCore disk.
 
 The guest kit's installer puts them into the VM's own OpenCore disk (update-efi-drivers.sh),
 so a VM made with an earlier kit gets the drivers of this one. They are taken from the disk
@@ -13,7 +14,7 @@ import runpy
 import struct
 from pathlib import Path
 
-DRIVERS = ('vmsvga2.kext', 'vmsvga2accel.kext')
+DRIVERS = ('vmsvga2.kext', 'vmsvga2accel.kext', 'vimserialstartup.kext')
 DIR, VOLUME_LABEL = 0x10, 0x08
 
 
