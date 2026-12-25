@@ -4,7 +4,7 @@ UTM itself only offers the **OpenGL Passthrough** switch on the *VMware SVGA II*
 card and ships the host side of it. The guest side — an OpenCore boot disk and the guest
 OpenGL drivers — comes from this kit, which you build yourself from
 [VirtualIntelMacOnAppleSilicon](https://github.com/nfzerox/VirtualIntelMacOnAppleSilicon)
-(MIT), pinned to release 2.2 (`2861da9e26`). The kit reuses VirtualIntelMac's prebuilt
+(MIT), pinned to release 2.3.3 (`63a0b6072a`). The kit reuses VirtualIntelMac's prebuilt
 files and its own firmware generator; for Retina guests it recompiles only `VMsvga2.kext`
 (see *Display resolution*).
 
@@ -125,6 +125,23 @@ The guest-side helpers are Intel builds only.
 Not included. Earlier kits prepared the guest's SMB server for a UTM "Mac File Sharing"
 option that has been removed; running this kit's Install.command (or `--uninstall`) puts
 Apple's own `smbd` back and deletes those files.
+
+## Modern HTTPS (TLSFix)
+
+Mac OS X 10.4 to 10.13 cannot talk to most of today's websites (TLS 1.2/1.3, current root
+certificates). `Install-TLSFix.command` on the *UTM Guest Kit* disc installs VirtualIntelMac's
+TLSFix (MIT, 2.3.3 rebuilt by `build-tlsfix.sh` with a fix: it trusted a certificate on any host): Security.framework's binary becomes a shim
+that keeps Apple's original beside it (`SecuritS`), a current root certificate bundle, and on
+Tiger to Lion, Mountain Lion and High Sierra a LibreSSL `curl` behind `/usr/bin/curl`. It is
+what VirtualIntelMac's installer does offline, done from inside the running guest.
+
+* On 10.11 and later turn **SIP off** first (Recovery, `csrutil disable`).
+* If **AquaTransport** is installed, run its uninstaller and restart first; the script refuses
+  to install over it.
+* Apple's original binary is saved in `OriginalSecurity/<build>/` under
+  `/Library/Application Support/UTM Intel Guest Kit`; `sudo sh Install-TLSFix.command --uninstall` puts it back. If the
+  patched framework does not load, the script restores it by itself.
+* Restart the guest afterwards. Log: `/Library/Logs/UTM Guest Kit Install.log`.
 
 ## Not included (yet)
 

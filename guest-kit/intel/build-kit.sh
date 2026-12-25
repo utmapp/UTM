@@ -14,7 +14,7 @@
 #
 # Everything comes from VirtualIntelMacOnAppleSilicon (MIT) at a pinned commit; VMsvga2.kext
 # is recompiled with UTM's mode list for Snow Leopard ... High Sierra (see below).
-# Run on the Mac host:  ./build-kit.sh [outdir]
+# Run on the Mac host:  TLSFIX_DIR=dir ./build-kit.sh [outdir]   (dir: build-tlsfix.sh output)
 set -euo pipefail
 
 VIM_REPO=https://github.com/nfzerox/VirtualIntelMacOnAppleSilicon.git
@@ -39,6 +39,10 @@ sdk_sha() {
 HERE=$(cd "$(dirname "$0")" && pwd)
 OUT=${1:-"$PWD/IntelGuestKit"}
 [ -e "$OUT" ] && { echo "$OUT already exists" >&2; exit 1; }
+TLSFIX_FILES="Security Security-10.5 Security-10.4 cacert.pem curl-libressl curl-libressl-10.4 curl-wrapper curl-wrapper-10.4"
+for f in $TLSFIX_FILES; do
+  [ -f "${TLSFIX_DIR:-}/$f" ] || { echo "Set TLSFIX_DIR to build-tlsfix.sh's output (needs Xcode 16)" >&2; exit 1; }
+done
 
 # build-opengl-firmware.py needs Python >= 3.11 (hashlib.file_digest).
 PY=""
@@ -187,6 +191,20 @@ for g in $NAMES leopard; do
   fi
   echo "    $g: $(ls "$D" | tr '\n' ' ')"
 done
+# TLSFix (modern HTTPS/TLS 1.3 for Tiger ... High Sierra), built by build-tlsfix.sh from
+# VirtualIntelMac's source with the host check its 2.3.3 release lacks (tlsfix-bind-host.patch).
+# Install-TLSFix.command does on the running guest what VirtualIntelMac's host installer does offline.
+echo "==> Adding TLSFix from $TLSFIX_DIR"
+mkdir -p "$ISO/TLSFix"
+for f in $TLSFIX_FILES; do cp "$TLSFIX_DIR/$f" "$ISO/TLSFix/"; done
+# Apple's codesign_allocate (APSL), which VirtualIntelMac ships for guests without Xcode's tools.
+git -C "$WORK/vim" checkout -q "$VIM_COMMIT" -- Source/vendor/guest-codesign
+cp "$WORK/vim/Source/vendor/guest-codesign/codesign_allocate" "$ISO/TLSFix/"
+cp "$WORK/vim/Source/vendor/guest-codesign/APPLE_LICENSE" "$ISO/LICENSE-codesign_allocate.txt"
+chmod 755 "$ISO/TLSFix/"* ; chmod 644 "$ISO/TLSFix/cacert.pem"
+cp "$HERE/install-tlsfix.command" "$ISO/Install-TLSFix.command"
+cp "$HERE/tlsfix-fat.py" "$ISO/tlsfix-fat.py"
+chmod 755 "$ISO/Install-TLSFix.command"
 cp "$HERE/install.command" "$ISO/Install.command"
 chmod 755 "$ISO/Install.command"
 cp "$WORK/vim/LICENSE" "$ISO/LICENSE-VirtualIntelMac.txt"
