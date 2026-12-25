@@ -42,7 +42,7 @@ if [ "${1:-}" = "--uninstall" ]; then
   rm -rf "/Library/QuickTime/Ptolemy Video.component"
   /bin/sh "$KIT/update-zoneinfo.sh" "$KIT" "$TOOLS" --uninstall
   case "$(sw_vers -productVersion)" in
-    10.5|10.5.*) /usr/bin/python "$KIT/update-icu-tz.py" "$KIT" "$TOOLS" --uninstall ;;
+    10.4|10.4.*|10.5|10.5.*) /usr/bin/python "$KIT/update-icu-tz.py" "$KIT" "$TOOLS" --uninstall ;;
   esac
   # Automatic sleep, as it was before the install
   if [ -f "$TOOLS/sleep-pref" ]; then
@@ -115,10 +115,10 @@ fi
 fi
 if want tz; then
 # Current time zone rules (e.g. Brazil without daylight saving time since 2019): the IANA files
-# for both releases, and on Leopard ICU's data, which Foundation (the menu bar clock) reads.
+# and ICU's data, which CoreFoundation (the menu bar clock) formats the time with.
 /bin/sh "$KIT/update-zoneinfo.sh" "$KIT" "$TOOLS"
 case "$(sw_vers -productVersion)" in
-  10.5|10.5.*) /usr/bin/python "$KIT/update-icu-tz.py" "$KIT" "$TOOLS" ;;
+  10.4|10.4.*|10.5|10.5.*) /usr/bin/python "$KIT/update-icu-tz.py" "$KIT" "$TOOLS" ;;
 esac
 fi
 echo "Installed. In UTM, turn on Sharing -> Clipboard Sharing for this VM; text is copied"

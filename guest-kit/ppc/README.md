@@ -47,6 +47,6 @@ Intel kit does; the Sleep menu item still works.
 
 The kit also brings current time zone rules (for example Brazil without daylight saving time
 since 2019), built by the Intel kit's `build-tz-data.sh`: the IANA files in
-`/usr/share/zoneinfo` (Tiger and Leopard) and, on Leopard, the time zone item of ICU 3.6's data
-package, which Foundation and the menu bar clock read (`update-icu-tz.py`; PowerPC uses the
-big-endian `icudt36b.dat`). The originals are kept and `--uninstall` puts them back.
+`/usr/share/zoneinfo` and the time zone item of ICU's data package, which the system formats the
+time with, menu bar clock included (`update-icu-tz.py`; ICU 3.2's `icudt32b.dat` on Tiger,
+ICU 3.6's `icudt36b.dat` on Leopard). The originals are kept and `--uninstall` puts them back.

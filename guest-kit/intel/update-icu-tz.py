@@ -4,12 +4,12 @@
 # package /usr/share/icu/icudt<version>l.dat, not from /usr/share/zoneinfo, so new
 # time zone files alone leave the old rules (Brazil's daylight saving time) on screen.
 # Replace the time zone items of that package with current ones from the kit:
-#   ICU 3.6 (10.5), 4.0 (10.6): KIT/ICU/40/zoneinfo.res (the ICU 3.6-4.2 layout; the
-#                          big-endian package of 10.5 on PowerPC: KIT/ICU/40b)
+#   ICU 3.2 (10.4), 3.6 (10.5), 4.0 (10.6): KIT/ICU/40/zoneinfo.res (the ICU 3.2-4.2
+#                          layout; the big-endian packages of PowerPC: KIT/ICU/40b)
 #   ICU 4.4 and later:     KIT/ICU/44/*.res (zoneinfo64, metaZones, timezoneTypes,
 #                          windowsZones; only the items the package has)
 # The original package is kept once in STATE/icu-original for --uninstall.
-# Python 2.5 or later (Mac OS X 10.5).
+# Python 2.3 or later (Mac OS X 10.4).
 import os, re, shutil, struct, sys
 
 ICU = '/usr/share/icu'
@@ -23,7 +23,8 @@ def read_package(data, e):
         raise ValueError('not an ICU common data package of the expected byte order')
     count = struct.unpack(e + 'I', data[hsize:hsize + 4])[0]
     toc = [struct.unpack(e + 'II', data[hsize + 4 + 8 * i:hsize + 12 + 8 * i]) for i in range(count)]
-    starts = sorted([d for n, d in toc]) + [len(data) - hsize]
+    starts = [d for n, d in toc] + [len(data) - hsize]
+    starts.sort()
     items = []
     for n, d in toc:
         name = data[hsize + n:data.index('\0', hsize + n)]
@@ -69,7 +70,7 @@ def main():
         m = re.match(r'^icudt(\d+)([lb])', f)
         version, big = int(m.group(1)), m.group(2) == 'b'
         e = big and '>' or '<'
-        if version in (36, 40):
+        if version in (32, 36, 40):
             src = os.path.join(kit, 'ICU', big and '40b' or '40')
         elif version >= 44 and not big:
             src = os.path.join(kit, 'ICU', '44')

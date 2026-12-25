@@ -13,7 +13,9 @@ ISO=$1; WORK=$2; PY=$3
 HERE=$(cd "$(dirname "$0")" && pwd)
 echo "==> Time zones"
 # The newest release ICU publishes its time zone data for; the IANA files use the same one.
-TZV=$(curl -fsSL https://api.github.com/repos/unicode-org/icu-data/contents/tzdata/icunew |
+# Authenticated where CI gives a token: shared runners hit the anonymous API rate limit.
+AUTH="X-Client: utm-guest-kit"; [ -z "${GH_TOKEN:-}" ] || AUTH="Authorization: Bearer $GH_TOKEN"
+TZV=$(curl -fsSL -H "$AUTH" https://api.github.com/repos/unicode-org/icu-data/contents/tzdata/icunew |
   "$PY" -c 'import json, sys; print(max(e["name"] for e in json.load(sys.stdin) if e["type"] == "dir"))')
 curl -fsSL "https://data.iana.org/time-zones/releases/tzdata$TZV.tar.gz" -o "$WORK/tzdata.tar.gz"
 mkdir -p "$WORK/tzdata" && tar -xzf "$WORK/tzdata.tar.gz" -C "$WORK/tzdata"
