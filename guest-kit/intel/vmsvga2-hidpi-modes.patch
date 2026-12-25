@@ -316,3 +316,23 @@ index ad37920..422a07b 100644
  #define CUSTOM_MODE_ID 1
  
  #ifdef __cplusplus
+diff --git a/Source/vendor/source/VMsvga2/FB/VMsvga2VBL.inc b/Source/vendor/source/VMsvga2/FB/VMsvga2VBL.inc
+--- a/Source/vendor/source/VMsvga2/FB/VMsvga2VBL.inc
++++ b/Source/vendor/source/VMsvga2/FB/VMsvga2VBL.inc
+@@ -97,5 +97,16 @@
+ 	timing.horizontalActive=d->width;timing.verticalActive=d->height;
+ 	timing.pixelClock=static_cast<uint64_t>(d->width)*d->height*60U;
+ 	timing.minPixelClock=timing.maxPixelClock=timing.pixelClock;
++	// UTM: a Retina (2x) mode is described the way IOGraphicsLib builds one
++	// on a real Retina Mac (IOFBInstallScaledResolution): the scanout timing
++	// plus its "looks like" size as the scaled size. Without it a 2x mode and
++	// the 1x table mode of the same pixel size have equal timings, and the
++	// startup mode saved by timing comes back as the wrong one at boot.
++	if (m_panel_mode && m_panel_scale==2 && (mode==CUSTOM_MODE_ID ||
++		mode>FIRST_HIDPI_TABLE_MODE)) {
++		info->flags|=kIOScalingInfoValid;
++		timing.horizontalScaled=d->width/2U;
++		timing.verticalScaled=d->height/2U;
++	}
+ 	return kIOReturnSuccess;
+ }
