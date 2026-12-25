@@ -359,6 +359,16 @@ extension UTMQemuVirtualMachine {
         }
     }
     
+    /// Power Mac G5 machines saved before UTM kept their NVRAM do not have the file yet.
+    @MainActor private func qemuEnsureMacNvramAvailable() async throws {
+        guard config.system.isPowerMacG5, let nvramURL = config.qemu.macNvramURL else {
+            return
+        }
+        if !FileManager.default.fileExists(atPath: nvramURL.path) {
+            _ = try await config.qemu.saveData(to: nvramURL.deletingLastPathComponent(), for: config.system)
+        }
+    }
+
     private func determineSnapshotSupport() async -> Error? {
         // predetermined reasons
         if isRunningAsDisposible {
@@ -520,6 +530,7 @@ extension UTMQemuVirtualMachine {
         
         // create EFI variables for legacy config as well as handle UEFI resets
         try await qemuEnsureEfiVarsAvailable()
+        try await qemuEnsureMacNvramAvailable()
         try Task.checkCancellation()
         
         // start QEMU

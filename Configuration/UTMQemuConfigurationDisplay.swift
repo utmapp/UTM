@@ -104,6 +104,9 @@ extension UTMQemuConfigurationDisplay {
             hardware = QEMUDisplayDevice_aarch64.virtio_ramfb
         } else if architecture == .m68k && rawTarget == QEMUTarget_m68k.q800.rawValue {
             hardware = QEMUDisplayDevice_m68k.nubus_macfb
+        } else if architecture == .ppc64 && rawTarget == QEMUTarget_ppc64.mac99.rawValue {
+            // a Power Mac G5 runs Mac OS X 10.3 to 10.5, which have ATI's driver
+            hardware = QEMUDisplayDevice_ppc64.ati_radeon_9700
         } else {
             let cards = architecture.displayDeviceType.allRawValues
             if cards.contains("VGA") {

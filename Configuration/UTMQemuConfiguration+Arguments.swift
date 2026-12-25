@@ -361,8 +361,13 @@ import Virtualization // for getting network interfaces
                     f("-device")
                     filterDisplayIfRemote(display.hardware)
                     if isRadeon(display) {
-                        // slot e matches the OpenFirmware path in the boot-command below
-                        "addr=e.0"
+                        if isPowerMacG5 {
+                            "bus=pci.0"
+                            "addr=0x10" // the AGP slot
+                        } else {
+                            // slot e matches the OpenFirmware path in the boot-command below
+                            "addr=e.0"
+                        }
                         "vgamem_mb=\(radeonVramMib)"
                         "renderer=metal"
                         "romfile=" // no ROM, OpenFirmware properties are set in boot-command
@@ -745,7 +750,7 @@ import Virtualization // for getting network interfaces
     private static let radeonR300DefaultVramMib = 128
 
     private func isRadeonR300(_ display: UTMQemuConfigurationDisplay) -> Bool {
-        isClassicMacNewWorld && display.hardware.rawValue == QEMUDisplayDevice_ppc.ati_radeon_9700.rawValue
+        (isClassicMacNewWorld || isPowerMacG5) && display.hardware.rawValue == QEMUDisplayDevice_ppc.ati_radeon_9700.rawValue
     }
 
     /// The Radeon 9000 (RV250) for Mac OS X 10.2 Jaguar, which has no R300 driver.
@@ -812,7 +817,7 @@ import Virtualization // for getting network interfaces
     /// (pci-serial29), the clipboard 0x1e (pci-serial30). Slot 0x1f gets no interrupt in OpenBIOS.
     /// Earlier releases have no PCI serial driver; the ports stay unused there.
     var isMacOSXPPCGuest: Bool {
-        isClassicMacNewWorld && isRadeonR300Used
+        isRadeonR300Used
     }
 
     /// Mac OS 9 on a NewWorld Mac (mac99 without the Mac OS X Radeon 9700 profile): its text
@@ -870,9 +875,20 @@ import Virtualization // for getting network interfaces
         return nil
     }
 
+    /// A Power Mac G4 (mac99 with a 32-bit CPU).
     private var isClassicMacNewWorld: Bool {
-        [.ppc, .ppc64].contains(system.architecture) && system.target.rawValue == QEMUTarget_ppc.mac99.rawValue
+        [.ppc, .ppc64].contains(system.architecture) && system.target.rawValue == QEMUTarget_ppc.mac99.rawValue && !isPowerMacG5
     }
+
+    /// A Power Mac G5 (mac99 with a 970 CPU). Its on-board devices sit behind HyperTransport
+    /// bridges; cards go to the U3's own bus, `pci.0`.
+    private var isPowerMacG5: Bool {
+        system.isPowerMacG5
+    }
+
+    /// The real machines had one or two processors, four at most.
+    private static let powerMacG5DefaultCpuCount = 2
+    private static let powerMacG5MaxCpuCount = 4
 
     /// The aCube Sam460ex board has one CPU, and with -nodefaults it has neither its SATA
     /// controller nor its UART, which its firmware needs to start.
@@ -899,6 +915,9 @@ import Virtualization // for getting network interfaces
     private var powerPCMaxCpuCount: Int? {
         guard [.ppc, .ppc64].contains(system.architecture) else {
             return nil
+        }
+        if isPowerMacG5 {
+            return Self.powerMacG5MaxCpuCount
         }
         return Self.powerPCMaxCpuCounts[system.target.rawValue]
     }
@@ -1059,6 +1078,9 @@ import Virtualization // for getting network interfaces
         if isIntelMacGuest {
             return (4, 4) // VirtualIntelMac's default; the Hybrid Hypervisor runs up to 8
         }
+        if isPowerMacG5 {
+            return (Self.powerMacG5DefaultCpuCount, Self.powerMacG5DefaultCpuCount)
+        }
         // SPARC5 defaults to single CPU
         if isSparc {
             return singleCpu
@@ -1149,7 +1171,7 @@ import Virtualization // for getting network interfaces
                 "thread=multi"
             }
             var tbSize = system.effectiveJitCacheSizeMib
-            if system.jitCacheSize == 0 && isClassicMacNewWorld {
+            if system.jitCacheSize == 0 && (isClassicMacNewWorld || isPowerMacG5) {
                 // Mac OS X PPC fills a few hundred MiB with translated code on
                 // boot and desktop alone; a full cache throws everything away and
                 // translates it again (ppc-osx-vgpu: 1 GiB lasted ~45 min incl. Doom 3).
@@ -1208,7 +1230,7 @@ import Virtualization // for getting network interfaces
                 properties = properties.appendingDefaultPropertyName("audiodev", value: "audio0")
             }
         }
-        if isClassicMacNewWorld {
+        if isClassicMacNewWorld || isPowerMacG5 {
             properties = properties.appendingDefaultPropertyName("via", value: "pmu")
             if isRadeonUsed {
                 // the Radeon's hardware cursor is driven by this NDRV
@@ -1275,7 +1297,30 @@ import Virtualization // for getting network interfaces
             declrom
             f()
         }
-        if isRadeonUsed {
+        if isPowerMacG5 {
+            if !hasCustomBios {
+                f("-bios")
+                f("openbios-ppc-g5")
+            }
+            // startup disk and boot arguments, as the Mac's flash keeps them
+            f("-drive")
+            "if=mtd"
+            "format=raw"
+            "file.filename="
+            qemu.macNvramURL ?? URL(fileURLWithPath: "/\(QEMUPackageFileName.macNvram.rawValue)")
+            if !isUseFileLock {
+                "file.locking=off"
+            }
+            f()
+            if isRadeonR300Used {
+                f("-prom-env")
+                f("vga-ndrv?=true")
+                // The Mac OS X driver finds the card through these OpenFirmware properties.
+                let vramBytes = String(radeonVramMib * 1024 * 1024, radix: 16)
+                f("-prom-env")
+                f(#"boot-command=" /pci/ATY" ['] find-device catch 0= if h# \#(vramBytes) encode-int " VRAM,totalsize" property " ATY,R300" encode-string " model" property " 113-A06500-124" encode-string " ATY,Rom#" property " 109-A06501-00" encode-string " ATY,Card#" property " 1.88" encode-string " ATY,Fcode" property device-end then boot"#)
+            }
+        } else if isRadeonUsed {
             if !hasCustomBios {
                 // only the OpenBIOS VGA table (the card's PCI ID) differs
                 f("-bios")
@@ -1530,7 +1575,20 @@ import Virtualization // for getting network interfaces
             } else {
                 "ide-hd"
             }
-            if drive.interfaceVersion >= 1 && !isIdeInterfaceSingleUnit {
+            if isPowerMacG5 {
+                // hard disks on the two SATA ports; optical drives, and disks past the
+                // second, on the ATA-100 (QEMU counts two unused KeyLargo buses first)
+                let sataIndex = busInterfaceMap["g5-sata", default: 0]
+                if !isCd && sataIndex < 2 {
+                    "bus=sata.\(sataIndex)"
+                    busInterfaceMap["g5-sata"] = sataIndex + 1
+                } else {
+                    let ataIndex = busInterfaceMap["g5-ata", default: 0]
+                    "bus=ide.2"
+                    "unit=\(ataIndex)"
+                    busInterfaceMap["g5-ata"] = ataIndex + 1
+                }
+            } else if drive.interfaceVersion >= 1 && !isIdeInterfaceSingleUnit {
                 "bus=ide.\(busindex / 2)"
                 "unit=\(busindex % 2)"
             } else {
@@ -1686,7 +1744,7 @@ import Virtualization // for getting network interfaces
         } else {
             f("-usb")
         }
-        if !isClassicMacNewWorld {
+        if !isClassicMacNewWorld && !(isPowerMacG5 && userArgumentsAddTablet) {
             f("-device")
             f("usb-tablet,bus=usb-bus.0")
         } else if isRadeonR300Used && !userArgumentsAddTablet {
@@ -1707,7 +1765,7 @@ import Virtualization // for getting network interfaces
                 f("usb-kbd,bus=usb-bus.0")
             }
         }
-        if isClassicMacNewWorld && input.hasGameController {
+        if (isClassicMacNewWorld || isPowerMacG5) && input.hasGameController {
             // The host's game controller as a USB gamepad Mac OS X recognises
             // without a driver; UTMGamepadBridge feeds it over this SPICE port.
             f("-chardev")
@@ -1739,6 +1797,8 @@ import Virtualization // for getting network interfaces
             // hangs startup when it is the Radeon. Redirect USB devices to the
             // OHCI bus, where Mac OS 9 can use them; QEMU adds a hub there when
             // its ports run out.
+        } else if isPowerMacG5 {
+            // the machine has a USB 2.0 controller (NEC, five ports), as the real one
         } else if input.usbBusSupport == .usb3_0 {
             var controller = "qemu-xhci"
             if isPcCompatible {
@@ -1767,6 +1827,8 @@ import Virtualization // for getting network interfaces
             f("-device")
             if isMacOS9Guest {
                 f("usb-redir,chardev=usbredirchardev\(i),id=usbredirdev\(i),bus=usb-bus.0")
+            } else if isPowerMacG5 {
+                f("usb-redir,chardev=usbredirchardev\(i),id=usbredirdev\(i),bus=usb-bus.2")
             } else {
                 f("usb-redir,chardev=usbredirchardev\(i),id=usbredirdev\(i),bus=usb-controller-\(i/3).0")
             }
@@ -1846,6 +1908,14 @@ import Virtualization // for getting network interfaces
                 if networks[i].hardware.rawValue == QEMUNetworkDevice_sparc.lance.rawValue {
                     "model=lance"
                 }
+                "macaddr=\(networks[i].macAddress)"
+                "netdev=net\(i)"
+                f()
+            } else if isPowerMacG5 && i == 0 && networks[i].hardware.rawValue == QEMUNetworkDevice_ppc.sungem.rawValue {
+                // the machine's own Ethernet, which only takes a -net nic
+                f("-net")
+                "nic"
+                "model=sungem"
                 "macaddr=\(networks[i].macAddress)"
                 "netdev=net\(i)"
                 f()
@@ -1980,12 +2050,12 @@ import Virtualization // for getting network interfaces
             "id=org.qemu.guest_agent"
             f()
             f("-device")
-            f("pci-serial,chardev=org.qemu.guest_agent,addr=0x1d")
+            f("pci-serial,chardev=org.qemu.guest_agent\(isPowerMacG5 ? ",bus=pci.0" : ""),addr=0x1d")
             if sharing.hasClipboardSharing && !isRemoteSpice {
                 f("-chardev")
                 f("spiceport,name=org.vim.clipboard,id=vimclipboard")
                 f("-device")
-                f("pci-serial,chardev=vimclipboard,addr=0x1e")
+                f("pci-serial,chardev=vimclipboard\(isPowerMacG5 ? ",bus=pci.0" : ""),addr=0x1e")
             }
         }
         if isMacOS9Guest && sharing.hasClipboardSharing && !isRemoteSpice {

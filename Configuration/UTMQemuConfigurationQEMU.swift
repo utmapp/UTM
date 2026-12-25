@@ -25,6 +25,9 @@ struct UTMQemuConfigurationQEMU: Codable {
     /// EFI variables if EFI boot is enabled. This property is not saved to file.
     var efiVarsURL: URL?
     
+    /// The Power Mac G5's NVRAM (startup disk, boot arguments). Not saved.
+    var macNvramURL: URL?
+    
     /// TPM data file if TPM is enabled. This property is not saved to file.
     var tpmDataURL: URL?
     
@@ -125,6 +128,7 @@ struct UTMQemuConfigurationQEMU: Codable {
             debugLogURL = dataURL.appendingPathComponent(QEMUPackageFileName.debugLog.rawValue)
             efiVarsURL = dataURL.appendingPathComponent(QEMUPackageFileName.efiVariables.rawValue)
             tpmDataURL = dataURL.appendingPathComponent(QEMUPackageFileName.tpmData.rawValue)
+            macNvramURL = dataURL.appendingPathComponent(QEMUPackageFileName.macNvram.rawValue)
         }
     }
     
@@ -259,6 +263,15 @@ extension UTMQemuConfigurationQEMU {
             }
             efiVarsURL = varsURL
             existing.append(varsURL)
+        }
+        let nvramURL = dataURL.appendingPathComponent(QEMUPackageFileName.macNvram.rawValue)
+        if system.isPowerMacG5 && !FileManager.default.fileExists(atPath: nvramURL.path) {
+            // two 8 KiB flash banks, erased: QEMU formats them on the first start
+            try Data(repeating: 0xff, count: 16 * 1024).write(to: nvramURL)
+        }
+        macNvramURL = nvramURL
+        if FileManager.default.fileExists(atPath: nvramURL.path) {
+            existing.append(nvramURL) // kept when the CPU is changed to a G4 and back
         }
         let possibleTpmDataURL = dataURL.appendingPathComponent(QEMUPackageFileName.tpmData.rawValue)
         if hasTPMDevice {
