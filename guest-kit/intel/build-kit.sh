@@ -218,33 +218,8 @@ echo "==> Display drivers for the installer"
 "$PY" -I "$HERE/efi-kexts.py" --vim "$WORK/vim" "$WORK/firmware/EFI.img" "$ISO/Firmware/Generic"
 "$PY" -I "$HERE/efi-kexts.py" --vim "$WORK/vim" "$WORK/firmware-leopard/EFI.img" "$ISO/Firmware/Leopard"
 cp "$HERE/update-efi-drivers.sh" "$ISO/update-efi-drivers.sh"
-# Current IANA time zone database. "fat" TZif files: the readers of Mac OS X 10.5-10.13 use
-# only the version 1 data that slim files leave out.
-echo "==> Time zones"
-# The newest release ICU publishes its time zone data for; the IANA files use the same one.
-TZV=$(curl -fsSL https://api.github.com/repos/unicode-org/icu-data/contents/tzdata/icunew |
-  "$PY" -c 'import json, sys; print(max(e["name"] for e in json.load(sys.stdin) if e["type"] == "dir"))')
-curl -fsSL "https://data.iana.org/time-zones/releases/tzdata$TZV.tar.gz" -o "$WORK/tzdata.tar.gz"
-mkdir -p "$WORK/tzdata" && tar -xzf "$WORK/tzdata.tar.gz" -C "$WORK/tzdata"
-(cd "$WORK/tzdata" && zic -b fat -d "$ISO/ZoneInfo" africa antarctica asia australasia europe \
-  northamerica southamerica etcetera backward)
-cp "$WORK/tzdata/zone.tab" "$WORK/tzdata/iso3166.tab" "$ISO/ZoneInfo/"
-cp "$WORK/tzdata/version" "$ISO/ZoneInfo/+VERSION"
-cp "$HERE/update-zoneinfo.sh" "$ISO/update-zoneinfo.sh"
-# Foundation takes offsets from ICU's data, not from the TZif files: the same release for
-# ICU 4.4 and later as published, and for 10.6's ICU 4.0 in the ICU 3.8-4.2 layout.
-ICUD="https://raw.githubusercontent.com/unicode-org/icu-data/main/tzdata/icunew/$TZV/44"
-mkdir -p "$ISO/ICU/44" "$ISO/ICU/40"
-for f in zoneinfo64 metaZones timezoneTypes windowsZones; do
-  curl -fsSL "$ICUD/le/$f.res" -o "$ISO/ICU/44/$f.res"
-done
-curl -fsSL "$ICUD/zoneinfo64.txt" -o "$WORK/zoneinfo64.txt"
-"$PY" -I "$HERE/icu-zoneinfo-legacy.py" "$WORK/zoneinfo64.txt" "$WORK/zoneinfo.txt"
-command -v genrb >/dev/null || PATH="$(brew --prefix icu4c 2>/dev/null || true)/bin:$PATH"
-command -v genrb >/dev/null || { brew install icu4c >/dev/null && PATH="$(brew --prefix icu4c)/bin:$PATH"; }
-genrb -q --formatVersion 1 -d "$ISO/ICU/40" "$WORK/zoneinfo.txt"
-[ -s "$ISO/ICU/40/zoneinfo.res" ] || { echo "genrb did not write zoneinfo.res" >&2; exit 1; }
-cp "$HERE/update-icu-tz.py" "$ISO/update-icu-tz.py"
+# Current time zone rules (IANA files + ICU data), shared with the PowerPC kit.
+"$HERE/build-tz-data.sh" "$ISO" "$WORK" "$PY"
 chmod 755 "$ISO/Install.command"
 cp "$WORK/vim/LICENSE" "$ISO/LICENSE-VirtualIntelMac.txt"
 cp "$HERE/README.md" "$ISO/ReadMe.md"

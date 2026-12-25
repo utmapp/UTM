@@ -35,3 +35,11 @@ the helpers can't run there. 10.3 is untested.
 
 Mount `GuestTools.iso`, open **Install.command**, and enter your password. Undo it with
 `sudo sh Install.command --uninstall`.
+
+## Time zones
+
+The kit also brings current time zone rules (for example Brazil without daylight saving time
+since 2019), built by the Intel kit's `build-tz-data.sh`: the IANA files in
+`/usr/share/zoneinfo` (Tiger and Leopard) and, on Leopard, the time zone item of ICU 3.6's data
+package, which Foundation and the menu bar clock read (`update-icu-tz.py`; PowerPC uses the
+big-endian `icudt36b.dat`). The originals are kept and `--uninstall` puts them back.

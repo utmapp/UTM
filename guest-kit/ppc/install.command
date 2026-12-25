@@ -35,6 +35,10 @@ if [ "${1:-}" = "--uninstall" ]; then
   rm -f "$PLIST" "$TOOLS/opengl-guest-agent" "$TOOLS/guest-clipboard" "$TOOLS/opengl-tiger-console"
   rm -rf /private/var/db/com.virtualintelmac.clipboard
   rm -rf "/Library/QuickTime/Ptolemy Video.component"
+  /bin/sh "$KIT/update-zoneinfo.sh" "$KIT" "$TOOLS" --uninstall
+  case "$(sw_vers -productVersion)" in
+    10.5|10.5.*) /usr/bin/python "$KIT/update-icu-tz.py" "$KIT" "$TOOLS" --uninstall ;;
+  esac
   # Perian's own setting, as it was before the install
   if [ -f "$TOOLS/perian-pref" ]; then
     read -r who before < "$TOOLS/perian-pref" || true
@@ -80,6 +84,12 @@ if [ -d /Library/QuickTime/Perian.component ] || [ -d "/Users/$WHO/Library/Quick
   sudo -u "$WHO" defaults write org.perian.Perian PreferAppleCodecs -bool YES
   echo "Perian found: H.264 and MPEG-4 are left to the host decoder (Perian's \"prefer Apple codecs\")."
 fi
+# Current time zone rules (e.g. Brazil without daylight saving time since 2019): the IANA files
+# for both releases, and on Leopard ICU's data, which Foundation (the menu bar clock) reads.
+/bin/sh "$KIT/update-zoneinfo.sh" "$KIT" "$TOOLS"
+case "$(sw_vers -productVersion)" in
+  10.5|10.5.*) /usr/bin/python "$KIT/update-icu-tz.py" "$KIT" "$TOOLS" ;;
+esac
 echo "Installed. In UTM, turn on Sharing -> Clipboard Sharing for this VM; text is copied"
 echo "both ways once you are logged in."
 echo "Undo with: sudo sh \"$0\" --uninstall"
