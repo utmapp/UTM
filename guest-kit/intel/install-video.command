@@ -30,7 +30,12 @@ if [ -z "${UTM_KIT_TRACED:-}" ]; then
   exit "$rc"
 fi
 set -e
-KIT=$(cd "$(dirname "$0")" && pwd)
+SELF=$0   # the disc's root has links to the scripts: find the kit behind them
+while [ -L "$SELF" ]; do
+  LINK=$(readlink "$SELF")
+  case "$LINK" in /*) SELF=$LINK ;; *) SELF=$(dirname "$SELF")/$LINK ;; esac
+done
+KIT=$(cd "$(dirname "$SELF")" && pwd)
 VID="$KIT/Video"
 FAT="$KIT/tlsfix-fat.py"
 PY=/usr/bin/python

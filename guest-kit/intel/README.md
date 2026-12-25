@@ -98,7 +98,8 @@ window. The defaults suit normal use.
 ## Install the guest drivers
 
 Mount `GuestTools.iso` in the VM's CD drive, open the *UTM Guest Kit* disc in the guest,
-double-click **Install.command**, enter your password, restart.
+open **Install UTM Guest Tools**, pick the components, restart. The `Install*.command` links
+beside it run one component each from Terminal; the files they use are in `Files/`.
 
 The installer keeps Apple's original `GLEngine` (backup under
 `/Library/Application Support/UTM Intel Guest Kit/` and as `GLEngineStock`, which

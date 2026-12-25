@@ -16,7 +16,12 @@ if [ -z "${UTM_KIT_TRACED:-}" ]; then
   exit "$rc"
 fi
 set -e
-KIT=$(cd "$(dirname "$0")" && pwd)
+SELF=$0   # the disc's root has links to the scripts: find the kit behind them
+while [ -L "$SELF" ]; do
+  LINK=$(readlink "$SELF")
+  case "$LINK" in /*) SELF=$LINK ;; *) SELF=$(dirname "$SELF")/$LINK ;; esac
+done
+KIT=$(cd "$(dirname "$SELF")" && pwd)
 TOOLS="/Library/Application Support/Virtual Intel Mac/GuestTools"
 PLIST=/Library/LaunchDaemons/com.utmapp.ppc-guest-agent.plist
 case "$(sw_vers -productVersion)" in
@@ -53,8 +58,13 @@ if [ "${1:-}" = "--uninstall" ]; then
   exit 0
 fi
 
+# The installer package installs the parts one by one: UTM_KIT_PARTS lists the ones to do
+# (agent = clipboard helpers, video = H.264 component, tz = time zone rules); all by default.
+want() { case " ${UTM_KIT_PARTS:-agent video tz} " in *" $1 "*) return 0 ;; esac; return 1; }
+
 mkdir -p "$TOOLS"
 chown root:admin "/Library/Application Support/Virtual Intel Mac" 2>/dev/null || true
+if want agent; then
 for f in opengl-guest-agent guest-clipboard opengl-tiger-console; do
   cp "$KIT/Payload/$f" "$TOOLS/$f"
   chown root:wheel "$TOOLS/$f"; chmod 755 "$TOOLS/$f"
@@ -64,6 +74,8 @@ launchctl unload "$PLIST" 2>/dev/null || true
 cp "$KIT/Payload/com.utmapp.ppc-guest-agent.plist" "$PLIST"
 chown root:wheel "$PLIST"; chmod 644 "$PLIST"
 launchctl load "$PLIST"
+fi
+if want video; then
 # H.264 decoded by the host Mac (QEMU host-video). Where the host does not answer, the component
 # does not register and Apple's decoder plays as before.
 rm -rf "/Library/QuickTime/Ptolemy Video.component"
@@ -84,12 +96,19 @@ if [ -d /Library/QuickTime/Perian.component ] || [ -d "/Users/$WHO/Library/Quick
   sudo -u "$WHO" defaults write org.perian.Perian PreferAppleCodecs -bool YES
   echo "Perian found: H.264 and MPEG-4 are left to the host decoder (Perian's \"prefer Apple codecs\")."
 fi
+fi
+if want tz; then
 # Current time zone rules (e.g. Brazil without daylight saving time since 2019): the IANA files
 # for both releases, and on Leopard ICU's data, which Foundation (the menu bar clock) reads.
 /bin/sh "$KIT/update-zoneinfo.sh" "$KIT" "$TOOLS"
 case "$(sw_vers -productVersion)" in
   10.5|10.5.*) /usr/bin/python "$KIT/update-icu-tz.py" "$KIT" "$TOOLS" ;;
 esac
+fi
 echo "Installed. In UTM, turn on Sharing -> Clipboard Sharing for this VM; text is copied"
 echo "both ways once you are logged in."
+if want video || want tz; then
+  echo "Restart this Mac: running programs (the menu bar clock, QuickTime) load the new time zone"
+  echo "rules and the video decoder only when they start."
+fi
 echo "Undo with: sudo sh \"$0\" --uninstall"

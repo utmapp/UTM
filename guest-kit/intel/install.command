@@ -37,7 +37,12 @@ if [ -z "${UTM_KIT_TRACED:-}" ]; then
   exit "$rc"
 fi
 set -e
-KIT=$(cd "$(dirname "$0")" && pwd)
+SELF=$0   # the disc's root has links to the scripts: find the kit behind them
+while [ -L "$SELF" ]; do
+  LINK=$(readlink "$SELF")
+  case "$LINK" in /*) SELF=$LINK ;; *) SELF=$(dirname "$SELF")/$LINK ;; esac
+done
+KIT=$(cd "$(dirname "$SELF")" && pwd)
 PAY="$KIT/Payload/$GUEST"
 RES=/System/Library/Frameworks/OpenGL.framework/Versions/A/Resources
 ENG=$RES/GLEngine.bundle
@@ -46,6 +51,16 @@ GA=/System/Library/Extensions/VMsvga2GA.plugin
 STATE="/Library/Application Support/UTM Intel Guest Kit"
 BUILD=$(sw_vers -buildVersion)
 BACKUP="$STATE/OriginalGraphics/$BUILD/GLEngine"
+
+# The installer package runs the time zone rules (step 8b) as a component of their own:
+# UTM_KIT_ONLY=tz does only that, UTM_KIT_NO_TZ=1 everything but that.
+if [ "${UTM_KIT_ONLY:-}" = tz ] && [ "${1:-}" != --uninstall ]; then
+  mkdir -p "$STATE"
+  /bin/sh "$KIT/update-zoneinfo.sh" "$KIT" "$STATE"
+  /usr/bin/python "$KIT/update-icu-tz.py" "$KIT" "$STATE"
+  echo "Time zone rules updated. Restart this Mac: running programs read them only when they start."
+  exit 0
+fi
 
 [ -f "$PAY/GLEngine" ] || { echo "This kit has no payload for $GUEST."; exit 1; }
 
@@ -254,8 +269,10 @@ register_esp_probe
 /bin/sh "$KIT/update-efi-drivers.sh" "$KIT" "$STATE"
 
 # 8b. Current time zone rules (e.g. Brazil without daylight saving time since 2019).
-/bin/sh "$KIT/update-zoneinfo.sh" "$KIT" "$STATE"
-/usr/bin/python "$KIT/update-icu-tz.py" "$KIT" "$STATE"
+if [ -z "${UTM_KIT_NO_TZ:-}" ]; then
+  /bin/sh "$KIT/update-zoneinfo.sh" "$KIT" "$STATE"
+  /usr/bin/python "$KIT/update-icu-tz.py" "$KIT" "$STATE"
+fi
 
 # 9. As VirtualIntelMac: no system sleep. The VM offers no reliable S3/S4 resume (UTM
 #    turns both off); display sleep is unchanged.

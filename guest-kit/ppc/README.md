@@ -33,7 +33,8 @@ the helpers can't run there. 10.3 is untested.
 
 ## Install
 
-Mount `GuestTools.iso`, open **Install.command**, and enter your password. Undo it with
+Mount `GuestTools.iso` and open **Install UTM Guest Tools** (*Customize* lists the components),
+or open **Install.command** to install all of them from Terminal. Undo it with
 `sudo sh Install.command --uninstall`.
 
 ## Time zones

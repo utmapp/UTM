@@ -1,0 +1,27 @@
+{
+  "name": "Intel",
+  "title": "UTM Guest Tools",
+  "identifier": "com.utmapp.guest-kit.intel",
+  "version": "1.0",
+  "min_os": "10.5",
+  "max_os": "10.13.99",
+  "os_message": "These guest tools are for Mac OS X 10.5 Leopard to 10.13 High Sierra on Intel. Mac OS X 10.14 Mojave and later use the Mojave guest tools.",
+  "license": "LICENSE-VirtualIntelMac.txt",
+  "components": [
+    {"id": "graphics", "title": "Graphics acceleration and clipboard",
+     "description": "OpenGL and 2D acceleration through the host Mac (VirtualIntelMac's PassthroughOpenGL and VMsvga2 display drivers), display resolutions, and UTM's clipboard sharing. Needs a restart.",
+     "script": "Install.command", "env": {"UTM_KIT_NO_TZ": "1"}, "selected": true, "restart": true},
+    {"id": "timezones", "title": "Current time zone rules",
+     "description": "Today's time zone rules (IANA tzdata and ICU data), for example Brazil without daylight saving time since 2019. Apple stopped updating them for this system.",
+     "script": "Install.command", "env": {"UTM_KIT_ONLY": "tz"}, "selected": true, "restart": true},
+    {"id": "video", "title": "Hardware video decoding",
+     "description": "H.264 (and on 10.8 and later VideoToolbox's codecs) decoded by the host Mac's media engine. Mac OS X 10.6 and later.",
+     "script": "Install-Video.command", "min_os": "10.6", "selected": true, "restart": true},
+    {"id": "opencl", "title": "OpenCL on the host GPU",
+     "description": "Programs get the host Mac's GPU as an OpenCL device. Apple's OpenCL stays for the CPU. Mac OS X 10.6 and later; needs the graphics acceleration above.",
+     "script": "Install-OpenCL.command", "min_os": "10.6", "selected": true, "restart": true},
+    {"id": "tlsfix", "title": "TLSFix (modern HTTPS)",
+     "description": "TLS 1.3 and current root certificates for Safari and apps that use Security.framework. On 10.11 and later System Integrity Protection must be off first. If AquaTransport is installed, uninstall it first.",
+     "script": "Install-TLSFix.command", "selected": false, "restart": true}
+  ]
+}

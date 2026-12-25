@@ -1,0 +1,29 @@
+{
+  "name": "Mojave",
+  "title": "UTM Guest Tools for Mojave",
+  "identifier": "com.utmapp.guest-kit.mojave",
+  "version": "1.0",
+  "min_os": "10.14",
+  "max_os": "10.14.99",
+  "os_message": "These guest tools are for macOS 10.14 Mojave. Mac OS X 10.5 to 10.13 use the Intel guest tools.",
+  "license": "LICENSE-VirtualIntelMac.txt",
+  "components": [
+    {
+      "id": "graphics",
+      "title": "Graphics acceleration and clipboard",
+      "description": "Apple Paravirtualized Graphics drivers with VirtualIntelMac's guest tools and GL fix, and UTM's clipboard sharing. Needs a restart.",
+      "script": "Install.command",
+      "selected": true,
+      "restart": true
+    },
+    {
+      "id": "opencl",
+      "title": "OpenCL on the host GPU",
+      "description": "Programs get the host Mac's GPU as an OpenCL device. Apple's OpenCL stays for the CPU. Needs the graphics acceleration above.",
+      "script": "Install-OpenCL.command",
+      "selected": true,
+      "restart": true
+    }
+  ],
+  "conclusion": "The graphics drivers are installed.\n\n1. Shut down this Mac (not Restart).\n2. In UTM, set the VM's display to apple-gfx-pci, then start it.\n3. Open /Library/Application Support/UTM Guest Kit/Mojave/Install.command (or the one on the guest tools disc) once more: it confirms the installation.\n\nLog: /Library/Logs."
+}

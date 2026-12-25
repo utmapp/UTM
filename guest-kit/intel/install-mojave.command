@@ -17,7 +17,12 @@ fi
 LAST=/private/var/db/UTMMojaveKit.journal
 json() { /usr/bin/python -c "import json,sys; print(json.load(sys.stdin).get(\"$1\", \"\"))" 2>/dev/null || true; }   # value from JSON on stdin (Python 2.7 ships with Mojave)
 step() { echo; echo "==> $*"; }
-DISC=$(cd "$(dirname "$0")" && pwd)
+SELF=$0   # the disc's root has links to the scripts: find the kit behind them
+while [ -L "$SELF" ]; do
+  LINK=$(readlink "$SELF")
+  case "$LINK" in /*) SELF=$LINK ;; *) SELF=$(dirname "$SELF")/$LINK ;; esac
+done
+DISC=$(cd "$(dirname "$SELF")" && pwd)
 BUNDLE=/System/Library/Frameworks/OpenGL.framework/Versions/A/Resources/GLEngine.bundle
 BACKUP="/Library/Application Support/UTM Mojave Kit"
 
