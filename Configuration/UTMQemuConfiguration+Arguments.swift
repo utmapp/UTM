@@ -1129,6 +1129,9 @@ import Virtualization // for getting network interfaces
                 // NVRAM layout Mac OS X can read: nvram and bless (the last
                 // step of an install) fail without it
                 properties = properties.appendingDefaultPropertyName("osx-nvram", value: "on")
+                // H.264 decoded by the host (VideoToolbox) for the guest kit's
+                // QuickTime component; without the component nothing changes
+                properties = properties.appendingDefaultPropertyName("host-video", value: "on")
             }
         }
         return properties
