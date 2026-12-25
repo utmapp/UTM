@@ -73,6 +73,8 @@ class VMDisplayQemuMetalWindowController: VMDisplayQemuWindowController {
     @Setting("IsCapsLockKey") private var isCapsLockKey: Bool = false
     @Setting("IsNumLockForced") private var isNumLockForced: Bool = false
     @Setting("InvertScroll") private var isInvertScroll: Bool = false
+    /// The last wheel steps sent through QMP: the next ones wait for it, so steps stay in order.
+    private var wheelTask: Task<Void, Never>?
     @Setting("QEMURendererFPSLimit") private var rendererFpsLimit: Int = 0
     
     // MARK: - Init
@@ -668,6 +670,35 @@ extension VMDisplayQemuMetalWindowController: VMMetalViewInputDelegate {
     func mouseScroll(dy: CGFloat, buttonMask: CSInputButton) {
         let scrollDy = isInvertScroll ? -dy : dy
         vmInput?.sendMouseScroll(.smooth, buttonMask: buttonMask, dy: scrollDy)
+    }
+
+    /// Intel Mac guests get both wheels, as VirtualIntelMac sends them: SPICE carries only the vertical one,
+    /// so the steps go through QMP input-send-event to the tablet's horizontal wheel (extra-controls).
+    var sendsWheelSteps: Bool {
+        vmQemuConfig.isIntelMacGuest
+    }
+
+    func mouseWheel(horizontal: Int, vertical: Int) {
+        // Same direction as `mouseScroll`: CocoaSpice turns a positive delta into wheel down.
+        let sign = isInvertScroll ? 1 : -1
+        let horizontal = horizontal * sign
+        let vertical = vertical * sign
+        let previous = wheelTask
+        wheelTask = Task { @MainActor in
+            await previous?.value
+            guard let monitor = await qemuVM.monitor else {
+                // no QMP (remote session): the vertical wheel through SPICE
+                for _ in 0..<abs(vertical) {
+                    vmInput?.sendMouseScroll(vertical > 0 ? .up : .down, buttonMask: [], dy: 0)
+                }
+                return
+            }
+            do {
+                try await monitor.sendWheel(horizontal: horizontal, vertical: vertical)
+            } catch {
+                logger.debug("wheel steps not sent: \(error.localizedDescription)")
+            }
+        }
     }
     
     private func sendExtendedKey(_ button: CSInputKey, keyCode: Int) {

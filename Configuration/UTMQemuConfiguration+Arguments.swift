@@ -192,6 +192,24 @@ import Virtualization // for getting network interfaces
             f("-global")
             f("usb-tablet.abs-scale=\(Self.macOSXTabletScale)")
         }
+        if isIntelMacGuest {
+            // Mac OS X 10.6 and older give a tablet without a pressure element
+            // pressure 0 on every dragged point, so Photoshop paints only the
+            // first dab with the mouse not captured. Report the left button as
+            // pen tip pressure, as a real pen tablet does. Also reaches a tablet
+            // added by the user's own arguments.
+            f("-global")
+            f("usb-tablet.tip-pressure=on")
+            // VirtualIntelMac's tablet: side buttons and the horizontal wheel
+            // (fed through QMP by the display window, see `mouseWheel`).
+            f("-global")
+            f("usb-tablet.extra-controls=on")
+            // Advertise only the RTC's implemented index/data ports in ACPI:
+            // AppleRTC reads a larger range as a second CMOS bank and makes up
+            // a sleep-failure record from it (VirtualIntelMac).
+            f("-global")
+            f("mc146818rtc.acpi-io-ports=2")
+        }
         drivesArguments
         sharingArguments
         miscArguments
@@ -385,7 +403,7 @@ import Virtualization // for getting network interfaces
                     f()
                     #if os(macOS)
                     if display.hardware.rawValue == "vmware-svga" && display.isPassthroughOpenGL {
-                        for global in passthroughOpenGLHostPanelGlobals(retina: display.isNativeResolution) {
+                        for global in passthroughOpenGLHostPanelGlobals(retina: display.isNativeResolution, followsWindow: display.isDynamicResolution) {
                             f("-global")
                             f(global)
                         }
@@ -443,9 +461,8 @@ import Virtualization // for getting network interfaces
         #endif
     }
 
-    /// Mac OS X Intel guest on the paravirtualized display (Mojave and later): VirtualIntelMac 2.2
-    /// runs the Intel guest protocol out of process, in its x86_64 `apple-gfx-helper` under Rosetta,
-    /// with Apple frameworks from the Intel guest kit.
+    /// Mac OS X Intel guest on the paravirtualized display (Mojave and later): VirtualIntelMac 2.3.3
+    /// runs the Intel guest protocol inside QEMU, with Apple's arm64 framework from `appleGfxDonorURL`.
     private var isIntelMacAppleGfxGuest: Bool {
         isIntelMacGuest && displays.contains { isDisplayAppleGfx($0) }
     }
@@ -454,7 +471,7 @@ import Virtualization // for getting network interfaces
         display.hardware.rawValue == "apple-gfx-pci"
     }
 
-    /// Apple donors the out-of-process helper loads, shipped inside the app (VirtualIntelMac's
+    /// Apple donors QEMU loads, shipped inside the app (VirtualIntelMac's
     /// Runtime/Donor), so nothing outside the bundle (such as the purgeable caches) can lose them.
     private var appleGfxDonorURL: URL {
         Bundle.main.resourceURL!.appendingPathComponent("pvg-donor", isDirectory: true)
@@ -527,30 +544,22 @@ import Virtualization // for getting network interfaces
         #endif
     }
 
-    /// VirtualIntelMac 2.2's out-of-process PVG settings (VIMSession.m).
+    /// VirtualIntelMac 2.3.3's PVG settings (VIMSession.m).
     private var appleGfxEnvironment: [String: String] {
         guard isIntelMacAppleGfxGuest else {
             return [:]
         }
-        let helper = Bundle.main.bundleURL.appendingPathComponent("Contents/MacOS/apple-gfx-helper")
         let donor = appleGfxDonorURL
         var environment = [
-            "PVG_OOP_HELPER": helper.path,
             "PVG_OOP_DONOR": donor.appendingPathComponent("System/Library/Frameworks/ParavirtualizedGraphics.framework/Versions/A/ParavirtualizedGraphics").path,
             // panel capability, so the guest can offer HiDPI modes
             "PVG_OOP_SCALE_FACTOR": "2", "PVG_APP_DISPLAY_SCALE": "2",
             "PVG_PRESERVE_IOSURFACE": "1", "PVG_SHADOW_COALESCE": "1",
             "PVG_SHADOW_MAX_CHUNK": "1048576", "PVG_SHADOW_TEXTURE_PAGING": "1",
         ]
-        // the helper starts at this size (full screen below a notch), not the whole panel
-        if let mode = appleGfxInitialDisplayMode, let size = mode.split(separator: "@").first {
-            environment["PVG_OOP_INITIAL_SIZE"] = String(size)
-        }
-        // Mojave's Metal shaders need its own GPUCompiler to repair them (AIR); the kit installs it for Mojave
-        let llvm = donor.appendingPathComponent("System/Library/PrivateFrameworks/GPUCompiler.framework/Versions/31001/Libraries/libLLVM.dylib")
-        if FileManager.default.fileExists(atPath: llvm.path) {
-            environment["PVG_HOST_AIR_LLVM"] = llvm.path
-        }
+        // Mojave's Metal shaders are repaired (AIR) with the host's own GPUCompiler. Like most
+        // system libraries it exists only in the dyld cache, so its path cannot be checked here.
+        environment["PVG_HOST_AIR_LLVM"] = "/System/Library/PrivateFrameworks/GPUCompiler.framework/Versions/Current/Libraries/libLLVM.dylib"
         // Mojave's OpenGL commands reach the PassthroughOpenGL executor through vim-gl-headless
         if let frameworks = Bundle.main.privateFrameworksURL {
             environment["VIM_PASSTHROUGH_OPENGL_INPROCESS_LIBRARY"] = frameworks.appendingPathComponent("VIMPassthroughOpenGLHost.framework/Versions/A/VIMPassthroughOpenGLHost").path
@@ -566,16 +575,34 @@ import Virtualization // for getting network interfaces
     /// 2048x1536); a larger host size follows once the driver opts into large scanout.
     /// The size is the full-screen area: on a Mac with a notch, full-screen windows stay below it,
     /// so a panel that includes the notch strip would be letterboxed.
-    /// Retina Mode off (Snow Leopard, or 1x resolutions): passthrough-opengl-hidpi=off.
+    /// Retina Mode on with a 4K or larger display that the host runs at 1x: the guest still gets a
+    /// Retina panel (and so the Retina choices in its Displays preferences), as a Mac on that display
+    /// would. Not when the resolution follows the window, whose size is then in 1x pixels.
+    /// Retina Mode off (Snow Leopard, or 1x resolutions): passthrough-opengl-hidpi=off; on a 4K or
+    /// larger 1x display, a 1x panel of the display's shape that fits the boot panel.
     /// Placed before the user's arguments, so their own -global panel settings still win.
-    private func passthroughOpenGLHostPanelGlobals(retina: Bool) -> [String] {
+    private func passthroughOpenGLHostPanelGlobals(retina: Bool, followsWindow: Bool) -> [String] {
         let prefix = "vmware-svga.passthrough-opengl-"
         let hidpi = retina ? [] : ["\(prefix)hidpi=off"]
         guard let host = hostFullScreenPixelSize else {
             return hidpi
         }
-        let (pixelWidth, pixelHeight, scale) = host
+        let (pixelWidth, pixelHeight, hostScale) = host
+        var scale = hostScale
+        if retina && !followsWindow && scale == 1 && pixelWidth >= 3840 && pixelHeight >= 2160 {
+            scale = 2
+        }
         var panelWidth = pixelWidth, panelHeight = pixelHeight
+        if !retina && scale == 1 && (pixelWidth > 2560 || pixelHeight > 1600) {
+            // Retina Mode off on a 4K or larger display at 1x: a 1x panel of the display's shape
+            // within the boot panel, with no later switch to the full host size. A 1x panel that
+            // large makes Mavericks add HiDPI twins ("low resolution") and list only those, so
+            // the usual 1x sizes (1920x1080, 1600x900, ...) were missing from Displays.
+            let fit = min(2560.0 / Double(pixelWidth), 1600.0 / Double(pixelHeight))
+            panelWidth = Int(Double(pixelWidth) * fit) & ~1
+            panelHeight = Int(Double(pixelHeight) * fit) & ~1
+            return hidpi + ["\(prefix)panel-width=\(panelWidth)", "\(prefix)panel-height=\(panelHeight)", "\(prefix)ui-scale=1"]
+        }
         if pixelWidth > 2560 || pixelHeight > 1600 || (scale == 2 && (pixelWidth < 2048 || pixelHeight < 1536)) {
             panelWidth = 2560
             panelHeight = 1600
@@ -1163,6 +1190,9 @@ import Virtualization // for getting network interfaces
                 // NVRAM layout Mac OS X can read: nvram and bless (the last
                 // step of an install) fail without it
                 properties = properties.appendingDefaultPropertyName("osx-nvram", value: "on")
+                // H.264 decoded by the host (VideoToolbox) for the guest kit's
+                // QuickTime component; without the component nothing changes
+                properties = properties.appendingDefaultPropertyName("host-video", value: "on")
             }
         }
         return properties

@@ -24,6 +24,8 @@ class VMMetalView: MTKView {
     private(set) var isMouseCaptured = false
     private(set) var isFirstResponder = false
     private(set) var isMouseInWindow = false
+    /// Fractions of a wheel step not sent yet, per axis (`scrollWheelSteps`).
+    private var wheelRemainder = CGPoint.zero
     @Setting("HandleInitialClick") private var isHandleInitialClick: Bool = false
     @Setting("IsCtrlCmdSwapped") private var isCtrlCmdSwapped = false
     @Setting("IsCmdOptSwapped") private var isCmdOptSwapped = false
@@ -311,10 +313,48 @@ class VMMetalView: MTKView {
     }
     
     override func scrollWheel(with event: NSEvent) {
+        if inputDelegate?.sendsWheelSteps == true {
+            scrollWheelSteps(with: event)
+            return
+        }
         guard event.deltaY != 0 else { return }
         logger.trace("scroll: \(event.deltaY)")
         inputDelegate?.mouseScroll(dy: event.deltaY,
                                    buttonMask: NSEvent.pressedMouseButtons.inputButtons())
+    }
+
+    /// Both wheels as whole steps, ported from VirtualIntelMac (MIT, VIMMetalView.m `scrollWheel:`).
+    private func scrollWheelSteps(with event: NSEvent) {
+        // On precise trackpads, scrollingDeltaX/Y are linear points (10 pt ~= 1
+        // line) whereas legacy deltaX/Y already include host acceleration; combining
+        // host acceleration with the guest's USB wheel acceleration causes runaway
+        // exponential scrolling. Scale linear points proportionally instead.
+        let pointsPerDetent: CGFloat = 10
+        let precise = event.hasPreciseScrollingDeltas
+        let x = precise ? event.scrollingDeltaX / pointsPerDetent : event.scrollingDeltaX
+        let y = precise ? event.scrollingDeltaY / pointsPerDetent : event.scrollingDeltaY
+        guard x.isFinite && y.isFinite else { return }
+        if event.phase == .began || !precise {
+            wheelRemainder = .zero
+        }
+        var totals = [wheelRemainder.x + x, wheelRemainder.y + y]
+        var steps = [0, 0]
+        for axis in 0..<2 {
+            // Bound each axis to 16 ticks without retaining a backlog.
+            let total = max(-16, min(16, totals[axis]))
+            let count = (abs(total) + 1e-9).rounded(.down)
+            steps[axis] = total < 0 ? -Int(count) : Int(count)
+            var rest = total < 0 ? total + count : total - count
+            if abs(rest) < 1e-9 {
+                rest = 0
+            }
+            totals[axis] = rest
+        }
+        wheelRemainder = CGPoint(x: totals[0], y: totals[1])
+        if steps[0] != 0 || steps[1] != 0 {
+            logger.trace("wheel steps: \(steps[0]), \(steps[1])")
+            inputDelegate?.mouseWheel(horizontal: steps[0], vertical: steps[1])
+        }
     }
 
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool {
