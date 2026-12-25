@@ -170,6 +170,8 @@ if [ "${1:-}" = "--uninstall" ]; then
   pmset -a disablesleep 0 >/dev/null 2>&1 || true
   [ "$GUEST" = snowleopard ] && defaults delete /Library/Preferences/.GlobalPreferences QuartzGLEnable 2>/dev/null || true
   /bin/sh "$KIT/update-efi-drivers.sh" "$KIT" "$STATE" --uninstall
+  /bin/sh "$KIT/update-zoneinfo.sh" "$KIT" "$STATE" --uninstall
+  /usr/bin/python "$KIT/update-icu-tz.py" "$KIT" "$STATE" --uninstall
   [ -f "$MSDOS_BACKUP" ] && cp "$MSDOS_BACKUP" "$MSDOS" && chown root:wheel "$MSDOS" && chmod 644 "$MSDOS"
   rebuild_caches
   echo "Apple's OpenGL engine restored. Restart the Mac."
@@ -250,6 +252,10 @@ register_esp_probe
 
 # 8. This kit's display drivers into the VM's OpenCore disk, which OpenCore loads them from.
 /bin/sh "$KIT/update-efi-drivers.sh" "$KIT" "$STATE"
+
+# 8b. Current time zone rules (e.g. Brazil without daylight saving time since 2019).
+/bin/sh "$KIT/update-zoneinfo.sh" "$KIT" "$STATE"
+/usr/bin/python "$KIT/update-icu-tz.py" "$KIT" "$STATE"
 
 # 9. As VirtualIntelMac: no system sleep. The VM offers no reliable S3/S4 resume (UTM
 #    turns both off); display sleep is unchanged.
