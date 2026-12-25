@@ -66,5 +66,9 @@ V="Virtual Intel Mac/Virtual Intel Mac.app/Contents/Resources/Runtime/Passthroug
 unzip -q -j -o "$WORK/release.zip" "$V/VideoDecodeAcceleration" "$V/VideoToolbox" \
   "$V/VIMHardwareVideo.bundle/Contents/MacOS/VIMHardwareVideo" -d "$OUT/Video"
 unzip -p "$WORK/release.zip" "$V/VIMHardwareVideo.bundle/Contents/Info.plist" > "$OUT/Video/VIMHardwareVideo.plist"
+# So does the guest's OpenCL (Install-OpenCL.command): the 32-bit half needs Mojave's Xcode to build.
+mkdir -p "$OUT/OpenCL"
+V="Virtual Intel Mac/Virtual Intel Mac.app/Contents/Resources/Runtime/PassthroughOpenCL"
+unzip -q -j -o "$WORK/release.zip" "$V/OpenCL" "$V/OpenCL-10.6" -d "$OUT/OpenCL"
 for f in Security Security-10.5 Security-10.4 cacert.pem; do cp "$WORK/out/$f" "$OUT/"; done
 (cd "$OUT" && find . -type f -exec shasum -a 256 {} +)

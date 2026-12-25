@@ -27,6 +27,7 @@ for a in "$@"; do
 done
 OUT=${OUT:-"$PWD/MojaveGuestKit"}
 [ -e "$OUT" ] && { echo "$OUT already exists" >&2; exit 1; }
+[ -d "${TLSFIX_DIR:-}/OpenCL" ] || { echo "Set TLSFIX_DIR to build-tlsfix.sh's output (needs Xcode 16)" >&2; exit 1; }
 
 # VirtualIntelMac's payload scripts need Python >= 3.12 (tarfile.data_filter).
 PY=""
@@ -124,6 +125,10 @@ mkdir -p "$DISC/GLFix"; cp "$WORK/glfix/"* "$DISC/GLFix/"
 # org.vim.clipboard); UTM provisions it through the guest agent, as VirtualIntelMac does.
 mkdir -p "$DISC/Clipboard"; cp "$SRC/prebuilt/tools/guest-clipboard" "$DISC/Clipboard/"
 chmod 755 "$DISC/Clipboard/guest-clipboard"
+# VirtualIntelMac's OpenCL 1.2 on the host's GPU.
+cp -R "$TLSFIX_DIR/OpenCL" "$DISC/OpenCL"; cp "$WORK/tools/codesign_allocate" "$DISC/OpenCL/"
+cp "$HERE/tlsfix-fat.py" "$DISC/"; cp "$HERE/install-opencl.command" "$DISC/Install-OpenCL.command"
+chmod 755 "$DISC/OpenCL" "$DISC/OpenCL/"* "$DISC/Install-OpenCL.command"
 hdiutil makehybrid -quiet -hfs -iso -joliet -hfs-volume-name 'Virtual Intel Mac Support' \
   -o "$WORK/MojaveSupport.iso" "$DISC"
 
