@@ -204,6 +204,11 @@ import Virtualization // for getting network interfaces
             // (fed through QMP by the display window, see `mouseWheel`).
             f("-global")
             f("usb-tablet.extra-controls=on")
+            // Advertise only the RTC's implemented index/data ports in ACPI:
+            // AppleRTC reads a larger range as a second CMOS bank and makes up
+            // a sleep-failure record from it (VirtualIntelMac).
+            f("-global")
+            f("mc146818rtc.acpi-io-ports=2")
         }
         drivesArguments
         sharingArguments
