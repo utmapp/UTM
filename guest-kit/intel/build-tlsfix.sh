@@ -60,5 +60,11 @@ mkdir -p "$OUT"
 for f in curl-libressl curl-libressl-10.4 curl-wrapper curl-wrapper-10.4; do
   unzip -q -j -o "$WORK/release.zip" "Virtual Intel Mac/Virtual Intel Mac.app/Contents/Resources/Runtime/TLSFix/$f" -d "$OUT"
 done
+# The guest's hardware video decoder (Install-Video.command) comes prebuilt from there too.
+mkdir -p "$OUT/Video"
+V="Virtual Intel Mac/Virtual Intel Mac.app/Contents/Resources/Runtime/PassthroughVideo"
+unzip -q -j -o "$WORK/release.zip" "$V/VideoDecodeAcceleration" "$V/VideoToolbox" \
+  "$V/VIMHardwareVideo.bundle/Contents/MacOS/VIMHardwareVideo" -d "$OUT/Video"
+unzip -p "$WORK/release.zip" "$V/VIMHardwareVideo.bundle/Contents/Info.plist" > "$OUT/Video/VIMHardwareVideo.plist"
 for f in Security Security-10.5 Security-10.4 cacert.pem; do cp "$WORK/out/$f" "$OUT/"; done
-(cd "$OUT" && shasum -a 256 ./*)
+(cd "$OUT" && find . -type f -exec shasum -a 256 {} +)

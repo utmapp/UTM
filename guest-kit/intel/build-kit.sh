@@ -41,7 +41,7 @@ OUT=${1:-"$PWD/IntelGuestKit"}
 [ -e "$OUT" ] && { echo "$OUT already exists" >&2; exit 1; }
 TLSFIX_FILES="Security Security-10.5 Security-10.4 cacert.pem curl-libressl curl-libressl-10.4 curl-wrapper curl-wrapper-10.4"
 for f in $TLSFIX_FILES; do
-  [ -f "${TLSFIX_DIR:-}/$f" ] || { echo "Set TLSFIX_DIR to build-tlsfix.sh's output (needs Xcode 16)" >&2; exit 1; }
+  [ -f "${TLSFIX_DIR:-}/$f" ] && [ -d "${TLSFIX_DIR:-}/Video" ] || { echo "Set TLSFIX_DIR to build-tlsfix.sh's output (needs Xcode 16)" >&2; exit 1; }
 done
 
 # build-opengl-firmware.py needs Python >= 3.11 (hashlib.file_digest).
@@ -202,6 +202,9 @@ git -C "$WORK/vim" checkout -q "$VIM_COMMIT" -- Source/vendor/guest-codesign
 cp "$WORK/vim/Source/vendor/guest-codesign/codesign_allocate" "$ISO/TLSFix/"
 cp "$WORK/vim/Source/vendor/guest-codesign/APPLE_LICENSE" "$ISO/LICENSE-codesign_allocate.txt"
 chmod 755 "$ISO/TLSFix/"* ; chmod 644 "$ISO/TLSFix/cacert.pem"
+cp -R "$TLSFIX_DIR/Video" "$ISO/Video"
+chmod 755 "$ISO/Video" "$ISO/Video/"* ; chmod 644 "$ISO/Video/VIMHardwareVideo.plist"
+cp "$HERE/install-video.command" "$ISO/Install-Video.command"; chmod 755 "$ISO/Install-Video.command"
 cp "$HERE/install-tlsfix.command" "$ISO/Install-TLSFix.command"
 cp "$HERE/tlsfix-fat.py" "$ISO/tlsfix-fat.py"
 chmod 755 "$ISO/Install-TLSFix.command"

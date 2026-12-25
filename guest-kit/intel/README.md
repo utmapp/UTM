@@ -126,6 +126,14 @@ Not included. Earlier kits prepared the guest's SMB server for a UTM "Mac File S
 option that has been removed; running this kit's Install.command (or `--uninstall`) puts
 Apple's own `smbd` back and deletes those files.
 
+## Hardware video decoding
+
+`Install-Video.command` on the *UTM Guest Kit* disc (10.6 to 10.13) installs VirtualIntelMac
+2.3.3's decoder: programs that ask the system for hardware H.264 decoding get the host Mac's media
+engine. It replaces
+VideoDecodeAcceleration.framework's binary and, from 10.8 on, adds a VideoToolbox plug-in. SIP must
+be off (see below). Undo: `sudo sh Install-Video.command --uninstall`.
+
 ## Modern HTTPS (TLSFix)
 
 Mac OS X 10.4 to 10.13 cannot talk to most of today's websites (TLS 1.2/1.3, current root
@@ -160,7 +168,7 @@ A `-usbdevice keyboard` in *QEMU → Arguments* adds a second, generic keyboard;
 
 ## Mojave (Apple Paravirtualized Graphics)
 
-Mojave uses the **apple-gfx-pci** display instead of VMware SVGA, as in VirtualIntelMac 2.2.
+Mojave uses the **apple-gfx-pci** display instead of VMware SVGA, as in VirtualIntelMac.
 The installer itself runs on VMware SVGA (the VirtualIntelMac `mojave` OpenCore disk).
 
 ```sh
@@ -171,7 +179,7 @@ Output `MojaveGuestKit/`: `MojaveSupport.iso` (VirtualIntelMac's Mojave support 
 `Install.command`). The host side ships inside UTM.app, as in VirtualIntelMac:
 `Contents/Resources/pvg-donor` holds the ParavirtualizedGraphics binary that still speaks the
 Intel guest protocol and Mojave's libLLVM shader repair (`scripts/build_dependencies.sh`).
-The display helper is x86_64 and needs Rosetta.
+Rosetta is not needed.
 
 1. Install Mojave with the VMware SVGA display; reach the desktop.
 2. Insert `MojaveSupport.iso` in the removable CD drive, open **Install.command** in the guest,
