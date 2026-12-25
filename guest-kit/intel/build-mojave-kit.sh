@@ -15,7 +15,7 @@
 set -euo pipefail
 
 VIM_REPO=https://github.com/nfzerox/VirtualIntelMacOnAppleSilicon.git
-VIM_COMMIT=2861da9e265e557aef90319e4451487ed1fed553   # VirtualIntelMac 2.2
+VIM_COMMIT=63a0b6072a418621364560c374aef8b36da2fd4b   # VirtualIntelMac 2.3.3
 
 HERE=$(cd "$(dirname "$0")" && pwd)
 OUT=""
