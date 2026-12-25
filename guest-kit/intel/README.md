@@ -105,6 +105,13 @@ The installer keeps Apple's original `GLEngine` (backup under
 VirtualIntelMac's engine uses for software fallback). Undo with
 `sudo sh /Volumes/UTM\ Guest\ Kit/Install.command --uninstall`.
 
+OpenCore loads the display drivers (`VMsvga2.kext`, `VMsvga2Accel.kext`) from the VM's
+OpenCore disk, not from the guest's `/System/Library/Extensions`. The installer also puts
+this kit's drivers there (`update-efi-drivers.sh`), so a VM made with an earlier kit gets
+them too: only the drivers OpenCore loads for the running kernel are replaced, and the rest
+of that disk (`config.plist`, the Mac's identity) is left as it is. The replaced drivers
+are kept for `--uninstall`.
+
 ## Clipboard sharing
 
 Install.command also installs two of VirtualIntelMac's guest helpers:

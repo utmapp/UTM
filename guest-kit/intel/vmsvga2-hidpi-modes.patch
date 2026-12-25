@@ -43,7 +43,7 @@ index 94f2b97..c31e8b1 100644
          bundle=a.output/(name+'.kext')/'Contents';(bundle/'MacOS').mkdir(parents=True)
          # The supplied 9L30 IOGraphicsFamily is MH_OBJECT/i386. Darwin9
 diff --git a/Source/vendor/source/VMsvga2/FB/VMsvga2.cpp b/Source/vendor/source/VMsvga2/FB/VMsvga2.cpp
-index 1661fed..d2bbe96 100644
+index 1661fed..d29d202 100644
 --- a/Source/vendor/source/VMsvga2/FB/VMsvga2.cpp
 +++ b/Source/vendor/source/VMsvga2/FB/VMsvga2.cpp
 @@ -60,6 +60,56 @@ OSDefineMetaClassAndStructors(VMsvga2, IOFramebuffer);
@@ -136,7 +136,25 @@ index 1661fed..d2bbe96 100644
  	LogPrintf(3, "%s: mode count=%u\n", __FUNCTION__, FMT_U(r));
  	return r;
  }
-@@ -586,10 +644,13 @@ IOReturn CLASS::setAttribute(IOSelect attribute, uintptr_t value)
+@@ -529,10 +587,15 @@ IOReturn CLASS::getAttributeForConnection(IOIndex connectIndex, IOSelect attribu
+ 	 *   kConnectionCheckEnable
+ 	 */
+ 	switch (attribute) {
++		/*
++		 * UTM: kConnectionDisplayParameterCount and kConnectionDisplayParameters
++		 * go to IOFramebuffer, as IONDRVFramebuffer passes them to its super:
++		 * without them IOGraphics makes no parameter handler, the display is
++		 * never registered for preferences, and the mode the user chooses
++		 * (IOFBStartupModeTiming) is never kept for the next boot.
++		 */
+ 		case kConnectionSupportsAppleSense:
+-		case kConnectionDisplayParameterCount:
+ 		case kConnectionSupportsLLDDCSense:
+-		case kConnectionDisplayParameters:
+ 		case kConnectionPower:
+ 		case kConnectionPostWake:
+ 			r = kIOReturnUnsupported;
+@@ -586,10 +649,13 @@ IOReturn CLASS::setAttribute(IOSelect attribute, uintptr_t value)
  		LogPrintf(2, "%s: attr=%s value=%#08lx ret=%#08x\n",
  				  __FUNCTION__, &attr[0], value, r);
  	}
@@ -151,7 +169,7 @@ index 1661fed..d2bbe96 100644
  		CustomSwitchStepSet(keepCustomPanelMode() ? 0U : 2U);
  	}
  	if (attribute==kIOCapturedAttribute && m_panel_interrupt) {
-@@ -689,7 +750,7 @@ IOReturn CLASS::connectFlags(IOIndex connectIndex, IODisplayModeID displayMode,
+@@ -689,7 +755,7 @@ IOReturn CLASS::connectFlags(IOIndex connectIndex, IODisplayModeID displayMode,
  	// bits with this result. Inheriting Unsupported loses the default bit:
  	// IODisplay then supplies only Valid | Safe for every mode.
  	*flags = (mode->flags & kDisplayModeSafetyFlags) & ~kDisplayModeDefaultFlag;
@@ -160,7 +178,7 @@ index 1661fed..d2bbe96 100644
  		*flags |= kDisplayModeDefaultFlag;
  	return kIOReturnSuccess;
  }
-@@ -723,13 +784,18 @@ IOReturn CLASS::getInformationForDisplayMode(IODisplayModeID displayMode, IODisp
+@@ -723,13 +789,18 @@ IOReturn CLASS::getInformationForDisplayMode(IODisplayModeID displayMode, IODisp
  		// This virtual panel has a fixed driver-owned native preset, not a
  		// sensed external timing. Matching IOKit otherwise revalidates the
  		// EDID-less preset and drops its default bit during mode-list build.
@@ -181,7 +199,7 @@ index 1661fed..d2bbe96 100644
  			info->flags|=validForHiResFlag;
  	}
  	LogPrintf(2, "%s: mode ID=%d, max depth=%d, wxh=%ux%u, flags=%#x\n", __FUNCTION__,
-@@ -870,6 +936,19 @@ bool CLASS::hasDDCConnect(IOIndex connectIndex)
+@@ -870,6 +941,19 @@ bool CLASS::hasDDCConnect(IOIndex connectIndex)
  #pragma mark Custom Mode Methods
  #pragma mark -
  
@@ -201,7 +219,7 @@ index 1661fed..d2bbe96 100644
  bool CLASS::keepCustomPanelMode() const
  {
  	// The synthetic panel keeps the chosen custom mode in its mode list.
-@@ -1220,10 +1299,37 @@ bool CLASS::start(IOService* provider)
+@@ -1220,10 +1304,37 @@ bool CLASS::start(IOService* provider)
  	 *   ((modeList[i].width + 7U) & -8) * modeList[i].height <= (1U << 22)
  	 *   {limiting to GFB area <= 16MiB}
  	 */

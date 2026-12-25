@@ -212,6 +212,12 @@ cp "$HERE/install-tlsfix.command" "$ISO/Install-TLSFix.command"
 cp "$HERE/tlsfix-fat.py" "$ISO/tlsfix-fat.py"
 chmod 755 "$ISO/Install-TLSFix.command"
 cp "$HERE/install.command" "$ISO/Install.command"
+# The display drivers of the OpenCore disks just built, for update-efi-drivers.sh: a VM made
+# with an earlier kit gets them into its own OpenCore disk when the kit is installed.
+echo "==> Display drivers for the installer"
+"$PY" -I "$HERE/efi-kexts.py" --vim "$WORK/vim" "$WORK/firmware/EFI.img" "$ISO/Firmware/Generic"
+"$PY" -I "$HERE/efi-kexts.py" --vim "$WORK/vim" "$WORK/firmware-leopard/EFI.img" "$ISO/Firmware/Leopard"
+cp "$HERE/update-efi-drivers.sh" "$ISO/update-efi-drivers.sh"
 chmod 755 "$ISO/Install.command"
 cp "$WORK/vim/LICENSE" "$ISO/LICENSE-VirtualIntelMac.txt"
 cp "$HERE/README.md" "$ISO/ReadMe.md"
