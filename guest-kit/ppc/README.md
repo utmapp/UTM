@@ -28,6 +28,9 @@ slot:
 | 0x1d | `/dev/cu.pci-serial29` | guest agent (QGA protocol), always present |
 | 0x1e | `/dev/cu.pci-serial30` | clipboard, with *Sharing → Clipboard Sharing* on |
 
+Apple's serial driver stops delivering data to an open port after the Mac has slept, so the agent
+restarts itself on wake and opens its port again.
+
 This works with any VM network mode. Mac OS X 10.2 (and earlier) has no PCI serial driver, so
 the helpers can't run there. 10.3 is untested.
 

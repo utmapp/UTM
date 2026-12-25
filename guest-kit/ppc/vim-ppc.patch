@@ -1,5 +1,5 @@
 diff --git a/Source/tools/guest-clipboard.m b/Source/tools/guest-clipboard.m
-index 000adac..cdd8c9a 100644
+index 000adac..9056c0d 100644
 --- a/Source/tools/guest-clipboard.m
 +++ b/Source/tools/guest-clipboard.m
 @@ -21,6 +21,9 @@
@@ -29,11 +29,168 @@ index 000adac..cdd8c9a 100644
  #else
      // A short basename avoids IOSerialBSDClient's bounded device-name limit.
      // Discover the BSD suffix instead of depending on a specific port index.
+@@ -111,8 +120,32 @@ static BOOL Publish(NSString *path,NSData *data,uid_t owner,mode_t mode) {
+     if(ok&&rename(temporary.fileSystemRepresentation,path.fileSystemRepresentation)==0)return YES;
+     unlink(temporary.fileSystemRepresentation);return NO;
+ }
++#if UTM_PPC_GUEST
++// One PowerPC build, for Tiger, serves both releases: what the Leopard build does differently is
++// chosen when it runs.
++static BOOL OnLeopard(void) {
++    return [[[NSDictionary dictionaryWithContentsOfFile:@"/System/Library/CoreServices/SystemVersion.plist"]
++        objectForKey:@"ProductVersion"] hasPrefix:@"10.5."];
++}
++static NSString *ConsoleFinderPID(uid_t uid) {
++    int mib[]={CTL_KERN,KERN_PROC,KERN_PROC_UID,(int)uid};size_t bytes=0;NSString *found=nil;
++    if(sysctl(mib,4,NULL,&bytes,NULL,0)||!bytes||bytes>1024*1024)return nil;
++    bytes+=16*sizeof(struct kinfo_proc);struct kinfo_proc *processes=malloc(bytes);if(!processes)return nil;
++    if(sysctl(mib,4,processes,&bytes,NULL,0))bytes=0;
++    size_t i;for(i=0;i<bytes/sizeof(*processes);i++){
++        pid_t pid=processes[i].kp_proc.p_pid;
++        if(pid>1&&[[VIMOpenGLProcessExecutable(pid) description] isEqual:@"/System/Library/CoreServices/Finder.app/Contents/MacOS/Finder"]){
++            found=[NSString stringWithFormat:@"%d",pid];break;
++        }
++    }free(processes);return found;
++}
++#endif
+ static int LaunchControl(NSArray *arguments) {
+-#if __ENVIRONMENT_MAC_OS_X_VERSION_MIN_REQUIRED__ < 1050
++#if UTM_PPC_GUEST
++    BOOL direct=OnLeopard();
++    NSTask *task=[NSTask new];task.launchPath=direct?@"/bin/launchctl":@"/Library/Application Support/Virtual Intel Mac/GuestTools/opengl-tiger-console";
++    task.arguments=direct?arguments:[@[@"--",@"/bin/launchctl"] arrayByAddingObjectsFromArray:arguments];
++#elif __ENVIRONMENT_MAC_OS_X_VERSION_MIN_REQUIRED__ < 1050
+     NSTask *task=[NSTask new];task.launchPath=@"/Library/Application Support/Virtual Intel Mac/GuestTools/opengl-tiger-console";
+     task.arguments=[@[@"--",@"/bin/launchctl"] arrayByAddingObjectsFromArray:arguments];
+ #else
+@@ -135,7 +168,11 @@ static int Provision(NSString *path) {
+     NSString *release=[version objectForKey:@"ProductVersion"];
+ #ifdef VIM_OPENGL_GUEST
+ #if __ENVIRONMENT_MAC_OS_X_VERSION_MIN_REQUIRED__ < 1050
++#if UTM_PPC_GUEST
++    if(![release hasPrefix:@"10.4."]&&![release hasPrefix:@"10.5."])return 77;
++#else
+     if(![release hasPrefix:@"10.4."])return 77;
++#endif
+ #else
+     if(!VIMOpenGLGuestForSystemVersion(release))return 77;
+ #endif
+@@ -160,6 +197,11 @@ static int Provision(NSString *path) {
+         ]||![user isKindOfClass:NSNumber.class]||(!powerOnly&&user.unsignedIntValue<501)||
+        ![token isKindOfClass:NSString.class]||token.length!=64||[token rangeOfCharacterFromSet:[[NSCharacterSet characterSetWithCharactersInString:@"0123456789abcdef"] invertedSet]].location!=NSNotFound)return 65;
+     struct stat console={0};if(!powerOnly&&(stat("/dev/console",&console)||console.st_uid!=user.unsignedIntValue))return 75;
++#if UTM_PPC_GUEST
++    // The host asks as soon as somebody logs in, before the Finder both ways into the session need
++    // is up, and asks again only a minute after a failure: wait for the Finder here.
++    int wait;for(wait=0;wait<60&&!ConsoleFinderPID(user.unsignedIntValue);wait++)sleep(1);
++#endif
+     // Metadata is not tied to a logged-in user: locks/logout can leave console
+     // UID 0. A fixed unprivileged system account observes IOKit, never AppKit
+     // pasteboards. Root is used only for the existing one-shot provisioning.
+@@ -213,6 +255,17 @@ static int Provision(NSString *path) {
+     if(powerOnly)return 75;
+     // Tiger's native child enters the real console bootstrap port and
+     // permanently drops root before invoking its original launchctl.
++#if UTM_PPC_GUEST
++    NSArray *aqua=nil;
++    if(OnLeopard()){
++        // As the Leopard build below: launchctl bsexec into the user's Aqua session.
++        NSString *finder=ConsoleFinderPID(owner);if(!finder)return 75;
++        aqua=@[@"bsexec",finder,@"/usr/bin/sudo",@"-S",@"-u",[@"#" stringByAppendingString:[user stringValue]],
++            @"/usr/bin/env",@"-i",@"PATH=/usr/bin:/bin:/usr/sbin:/sbin",@"/bin/launchctl"];
++        LaunchControl([aqua arrayByAddingObjectsFromArray:@[@"unload",@"-S",@"Aqua",jobPath]]);
++        [job setObject:@"Aqua" forKey:@"LimitLoadToSessionType"];
++    }else
++#endif
+     LaunchControl(@[@"unload",jobPath]);
+ #else
+     NSString *finder=ConsoleFinderPID(owner);if(!finder||powerOnly)return 75;
+@@ -250,6 +303,9 @@ static int Provision(NSString *path) {
+        chown(dialin.fileSystemRepresentation,owner,group)||chmod(dialin.fileSystemRepresentation,0600))return 77;
+ #ifdef VIM_OPENGL_GUEST
+ #if __ENVIRONMENT_MAC_OS_X_VERSION_MIN_REQUIRED__ < 1050
++#if UTM_PPC_GUEST
++    if(aqua)return LaunchControl([aqua arrayByAddingObjectsFromArray:@[@"load",@"-S",@"Aqua",jobPath]])==0?0:69;
++#endif
+     return LaunchControl(@[@"load",jobPath])==0?0:69;
+ #else
+     return LaunchControl([aqua arrayByAddingObjectsFromArray:@[@"load",@"-S",@"Aqua",jobPath]])==0?0:69;
+@@ -497,6 +553,10 @@ static BOOL ActiveConsoleUser(void) {
+     // a fast-user switch must not apply host text to the old user's pasteboard.
+     if(!self.displayPowerOnly&&!ActiveConsoleUser()){[self stop];return;}
+     if(!self.authenticated) {
++#if UTM_PPC_GUEST
++        // Input for an earlier helper can still come before the answer to our hello (see main()).
++        if(![[message objectForKey:@"type"] isEqual:@"ready"])return;
++#endif
+         if(![[message objectForKey:@"type"] isEqual:@"ready"]||![[message objectForKey:@"protocol"] isEqual:@2]){[self stop];return;}
+         self.authenticated=YES;
+         self.lastHeartbeat=ClipboardUptime();
+@@ -547,6 +607,9 @@ static BOOL ActiveConsoleUser(void) {
+             NSData *line=[self.incoming subdataWithRange:NSMakeRange(0,length)];
+             [self.incoming replaceBytesInRange:NSMakeRange(0,length+1) withBytes:NULL length:0];
+             id message=[NSJSONSerialization JSONObjectWithData:line options:0 error:NULL];
++#if UTM_PPC_GUEST
++            if(!self.authenticated&&![message isKindOfClass:NSDictionary.class])continue; // cut-off old input
++#endif
+             if(![message isKindOfClass:NSDictionary.class]){[self stop];return;}[self receive:message];
+         }
+     }
+@@ -645,6 +708,22 @@ int main(int argc,const char **argv){@autoreleasepool {
+ #endif
+     if(tcsetattr(agent.descriptor,TCSANOW,&settings))return 69;
+ #if __ENVIRONMENT_MAC_OS_X_VERSION_MIN_REQUIRED__ < 1060
++#if UTM_PPC_GUEST
++    // The host cannot see a serial port close: what it sent to an earlier helper (a ping, after the
++    // guest restarted) is still queued, and would end this connection as a protocol error, every
++    // time. The host sends nothing before our hello, so all input up to here is old: drop it.
++    // QEMU may hold some back until the host sends again, so receive: skips what precedes "ready".
++    for(;;){
++        fd_set reads;FD_ZERO(&reads);FD_SET(agent.descriptor,&reads);
++        struct timeval quiet={0,500000};
++        int ready=select(agent.descriptor+1,&reads,NULL,NULL,&quiet);
++        if(ready<0){if(errno==EINTR)continue;return 69;}
++        if(!ready)break;
++        char old[4096];ssize_t n=read(agent.descriptor,old,sizeof(old));
++        if(n==0||(n<0&&errno!=EINTR&&errno!=EAGAIN))return 69;
++    }
++    agent.deadline=[NSDate dateWithTimeIntervalSinceNow:10];
++#endif
+     // Leopard has no dispatch sources, including for the private PTY fixture.
+     if(![agent startSerialReadiness])return 69;
+ #else
 diff --git a/Source/tools/opengl-guest-agent.m b/Source/tools/opengl-guest-agent.m
-index f6c2b6c..06dd060 100644
+index f6c2b6c..a6d7ba2 100644
 --- a/Source/tools/opengl-guest-agent.m
 +++ b/Source/tools/opengl-guest-agent.m
-@@ -300,7 +300,16 @@ int main(int argc,char **argv) {@autoreleasepool {
+@@ -26,6 +26,26 @@
+ #include <crt_externs.h>
+ #include <sys/wait.h>
+ #endif
++#if UTM_PPC_GUEST
++#include <pthread.h>
++#import <IOKit/pwr_mgt/IOPMLib.h>
++#import <IOKit/IOMessage.h>
++// Apple16X50Serial stops delivering received data to an open port once the Mac has slept, and
++// read() below then never returns. Leave when the Mac has woken: launchd starts the agent again,
++// which opens the port anew.
++static io_connect_t gPowerRoot;
++static void PowerChanged(void *context,io_service_t service,natural_t type,void *argument){
++    if(type==kIOMessageCanSystemSleep||type==kIOMessageSystemWillSleep)IOAllowPowerChange(gPowerRoot,(long)argument);
++    else if(type==kIOMessageSystemHasPoweredOn)_exit(75);
++}
++static void *WatchPower(void *context){
++    IONotificationPortRef port=NULL;io_object_t notifier=0;
++    gPowerRoot=IORegisterForSystemPower(NULL,&port,PowerChanged,&notifier);
++    if(!gPowerRoot){fputs("System power notifications are not available.\n",stderr);return NULL;}
++    CFRunLoopAddSource(CFRunLoopGetCurrent(),IONotificationPortGetRunLoopSource(port),kCFRunLoopDefaultMode);
++    CFRunLoopRun();return NULL;
++}
++#endif
+ static BOOL WriteAll(int fd,const void *data,size_t size);
+ // One cold-path diagnostic per failed process, never per request/frame or
+ // inside the blocking UART read loop. launchd owns the root-only log path.
+@@ -300,7 +320,16 @@ int main(int argc,char **argv) {@autoreleasepool {
  #if VIM_RECOVERY_CONTROL
      startService=argc==2&&!strcmp(argv[1],"--start-recovery-service");
  #endif
@@ -51,12 +208,16 @@ index f6c2b6c..06dd060 100644
      NSString *version=[[NSDictionary dictionaryWithContentsOfFile:@"/System/Library/CoreServices/SystemVersion.plist"] objectForKey:@"ProductVersion"];
      // Do not allow this guest root service to be run on a host/reference Mac.
  #if VIM_RECOVERY_CONTROL
-@@ -338,7 +347,7 @@ int main(int argc,char **argv) {@autoreleasepool {
+@@ -338,7 +367,11 @@ int main(int argc,char **argv) {@autoreleasepool {
      attributes.c_cflag&=~(CCTS_OFLOW|CRTS_IFLOW);attributes.c_cc[VMIN]=1;attributes.c_cc[VTIME]=0;
      if(tcsetattr(fd,TCSANOW,&attributes))return StartupError("serial callout configuration",69);
      // The callout and dial-in paths alias the same UART. Protect both.
 -    if(chown("/dev/tty.serial2",0,0)||chmod("/dev/tty.serial2",0600))return StartupError("serial dial-in permissions",69);
 +    if(chown(UTM_AGENT_DIALIN,0,0)||chmod(UTM_AGENT_DIALIN,0600))return StartupError("serial dial-in permissions",69);
++#if UTM_PPC_GUEST
++    pthread_t power;
++    if(pthread_create(&power,NULL,WatchPower,NULL))fputs("The wake watcher could not start.\n",stderr);
++#endif
      NSMutableData *pending=[NSMutableData data];NSMutableDictionary *tasks=[NSMutableDictionary dictionary],*files=[NSMutableDictionary dictionary];
      for(;;){@autoreleasepool {
          unsigned char bytes[4096];ssize_t count=read(fd,bytes,sizeof(bytes));
