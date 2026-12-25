@@ -78,6 +78,22 @@ register_esp_probe() {
   [ "$($PB -c "Print :FSMediaTypes:$ESP:autodiskmount" "$MSDOS")" = false ] || {
     cp "$MSDOS_BACKUP" "$MSDOS"; echo "Verification failed: EFI probe"; exit 1; }
 }
+# The host already accelerates the pointer. With UTM's captured mouse the guest did it again and
+# slow movements kept only a fifth of their length: take the guest's own curve off (the value -1)
+# for users who never chose a tracking speed. System Preferences can still change it.
+MOUSE_KEY=com.apple.mouse.scaling
+each_user() { # $1 = function that gets a user name
+  for home in /Users/*; do
+    user=$(stat -f %Su "$home")
+    [ -d "$home/Library/Preferences" ] && [ "$user" != root ] && "$1" "$user" || true
+  done
+}
+mouse_linear() {
+  sudo -u "$1" -H defaults read -g $MOUSE_KEY >/dev/null 2>&1 || sudo -u "$1" -H defaults write -g $MOUSE_KEY -float -1
+}
+mouse_default() {
+  [ "$(sudo -u "$1" -H defaults read -g $MOUSE_KEY 2>/dev/null)" != -1 ] || sudo -u "$1" -H defaults delete -g $MOUSE_KEY
+}
 rebuild_caches() {
   touch /System/Library/Extensions
   /usr/sbin/kextcache -system-caches >/dev/null 2>&1 || true
@@ -145,6 +161,7 @@ if [ "${1:-}" = "--uninstall" ]; then
   rm -f "$AGENT_DIR/opengl-guest-agent" "$AGENT_DIR/guest-clipboard"
   rm -rf /private/var/db/com.virtualintelmac.clipboard
   remove_file_sharing
+  each_user mouse_default
   pmset -a disablesleep 0 >/dev/null 2>&1 || true
   [ "$GUEST" = snowleopard ] && defaults delete /Library/Preferences/.GlobalPreferences QuartzGLEnable 2>/dev/null || true
   [ -f "$MSDOS_BACKUP" ] && cp "$MSDOS_BACKUP" "$MSDOS" && chown root:wheel "$MSDOS" && chmod 644 "$MSDOS"
@@ -236,6 +253,9 @@ pmset -a disablesleep 1 >/dev/null 2>&1 || true
 if [ "$GUEST" = snowleopard ]; then
   defaults delete /Library/Preferences/.GlobalPreferences QuartzGLEnable 2>/dev/null || true
 fi
+
+# 10. Captured mouse: one guest pixel per host pixel.
+each_user mouse_linear
 
 rebuild_caches
 echo "Installed. Restart the Mac to use PassthroughOpenGL (Quartz Extreme + OpenGL)."
