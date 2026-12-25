@@ -34,6 +34,14 @@ c "${L[@]}" "$WORK/obj/clipboard.o" "$WORK/obj/period.o" "$WORK/obj/JSONKit.o" "
   -framework Foundation -o "$OUT/guest-clipboard"
 c "${L[@]}" "$WORK/obj/console.o" "$WORK/obj/period.o" "$WORK/obj/JSONKit.o" "$WORK/obj/runtime.o" -framework Foundation -framework IOKit \
   -o "$OUT/opengl-tiger-console"
+# Ptolemy Video (guest-kit/ppc/h264, GPL-2.0-or-later): QuickTime 7 H.264 decompressor that
+# hands frames to QEMU's host-video (VideoToolbox). Same build as Ptolemy's guest/build-tiger.sh.
+H="$HERE/h264"; V="$OUT/Ptolemy Video.component/Contents"
+mkdir -p "$V/MacOS" "$V/Resources"
+c "${L[@]}" -O2 -std=gnu99 -Wno-deprecated-declarations -bundle -I"$H" "$H/component.c" "$H/call.S" \
+  -framework QuickTime -framework Carbon -o "$V/MacOS/Ptolemy Video"
+python3 "$H/make-rsrc.py" "$V/Resources/Ptolemy Video.rsrc" --check || status=1
+cp "$H/Info.plist" "$V/Info.plist"
 [ $status = 0 ] || { echo "link failed"; exit 1; }
 cp "$WORK/vim/LICENSE" "$OUT/LICENSE-VirtualIntelMac.txt"
-file "$OUT"/*
+file "$OUT"/* "$V/MacOS/Ptolemy Video"
