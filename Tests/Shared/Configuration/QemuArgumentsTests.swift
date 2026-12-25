@@ -453,6 +453,9 @@ import XCTest
         XCTAssertTrue(list.values(of: "-drive").contains { $0.hasPrefix("if=mtd,") })
         XCTAssertTrue(try smpOptions(config).contains("cpus=2"))
         XCTAssertFalse(list.values(of: "-prom-env").contains { $0.contains("init-program") })
+        // Without pen pressure Photoshop paints only the first dab of a stroke.
+        XCTAssertTrue(list.values(of: "-global").contains("usb-tablet.tip-pressure=on"))
+        XCTAssertFalse(list.values(of: "-global").contains("usb-tablet.extra-controls=on"))
     }
 
     /// The same machine with a G4 CPU stays a Power Mac G4.

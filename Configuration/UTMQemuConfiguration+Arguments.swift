@@ -197,7 +197,7 @@ import Virtualization // for getting network interfaces
             f("-global")
             f("usb-tablet.abs-scale=\(Self.macOSXTabletScale)")
         }
-        if isIntelMacGuest {
+        if isIntelMacGuest || isMacOSXPPCGuest {
             // Mac OS X 10.6 and older give a tablet without a pressure element
             // pressure 0 on every dragged point, so Photoshop paints only the
             // first dab with the mouse not captured. Report the left button as
@@ -205,6 +205,8 @@ import Virtualization // for getting network interfaces
             // added by the user's own arguments.
             f("-global")
             f("usb-tablet.tip-pressure=on")
+        }
+        if isIntelMacGuest {
             // VirtualIntelMac's tablet: side buttons and the horizontal wheel
             // (fed through QMP by the display window, see `mouseWheel`).
             f("-global")
