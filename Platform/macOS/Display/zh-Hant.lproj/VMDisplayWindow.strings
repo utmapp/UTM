@@ -1,3 +1,12 @@
+/* Class = "NSToolbarItem"; label = "Send Key"; ObjectID = "0aR-4a-Su7"; */
+"0aR-4a-Su7.label" = "傳送按鍵";
+
+/* Class = "NSToolbarItem"; paletteLabel = "Send Key"; ObjectID = "0aR-4a-Su7"; */
+"0aR-4a-Su7.paletteLabel" = "傳送按鍵";
+
+/* Class = "NSToolbarItem"; toolTip = "Keyboard shortcuts"; ObjectID = "0aR-4a-Su7"; */
+"0aR-4a-Su7.toolTip" = "鍵盤快速鍵";
+
 /* Class = "NSToolbarItem"; label = "Shared Folder"; ObjectID = "7EC-GE-fIl"; */
 "7EC-GE-fIl.label" = "共享檔案夾";
 
@@ -48,6 +57,12 @@
 
 /* Class = "NSSegmentedCell"; Pwr-Ct-cel.ibShadowedToolTips[2] = "Restarts the VM"; ObjectID = "Pwr-Ct-cel"; */
 "Pwr-Ct-cel.ibShadowedToolTips[2]" = "重新啟動虛擬機";
+
+/* Class = "NSToolbarItem"; label = "Power"; ObjectID = "Pwr-Ct-ite"; */
+"Pwr-Ct-ite.label" = "電源";
+
+/* Class = "NSToolbarItem"; paletteLabel = "Power"; ObjectID = "Pwr-Ct-ite"; */
+"Pwr-Ct-ite.paletteLabel" = "電源";
 
 /* Class = "NSWindow"; title = "UTM"; ObjectID = "QvC-M9-y7g"; */
 "QvC-M9-y7g.title" = "UTM";

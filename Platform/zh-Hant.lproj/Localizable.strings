@@ -4,6 +4,12 @@
 /* No comment provided by engineer. */
 "(Delete)" = "（刪除）";
 
+/* No comment provided by engineer. */
+"-option value" = "-option value";
+
+/* VMDisplayAppleWindowController */
+"'%@' is connected to '%@'. Do you want to disconnect it and connect it to this virtual machine instead?" = "「%1$@」已連接到「%2$@」。要中斷連接，並改為連接到這台虛擬機嗎？";
+
 /* A removable drive that has no image file inserted. */
 "(empty)" = "（無）";
 
@@ -50,6 +56,18 @@
 /* Format string for download progress and speed, e. g. 5 MB of 6 GB (200 kbit/s) */
 "%1$@ of %2$@ (%3$@)" = "%1$@ / %2$@ (%3$@)";
 
+/* UTMDonateView */
+"%d days" = "%d 天";
+
+/* UTMDonateView */
+"%d months" = "%d 個月";
+
+/* UTMDonateView */
+"%d weeks" = "%d 週";
+
+/* UTMDonateView */
+"%d years" = "%d 年";
+
 /* No comment provided by engineer. */
 "• " = "• ";
 
@@ -86,6 +104,21 @@
 /* No comment provided by engineer. */
 "1234" = "1234";
 
+/* UTMScriptingConfigImpl */
+"A drive can only be made larger." = "磁碟機只能擴大容量。";
+
+/* UTMAppleDiskImage */
+"A drive cannot be read only once a snapshot has been taken of it." = "建立磁碟機快照後，就無法將磁碟機設為唯讀。";
+
+/* UTMAppleDiskImage */
+"A drive cannot be resized once a snapshot has been taken of it." = "建立磁碟機快照後，就無法調整磁碟機大小。";
+
+/* AppDelegate */
+"A running VM became unavailable before requesting power down." = "要求關機前，執行中的虛擬機已無法使用。";
+
+/* UTMSnapshotService */
+"A snapshot needs a drive that the virtual machine can write to." = "快照需要一台虛擬機可寫入的磁碟機。";
+
 /* UTMScriptingAppDelegate */
 "A valid backend must be specified." = "需要指定有效的後端。";
 
@@ -94,6 +127,9 @@
 
 /* UTMAppleConfiguration */
 "A valid kernel image must be specified." = "需要指定有效的核心映像檔。";
+
+/* UTMScriptingAppDelegate */
+"A valid UTM file must be specified." = "必須指定有效的 UTM 檔案。";
 
 /* No comment provided by engineer. */
 "Add" = "加入";
@@ -126,6 +162,9 @@
 "Allocating too much memory will crash the VM." = "配置過多記憶體會導致虛擬機當機。";
 
 /* No comment provided by engineer. */
+"Allow access from external clients" = "允許外部用戶端存取";
+
+/* No comment provided by engineer. */
 "Allow Remote Connection" = "允許遠端連線";
 
 /* No comment provided by engineer. */
@@ -143,8 +182,17 @@
 /* UTMConfiguration */
 "An invalid value of '%@' is used in the configuration file." = "組態檔案中有使用無效的「%@」值。";
 
+/* UTMScriptingAppDelegate */
+"An IPSW recovery image must be specified to create a macOS virtual machine." = "必須指定 IPSW 還原映像檔，才能建立 macOS 虛擬機。";
+
+/* UTMRemoteSpiceVirtualMachine */
+"An operation is already in progress." = "已有操作正在進行。";
+
 /* UTMQemuImage */
 "An unknown QEMU error has occurred." = "發生未知的 QEMU 錯誤。";
+
+/* VMDisplayAppleDisplayController */
+"An USB device containing the installer will be mounted in the virtual machine. Only macOS Sequoia (15.0) and newer guests are supported." = "包含安裝程式的 USB 裝置將會掛載到虛擬機中。僅支援 macOS Sequoia (15.0) 或更新版本的客體系統。";
 
 /* No comment provided by engineer. */
 "ANGLE (Metal)" = "ANGLE (Metal)";
@@ -156,10 +204,19 @@
 "Any unsaved changes will be lost." = "將遺失未儲存的更改。";
 
 /* No comment provided by engineer. */
+"Any" = "任意";
+
+/* No comment provided by engineer. */
 "Apple Virtualization is experimental and only for advanced use cases. Leave unchecked to use QEMU, which is recommended." = "Apple Virtualization 仍在實驗且僅適合進階用例。不核取則繼續使用推薦的 QEMU。";
 
 /* No comment provided by engineer. */
 "Application" = "應用程式";
+
+/* No comment provided by engineer. */
+"Apple Core OpenGL" = "Apple Core OpenGL";
+
+/* No comment provided by engineer. */
+"Approve" = "核准";
 
 /* No comment provided by engineer. */
 "Architecture" = "系統架構";
@@ -180,7 +237,25 @@
 "Arguments" = "引數";
 
 /* No comment provided by engineer. */
+"ASIF is more efficient and performant but is not compatible with older versions of macOS hosts." = "ASIF 效率與效能較佳，但與舊版 macOS 主機不相容。";
+
+/* No comment provided by engineer. */
 "Auto Resolution" = "自動調整解析度";
+
+/* No comment provided by engineer. */
+"Argument" = "參數";
+
+/* UTMAppleDiskImage */
+"ASIF" = "ASIF";
+
+/* VMDisplayAppleWindowController */
+"Assign a device from the Virtual Machine Accessories menu bar item." = "請從選單列的「虛擬機配件」項目指派裝置。";
+
+/* No comment provided by engineer. */
+"Authentication" = "驗證";
+
+/* VMDisplayQemuDisplayController */
+"Auto connect on start" = "啟動時自動連接";
 
 /* No comment provided by engineer. */
 "Automatic" = "自動";
@@ -189,10 +264,16 @@
 "Automatic Serial Device (max 4)" = "自動序列裝置（最多 4 個）";
 
 /* No comment provided by engineer. */
+"Automatically start UTM server" = "自動啟動 UTM 伺服器";
+
+/* No comment provided by engineer. */
 "Background Color" = "背景色彩";
 
 /* No comment provided by engineer. */
 "Balloon Device" = "Balloon 裝置";
+
+/* VMSessionState */
+"Background task is about to expire" = "背景工作即將到期";
 
 /* UTMLegacyQemuConfiguration
    UTMQemuConstants */
@@ -200,6 +281,12 @@
 
 /* No comment provided by engineer. */
 "Blinking cursor?" = "游標正在閃爍？";
+
+/* No comment provided by engineer. */
+"Block" = "封鎖";
+
+/* No comment provided by engineer. */
+"Blocked" = "已封鎖";
 
 /* UTMQemuConstants */
 "Bold" = "粗體";
@@ -214,6 +301,12 @@
 "Boot Arguments" = "開機引數";
 
 /* No comment provided by engineer. */
+"Boot from ISO image" = "從 ISO 映像檔開機";
+
+/* No comment provided by engineer. */
+"Boot Device" = "開機裝置";
+
+/* No comment provided by engineer. */
 "Boot from kernel image" = "從核心映像檔開機";
 
 /* No comment provided by engineer. */
@@ -224,6 +317,9 @@
 
 /* No comment provided by engineer. */
 "Boot into recovery mode." = "啟動到恢復模式。";
+
+/* No comment provided by engineer. */
+"Boot IMG Image" = "開機 IMG 映像檔";
 
 /* No comment provided by engineer. */
 "Boot ISO Image" = "開機 ISO 映像檔";
@@ -268,6 +364,9 @@
 "By default, the best renderer for this device will be used. You can override this with to always use a specific renderer. This only applies to QEMU VMs with GPU accelerated graphics." = "預設會使用本裝置最適合的算繪器。您可以覆蓋這個設定，在任何情況下使用指定的算繪器。只對啟用 GPU 加速圖形的 QEMU 虛擬機生效。";
 
 /* No comment provided by engineer. */
+"By default, the server is only available on LAN but setting this will use UPnP/NAT-PMP to port forward to WAN." = "預設情況下，伺服器僅能在區域網路上使用；啟用此選項後，將使用 UPnP/NAT-PMP 將連線埠轉送至廣域網路。";
+
+/* No comment provided by engineer. */
 "Calculating current size..." = "正在計算目前大小……";
 
 /* VMDisplayWindowController
@@ -276,6 +375,9 @@
 
 /* No comment provided by engineer. */
 "Cancel Download" = "取消下載";
+
+/* UTMQemuImage */
+"Cannot access '%@'." = "無法存取「%@」。";
 
 /* UTMAppleVirtualMachine */
 "Cannot access resource: %@" = "無法存取資源：%@";
@@ -289,6 +391,9 @@
 /* UTMData */
 "Cannot find AltServer for JIT enable. You cannot run VMs until JIT is enabled." = "找不到用來啟用 JIT 的 AltServer。啟用 JIT 後您才可以啟動虛擬機。";
 
+/* UTMRemoteServer */
+"Cannot find VM with ID: %@" = "找不到 ID 為 %@ 的虛擬機";
+
 /* UTMData */
 "Cannot import this VM. Either the configuration is invalid, created in a newer version of UTM, or on a platform that is incompatible with this version of UTM." = "無法匯入本虛擬機。可能是設定檔無效、建立本虛擬機的 UTM 版本較新，或者是在不相容本 UTM 版本的平台上建立。";
 
@@ -297,6 +402,12 @@
 
 /* VMMetalView */
 "Capture Input" = "擷取輸入";
+
+/* No comment provided by engineer. */
+"Capture input automatically when entering full screen" = "進入全螢幕時自動擷取輸入";
+
+/* No comment provided by engineer. */
+"Capture input automatically when window is focused" = "視窗取得焦點時自動擷取輸入";
 
 /* VMDisplayQemuMetalWindowController */
 "Captured mouse" = "已擷取游標";
@@ -308,6 +419,9 @@
    UTMQemuConstants */
 "CD/DVD (ISO) Image" = "CD/DVD (ISO) 映像檔";
 
+/* No comment provided by engineer. */
+"CD/DVD Image" = "CD/DVD 映像檔";
+
 /* VMDisplayWindowController */
 "Change" = "更改";
 
@@ -315,7 +429,16 @@
 "Change…" = "更改…";
 
 /* No comment provided by engineer. */
+"Choose" = "選擇";
+
+/* No comment provided by engineer. */
 "Clear" = "清除";
+
+/* No comment provided by engineer. */
+"Clear…" = "清除…";
+
+/* No comment provided by engineer. */
+"Clears all saved USB devices." = "清除所有已儲存的 USB 裝置。";
 
 /* No comment provided by engineer. */
 "Clipboard Sharing" = "剪貼簿共享";
@@ -330,10 +453,16 @@
 "Clone…" = "複製⋯";
 
 /* No comment provided by engineer. */
+"Cloning" = "複製中";
+
+/* No comment provided by engineer. */
 "Close" = "關閉";
 
 /* No comment provided by engineer. */
 "Closing a VM without properly shutting it down could result in data loss." = "不先正確關機而直接關閉虛擬機，可能導致資料遺失。";
+
+/* No comment provided by engineer. */
+"Closing the window stops the virtual machine. Any unsaved changes will be lost." = "關閉視窗將會停止虛擬機。所有未儲存的變更都會遺失。";
 
 /* VMQemuDisplayMetalWindowController */
 "Closing this window will kill the VM." = "關閉本視窗也將強制中止虛擬機。";
@@ -347,6 +476,12 @@
 /* No comment provided by engineer. */
 "Compress by re-converting the disk image and compressing the data." = "藉由重新轉換磁碟映像檔和壓縮資料來進行壓縮。";
 
+/* VMKeyboardAccessoryView */
+"Command" = "Command";
+
+/* No comment provided by engineer. */
+"Command Line" = "命令列";
+
 /* VMQemuDisplayMetalWindowController */
 "Confirm" = "確認";
 
@@ -357,13 +492,35 @@
 "Confirmation" = "確認";
 
 /* No comment provided by engineer. */
+"Connect" = "連接";
+
+/* VMDisplayAppleWindowController
+VMDisplayQemuDisplayController */
+"Connect…" = "連接…";
+
+/* No comment provided by engineer. */
+"Connected" = "已連接";
+
+/* VMDisplayAppleWindowController */
+"Connected to '%@'" = "已連接到「%@」";
+
+/* No comment provided by engineer. */
 "Connection" = "連線";
+
+/* VMSessionState */
+"Connection to the server was lost." = "與伺服器的連線已中斷。";
 
 /* No comment provided by engineer. */
 "Console" = "主控台";
 
 /* No comment provided by engineer. */
 "Continue" = "下一步";
+
+/* VMKeyboardAccessoryView */
+"Control" = "Control";
+
+/* No comment provided by engineer. */
+"Copy" = "複製";
 
 /* No comment provided by engineer. */
 "CoreAudio (Output Only)" = "CoreAudio（只能輸出）";
@@ -380,8 +537,17 @@
 /* No comment provided by engineer. */
 "Create" = "建立";
 
+/* No comment provided by engineer. */
+"Create a new emulated machine from scratch." = "從頭建立一台新的模擬機器。";
+
 /* Welcome view */
 "Create a New Virtual Machine" = "建立新虛擬機";
+
+/* No comment provided by engineer. */
+"Control, Option, and Command keys" = "Control、Option 與 Command 鍵";
+
+/* No comment provided by engineer. */
+"Create a new VM" = "建立新的虛擬機";
 
 /* No comment provided by engineer. */
 "Create a new VM with the same configuration as this one but without any data." = "建立一台新虛擬機，組態與此機器相同，但不含任何資料。";
@@ -389,8 +555,26 @@
 /* No comment provided by engineer. */
 "Create an empty drive." = "建立空白磁碟機。";
 
+/* No comment provided by engineer. */
+"Create a new virtual machine or import an existing one." = "建立新的虛擬機，或匯入現有的虛擬機。";
+
+/* No comment provided by engineer. */
+"Created %@" = "建立於 %@";
+
+/* No comment provided by engineer. */
+"Current State" = "目前狀態";
+
 /* VMConfigAppleDisplayView */
 "Custom" = "自訂";
+
+/* No comment provided by engineer. */
+"Custom Arguments" = "自訂參數";
+
+/* No comment provided by engineer. */
+"Custom arguments are for debugging only. Compatibility with future versions is not guaranteed." = "自訂參數僅供偵錯使用，不保證與未來版本相容。";
+
+/* No comment provided by engineer. */
+"D3DMetal" = "D3DMetal";
 
 /* UTMSWTPM */
 "Data not specified." = "未指定資料。";
@@ -398,12 +582,18 @@
 /* No comment provided by engineer. */
 "Debian Install Guide" = "Debian 安裝指南";
 
+/* UTMDonateView */
+"day" = "天";
+
 /* No comment provided by engineer. */
 "Debug Logging" = "除錯日誌";
 
 /* QEMUConstantGenerated
    UTMQemuConstants */
 "Default" = "預設值";
+
+/* No comment provided by engineer. */
+"Default (private)" = "預設（私人）";
 
 /* VMWizardSummaryView */
 "Default Cores" = "預設核心數";
@@ -433,7 +623,13 @@
 "Description" = "描述";
 
 /* No comment provided by engineer. */
+"Details" = "詳細資訊";
+
+/* No comment provided by engineer. */
 "Devices" = "裝置";
+
+/* No comment provided by engineer. */
+"Display Output" = "顯示輸出";
 
 /* No comment provided by engineer. */
 "DHCP Domain Name" = "DHCP 網域名稱";
@@ -445,6 +641,9 @@
 "DHCP Start" = "DHCP 起始位址";
 
 /* No comment provided by engineer. */
+"Different versions of Mac OS require different VIA option." = "不同版本的 Mac OS 需要不同的 VIA 選項。";
+
+/* No comment provided by engineer. */
 "Directory" = "檔案夾";
 
 /* No comment provided by engineer. */
@@ -453,21 +652,43 @@
 /* VMDisplayAppleWindowController */
 "Directory sharing" = "檔案夾共享";
 
+/* No comment provided by engineer. */
+"Disable VM screenshot" = "停用虛擬機螢幕截圖";
+
 /* UTMQemuConstants */
 "Disabled" = "已停用";
 
 /* No comment provided by engineer. */
+"DirectX Driver" = "DirectX 驅動程式";
+
+/* No comment provided by engineer. */
 "Disk" = "磁碟";
+
+/* No comment provided by engineer. */
+"Disconnect" = "中斷連接";
+
+/* VMDisplayAppleWindowController
+VMDisplayQemuDisplayController */
+"Disconnect…" = "中斷連接…";
+
+/* No comment provided by engineer. */
+"Discovered" = "已探索";
 
 /* UTMLegacyQemuConfiguration
    UTMQemuConstants */
 "Disk Image" = "磁碟映像檔";
+
+/* No comment provided by engineer. */
+"Disks Only" = "僅限磁碟";
 
 /* VMDisplayAppleWindowController */
 "Display" = "顯示器";
 
 /* VMDisplayQemuDisplayController */
 "Display %lld: %@" = "顯示器 %1$lld：%2$@";
+
+/* VMDisplayWindowController */
+"Displays" = "顯示器";
 
 /* VMDisplayQemuDisplayController */
 "Disposable Mode" = "一次性模式";
@@ -491,7 +712,19 @@
 "Do not show prompt when USB device is plugged in" = "插入 USB 裝置不彈出提示";
 
 /* No comment provided by engineer. */
+"Do you want to copy this VM and all its data to internal storage?" = "要將這台虛擬機及其所有資料複製到內部儲存空間嗎？";
+
+/* No comment provided by engineer. */
+"Do you want to delete the snapshot “%@” and all its data?" = "要刪除快照「%@」及其所有資料嗎？";
+
+/* No comment provided by engineer. */
+"Do you want to delete the suspended state? The virtual machine will start up normally and all unsaved data will be lost." = "要刪除暫停狀態嗎？虛擬機將會正常啟動，所有未儲存的資料都會遺失。";
+
+/* No comment provided by engineer. */
 "Do you want to delete this VM and all its data?" = "您是否要刪除此虛擬機及其所有資料？";
+
+/* No comment provided by engineer. */
+"Do you want to download '%@'?" = "要下載「%@」嗎？";
 
 /* No comment provided by engineer. */
 "Do you want to duplicate this VM and all its data?" = "您是否要複製此虛擬機及其所有資料？";
@@ -500,10 +733,25 @@
 "Do you want to force stop this VM and lose all unsaved data?" = "您是否要強制中止此虛擬機，遺失所有未儲存的資料？";
 
 /* No comment provided by engineer. */
+"Do you want to forget all clients and generate a new server identity? Any clients that previously paired with this server will be instructed to manually unpair with this server before they can connect again." = "要忘記所有用戶端並產生新的伺服器身分嗎？先前與此伺服器配對的用戶端，必須先手動取消與此伺服器的配對，之後才能再次連接。";
+
+/* No comment provided by engineer. */
+"Do you want to forget the selected client(s)?" = "要忘記所選的用戶端嗎？";
+
+/* No comment provided by engineer. */
 "Do you want to move this VM to another location? This will copy the data to the new location, delete the data from the original location, and then create a shortcut." = "您是否要將本虛擬機移動到其他位置？這會複製資料到新位置，從原位置刪除資料，然後建立捷徑。";
 
 /* No comment provided by engineer. */
+"Do you want to overwrite the snapshot “%@” with the current state of the virtual machine? What it holds now will be lost." = "要用虛擬機目前的狀態覆寫快照「%@」嗎？快照目前保存的內容將會遺失。";
+
+/* No comment provided by engineer. */
 "Do you want to remove this shortcut? The data will not be deleted." = "您是否要移除本捷徑？資料不會被刪除。";
+
+/* No comment provided by engineer. */
+"Do you want to restore the snapshot “%@”? The current state of the virtual machine will be overwritten and any changes that are not saved as a snapshot will be lost." = "要還原快照「%@」嗎？虛擬機目前的狀態將會被覆寫，所有未儲存為快照的變更都會遺失。";
+
+/* No comment provided by engineer. */
+"Do you wish to reset all saved USB devices?" = "要重設所有已儲存的 USB 裝置嗎？";
 
 /* No comment provided by engineer. */
 "Done" = "完成";
@@ -515,6 +763,9 @@
 "Download and mount the guest tools for Windows." = "下載並裝載 Windows 的客體支援套件。";
 
 /* No comment provided by engineer. */
+"Download" = "下載";
+
+/* No comment provided by engineer. */
 "Download prebuilt from UTM Gallery…" = "從 UTM 資源庫下載預先建置好的機器⋯";
 
 /* No comment provided by engineer. */
@@ -524,16 +775,28 @@
 "Downscaling" = "縮小影像解析度";
 
 /* No comment provided by engineer. */
+"Download VM" = "下載虛擬機";
+
+/* No comment provided by engineer. */
 "Drag and drop IPSW file here" = "拖曳 IPSW 檔案至此";
 
 /* UTMScriptingConfigImpl */
 "Drive description is invalid." = "磁碟機描述無效。";
 
 /* No comment provided by engineer. */
+"Drive Image" = "磁碟機映像檔";
+
+/* No comment provided by engineer. */
 "Drives" = "磁碟機";
 
 /* No comment provided by engineer. */
 "Duplicate this VM along with all its data." = "複製此虛擬機和其所有資料。";
+
+/* No comment provided by engineer. */
+"DXMT" = "DXMT";
+
+/* No comment provided by engineer. */
+"Dynamic Resolution" = "動態解析度";
 
 /* No comment provided by engineer. */
 "Edit" = "編輯";
@@ -552,6 +815,9 @@
 
 /* No comment provided by engineer. */
 "Emulate" = "模擬";
+
+/* No comment provided by engineer. */
+"Eject…" = "退出…";
 
 /* No comment provided by engineer. */
 "Emulated Audio Card" = "模擬音效卡";
@@ -575,6 +841,9 @@
 "Enable Clipboard Sharing" = "啟用剪貼簿共享";
 
 /* No comment provided by engineer. */
+"Enable display output" = "啟用顯示輸出";
+
+/* No comment provided by engineer. */
 "Enable Entropy Device" = "啟用 Entropy 裝置";
 
 /* No comment provided by engineer. */
@@ -593,10 +862,22 @@
 "Enable Rosetta on Linux (x86_64 Emulation)" = "在 Linux 啟用 Rosetta（x86_64 模擬）";
 
 /* No comment provided by engineer. */
+"Enable Secure Boot with Microsoft UEFI keys. This is required to Secure Boot Windows." = "使用 Microsoft UEFI 金鑰啟用安全開機。以安全開機方式啟動 Windows 時必須啟用此選項。";
+
+/* No comment provided by engineer. */
 "Enable Sound" = "啟用音效卡";
 
 /* No comment provided by engineer. */
+"Enable UTM Server" = "啟用 UTM 伺服器";
+
+/* No comment provided by engineer. */
 "Engine" = "引擎";
+
+/* VMKeyboardAccessoryView */
+"End" = "End";
+
+/* No comment provided by engineer. */
+"Enjoying the app? Consider making a donation to support development." = "喜歡這個 App 嗎？不妨捐款支持開發。";
 
 /* VMDisplayWindowController */
 "Error" = "錯誤";
@@ -604,8 +885,14 @@
 /* No comment provided by engineer. */
 "example.com" = "example.com";
 
+/* VMKeyboardAccessoryView */
+"Escape" = "Escape";
+
 /* No comment provided by engineer. */
 "Existing" = "現存";
+
+/* No comment provided by engineer. */
+"Expert Mode" = "專家模式";
 
 /* No comment provided by engineer. */
 "Export all arguments as a text file. This is only for debugging purposes as UTM's built-in QEMU differs from upstream QEMU in supported arguments." = "將所有引數匯出為文字檔。僅供除錯用途，UTM 內建的 QEMU 和上游的 QEMU 支援的引數不同。";
@@ -628,6 +915,10 @@
 /* UTMQemuVirtualMachine */
 "Failed to access drive image path." = "無法存取磁碟機映像位置。";
 
+/* UTMRemoteClient
+UTMRemoteServer */
+"Failed to access file." = "無法存取檔案。";
+
 /* UTMQemuVirtualMachine */
 "Failed to access shared directory." = "無法存取共享檔案夾。";
 
@@ -643,11 +934,35 @@
 /* UTMData */
 "Failed to clone VM." = "無法複製虛擬機。";
 
+/* UTMRemoteSpiceVirtualMachine */
+"Failed to connect to SPICE: %@" = "無法連接到 SPICE：%@";
+
+/* UTMPipeInterface */
+"Failed to create pipe for communications." = "無法建立通訊管道。";
+
+/* UTMAppleVmnetNetworkManager */
+"Failed to create the virtual network (vmnet error %@)." = "無法建立虛擬網路（vmnet 錯誤 %@）。";
+
 /* UTMData */
 "Failed to decode JitStreamer response." = "無法解碼 JitStreamer 回應。";
 
+/* UTMRemoteClient */
+"Failed to determine host name." = "無法判斷主機名稱。";
+
+/* UTMRemoteKeyManager */
+"Failed to generate a key pair." = "無法產生金鑰對。";
+
+/* UTMQemuVirtualMachine */
+"Failed to generate TLS key for server." = "無法為伺服器產生 TLS 金鑰。";
+
+/* UTMRemoteClient */
+"Failed to get host fingerprint." = "無法取得主機指紋。";
+
 /* VMWizardState */
 "Failed to get latest macOS version from Apple." = "無法從 Apple 取得最新的 macOS 版本。";
+
+/* UTMRemoteKeyManager */
+"Failed to import generated key." = "無法匯入已產生的金鑰。";
 
 /* UTMQemuConfigurationError */
 "Failed to migrate configuration from a previous UTM version." = "無法從先前的 UTM 版本遷移組態設定。";
@@ -655,14 +970,30 @@
 /* UTMData */
 "Failed to parse download URL." = "無法解析下載 URL。";
 
+/* UTMRemoteKeyManager */
+"Failed to parse generated key pair." = "無法解析已產生的金鑰對。";
+
 /* UTMData */
 "Failed to parse imported VM." = "無法解析匯入的虛擬機。";
 
 /* UTMDownloadVMTask */
 "Failed to parse the downloaded VM." = "無法解析下載的虛擬機。";
 
+/* UTMData */
+"Failed to reconnect to the server." = "無法重新連接到伺服器。";
+
+/* AppDelegate */
+"Failed to request power down for %@: %@" = "無法要求 %@ 關機：%@";
+
+/* AppDelegate
+VMDisplayWindowController */
+"Failed to save suspend state" = "無法儲存暫停狀態";
+
 /* UTMQemuVirtualMachine */
 "Failed to save VM snapshot. Usually this means at least one device does not support snapshots. %@" = "無法儲存 VM 快照。這通常代表有至少一個裝置不支援快照。%@";
+
+/* UTMAppleConfiguration */
+"Failed to set up Secure Boot for this virtual machine." = "無法為這台虛擬機設定安全開機。";
 
 /* UTMSpiceIO */
 "Failed to start SPICE client." = "無法啟動 SPICE 用戶端。";
@@ -682,12 +1013,24 @@
 /* No comment provided by engineer. */
 "Fetch latest Windows installer…" = "抓取最新的 Windows 安裝工具…";
 
+/* No comment provided by engineer. */
+"Fill the area beside the camera housing in full screen" = "全螢幕時填滿相機外殼旁的區域";
+
+/* No comment provided by engineer. */
+"Fingerprint" = "指紋";
+
 /* Configuration boot device
    UTMQemuConstants */
 "Floppy" = "軟碟機";
 
 /* No comment provided by engineer. */
+"File" = "檔案";
+
+/* No comment provided by engineer. */
 "Font" = "字型";
+
+/* No comment provided by engineer. */
+"Floppy Image" = "軟碟映像檔";
 
 /* No comment provided by engineer. */
 "Font Size" = "字型大小";
@@ -722,11 +1065,23 @@
 /* No comment provided by engineer. */
 "GiB" = "GiB";
 
+/* VMKeyboardAccessoryView */
+"Forward Delete" = "向前刪除";
+
+/* No comment provided by engineer. */
+"From “%@”" = "來自「%@」";
+
 /* UTMQemuConstants */
 "GDB Debug Stub" = "GDB 除錯 stub";
 
 /* No comment provided by engineer. */
 "Generic" = "通用";
+
+/* UTMAppleConfigurationDevices */
+"Generic Mouse" = "一般滑鼠";
+
+/* UTMAppleConfigurationDevices */
+"Generic USB" = "一般 USB";
 
 /* No comment provided by engineer. */
 "Gesture and Cursor Settings" = "手勢與游標設定";
@@ -740,6 +1095,9 @@
 /* No comment provided by engineer. */
 "Guest Address" = "客體位址";
 
+/* AppDelegate */
+"Graceful quit cancelled: %@" = "正常結束已取消：%@";
+
 /* No comment provided by engineer. */
 "Guest drivers are required for 3D acceleration." = "客體驅動程式需要 3D 加速。";
 
@@ -751,6 +1109,9 @@
 
 /* No comment provided by engineer. */
 "Guest Port" = "客體連線埠";
+
+/* No comment provided by engineer. */
+"Handle input on initial click" = "初次點按時處理輸入";
 
 /* Configuration boot device */
 "Hard Disk" = "硬碟";
@@ -766,6 +1127,9 @@
 
 /* No comment provided by engineer. */
 "Height" = "高度";
+
+/* No comment provided by engineer. */
+"Hello" = "你好";
 
 /* No comment provided by engineer. */
 "Hide" = "隱藏";
@@ -788,11 +1152,26 @@
 /* No comment provided by engineer. */
 "Host Address (IPv6)" = "主機位址（IPv6）";
 
+/* VMKeyboardAccessoryView */
+"Home" = "Home";
+
+/* No comment provided by engineer. */
+"Host" = "主機";
+
+/* No comment provided by engineer. */
+"Host Networks" = "主機網路";
+
 /* UTMQemuConstants */
 "Host Only" = "只有主機端";
 
 /* No comment provided by engineer. */
 "Host Port" = "主機連線埠";
+
+/* UTMQemuVirtualMachine */
+"Host OS version is too old to support the selected Vulkan driver." = "主機作業系統版本太舊，不支援所選的 Vulkan 驅動程式。";
+
+/* No comment provided by engineer. */
+"Hostname or IP address" = "主機名稱或 IP 位址";
 
 /* No comment provided by engineer. */
 "Icon" = "圖示";
@@ -802,6 +1181,9 @@
 
 /* UTMScriptingConfigImpl */
 "Identifier '%@' cannot be found." = "找不到「%@」識別碼。";
+
+/* No comment provided by engineer. */
+"If checked, emulated devices with higher compatibility will be instantiated at the cost of performance." = "勾選後，將會建立相容性較高的模擬裝置，但效能會降低。";
 
 /* No comment provided by engineer. */
 "If checked, no drive image will be stored with the VM. Instead you can mount/unmount image while the VM is running." = "核取後虛擬機將不儲存磁碟機映像檔。您可以改在虛擬機執行時裝載（或卸除）映像檔。";
@@ -819,16 +1201,31 @@
 "If checked, use local time for RTC which is required for Windows. Otherwise, use UTC clock." = "核取後使用 RTC 時鐘的本地時間（Windows 需要）。反之則使用 UTC 時鐘。";
 
 /* No comment provided by engineer. */
+"If checked, you will not be prompted about any unknown connection and they will be rejected." = "勾選後，不會提示任何未知連線，且這些連線將會被拒絕。";
+
+/* No comment provided by engineer. */
 "If disabled, the default combination Control+Option (⌃+⌥) will be used." = "停用後會採用預設的按鍵組合 Control+Option (⌃+⌥)。";
 
 /* No comment provided by engineer. */
 "If enabled, a virtiofs share tagged 'rosetta' will be available on the Linux guest for installing Rosetta for emulating x86_64 on ARM64." = "啟用後，標籤是 “rosetta” 的 virtiofs 共享將可以在 Linux 客體使用，用來安裝在 ARM64 模擬 x86_64 的 Rosetta。";
 
 /* No comment provided by engineer. */
+"If enabled, all writable drive images will be locked when the VM is running. Read-only drive images will not be locked." = "啟用後，虛擬機執行時所有可寫入的磁碟機映像檔都會被鎖定；唯讀磁碟機映像檔則不會。";
+
+/* No comment provided by engineer. */
 "If enabled, any existing screenshot will be deleted the next time the VM is started." = "啟用後，所有現有的螢幕擷圖，將會在下次虛擬機啟動時刪除。";
 
 /* No comment provided by engineer. */
 "If enabled, caps lock will be handled like other keys. If disabled, it is treated as a toggle that is synchronized with the host." = "啟用後 Caps Lock 將被視作一般按鍵。若停用 Caps Lock 將會視作和主機端同步的切換開關。";
+
+/* No comment provided by engineer. */
+"If enabled, clients must enter a password. This is required if you want to access the server externally." = "啟用後，用戶端必須輸入密碼。若要從外部存取伺服器，必須啟用此選項。";
+
+/* No comment provided by engineer. */
+"If enabled, input capture will toggle automatically when entering and exiting full screen mode." = "啟用後，進入與離開全螢幕模式時，輸入擷取將會自動切換。";
+
+/* No comment provided by engineer. */
+"If enabled, input capture will toggle automatically when the VM's window is focused." = "啟用後，虛擬機視窗取得焦點時，輸入擷取將會自動切換。";
 
 /* No comment provided by engineer. */
 "If enabled, num lock will always be on to the guest. Note this may make your keyboard's num lock indicator out of sync." = "啟用後 Num Lock 在客體將永遠是 on 的。注意這可能導致您鍵盤的 Num Lock 指示燈不同步。";
@@ -846,6 +1243,9 @@
 "If enabled, the default input devices will be emulated on the USB bus." = "啟用後預設的輸入裝置會模擬插在 USB 匯流排。";
 
 /* No comment provided by engineer. */
+"If enabled, when the VM is out of focus, the first click will be handled by the VM. Otherwise, the first click will only bring the window into focus." = "啟用後，當虛擬機未取得焦點時，第一次點按將由虛擬機處理；否則，第一次點按只會讓視窗取得焦點。";
+
+/* No comment provided by engineer. */
 "If set, a frame limit can improve smoothness in rendering by preventing stutters when set to the lowest value your device can handle." = "設定後將會限制幀數上限，透過將數值調整到您裝置可以處理過來的最小值來防止卡頓，最終改善算繪的平滑度。";
 
 /* No comment provided by engineer. */
@@ -858,10 +1258,22 @@
 "Image Type" = "映像檔類型";
 
 /* No comment provided by engineer. */
+"Image format: %@" = "映像檔格式：%@";
+
+/* No comment provided by engineer. */
+"Import Disk Image" = "匯入磁碟映像檔";
+
+/* No comment provided by engineer. */
 "Import Drive…" = "匯入磁碟機⋯";
 
 /* No comment provided by engineer. */
+"Import existing drive" = "匯入現有磁碟機";
+
+/* No comment provided by engineer. */
 "Import IPSW" = "匯入 IPSW";
+
+/* No comment provided by engineer. */
+"Import from VMware Fusion" = "從 VMware Fusion 匯入";
 
 /* No comment provided by engineer. */
 "Import VHDX Image" = "匯入 VHDX 映像檔";
@@ -893,11 +1305,26 @@
 /* No comment provided by engineer. */
 "Install Windows 10 or higher" = "安裝 Windows 10 或更新版本";
 
+/* UTMAppleConfigurationDevices */
+"Input and Output" = "輸入與輸出";
+
+/* UTMAppleConfigurationDevices */
+"Input Only" = "僅輸入";
+
+/* VMKeyboardAccessoryView */
+"Insert" = "Insert";
+
+/* VMDisplayAppleWindowController */
+"Install Guest Tools…" = "安裝客體工具…";
+
 /* VMDisplayWindowController */
 "Install Windows Guest Tools…" = "安裝 Windows 客體工具…";
 
 /* No comment provided by engineer. */
 "Installation Instructions" = "安裝指引";
+
+/* UTMAppleVirtualMachine */
+"Installation failed because macOS %1$@ is newer than macOS %2$@ running on this Mac. Update this Mac to macOS %1$@ or later and try again, or install an older version of macOS." = "安裝失敗，因為 macOS %1$@ 比這台 Mac 上執行的 macOS %2$@ 更新。請將這台 Mac 更新至 macOS %1$@ 或更新版本後再試一次，或安裝較舊版本的 macOS。";
 
 /* VMDisplayAppleWindowController */
 "Installation: %@" = "安裝：%@";
@@ -917,11 +1344,20 @@
 /* VMDisplayMetalWindowController */
 "Internal error." = "內部錯誤。";
 
+/* UTMRemoteServer */
+"Invalid backend." = "後端無效。";
+
+/* VMWizardState */
+"Invalid drive size specified." = "指定的磁碟機大小無效。";
+
 /* UTMData */
 "Invalid JitStreamer attach URL:\n%@" = "無效的 JitStreamer 附加 URL：\n%@";
 
 /* VMConfigAppleNetworkingView */
 "Invalid MAC address." = "無效的 MAC 地址。";
+
+/* VMWizardState */
+"Invalid RAM size specified." = "指定的 RAM 大小無效。";
 
 /* No comment provided by engineer. */
 "Invert scrolling" = "反向捲動";
@@ -993,16 +1429,40 @@
 "Linux Settings" = "Linux 設定";
 
 /* No comment provided by engineer. */
+"Lock drive images when in use" = "使用中時鎖定磁碟機映像檔";
+
+/* No comment provided by engineer. */
 "Logging" = "日誌";
 
 /* No comment provided by engineer. */
+"Keyboard Shortcuts…" = "鍵盤快速鍵…";
+
+/* No comment provided by engineer. */
+"Last Seen" = "上次出現";
+
+/* No comment provided by engineer. */
+"Legacy Hardware" = "舊式硬體";
+
+/* No comment provided by engineer. */
+"List all supported hardware. May require manual configuration to boot." = "列出所有支援的硬體。可能需要手動設定才能開機。";
+
+/* No comment provided by engineer. */
 "MAC Address" = "MAC 地址";
+
+/* UTMAppleConfigurationDevices */
+"Mac Keyboard (macOS 14+)" = "Mac 鍵盤（macOS 14+）";
+
+/* UTMAppleConfigurationDevices */
+"Mac Trackpad (macOS 13+)" = "Mac 觸控式軌跡板（macOS 13+）";
 
 /* UTMAppleConfigurationBoot */
 "macOS" = "macOS";
 
 /* No comment provided by engineer. */
 "macOS 12+" = "macOS 12+";
+
+/* UTMDownloadMacSupportToolsTask */
+"macOS Guest Support Tools" = "macOS 客體支援工具";
 
 /* VMWizardOSMacView */
 "macOS guests are only supported on ARM64 devices." = "macOS 客體僅支援 ARM64 裝置。";
@@ -1014,7 +1474,13 @@
 "macOS Settings" = "macOS 設定";
 
 /* No comment provided by engineer. */
+"Machine" = "機器";
+
+/* No comment provided by engineer. */
 "Maintenance" = "維護";
+
+/* No comment provided by engineer. */
+"Make sure the latest version of UTM is running on your Mac and UTM Server is enabled. You can download UTM from the Mac App Store." = "請確認你的 Mac 已執行最新版 UTM，且已啟用 UTM 伺服器。你可以從 Mac App Store 下載 UTM。";
 
 /* UTMQemuConstants */
 "Manual Serial Device (advanced)" = "手動序列裝置（進階）";
@@ -1061,14 +1527,38 @@
 /* No comment provided by engineer. */
 "Move…" = "移動…";
 
+/* No comment provided by engineer. */
+"Modified %@" = "修改於 %@";
+
+/* No comment provided by engineer. */
+"MoltenVK" = "MoltenVK";
+
+/* UTMDonateView */
+"month" = "個月";
+
+/* No comment provided by engineer. */
+"Mouse/Keyboard" = "滑鼠／鍵盤";
+
 /* UTMQemuConstants */
 "MTD (NAND/NOR)" = "MTD (NAND/NOR)";
 
 /* No comment provided by engineer. */
 "Name" = "名稱";
 
+/* No comment provided by engineer. */
+"Name (optional)" = "名稱（選填）";
+
+/* VMWizardState */
+"Name cannot be empty." = "名稱不能空白。";
+
+/* UTMAppleConfigurationNetwork */
+"NAT Network" = "NAT 網路";
+
 /* UTMQemuConstants */
 "Nearest Neighbor" = "近鄰取樣";
+
+/* No comment provided by engineer. */
+"Navigate to '/Library/Preferences/VMware Fusion' (⌘+Shift+G) and select the 'networking' file" = "前往「/Library/Preferences/VMware Fusion」（⌘+Shift+G），並選擇「networking」檔案";
 
 /* No comment provided by engineer. */
 "Network" = "網路";
@@ -1086,10 +1576,16 @@
 "New from template…" = "從樣板建立…";
 
 /* No comment provided by engineer. */
+"New Key" = "新增按鍵";
+
+/* No comment provided by engineer. */
 "New Shared Directory…" = "新增共享檔案夾…";
 
 /* No comment provided by engineer. */
 "New VM" = "新增虛擬機";
+
+/* No comment provided by engineer. */
+"New Machine" = "新增機器";
 
 /* No comment provided by engineer. */
 "New…" = "新增⋯";
@@ -1107,6 +1603,12 @@
 "No empty removable drive found. Make sure you have at least one removable drive that is not in use." = "找不到空的可卸除式磁碟機。請確定您有至少一個未使用的可卸除式磁碟機。";
 
 /* UTMScriptingAppDelegate */
+"No file specified in the command." = "命令中未指定檔案。";
+
+/* UTMScriptingVirtualMachineImpl */
+"No installation was started for this virtual machine." = "尚未開始安裝這台虛擬機。";
+
+/* UTMScriptingAppDelegate */
 "No name specified in the configuration." = "未在組態指定名稱。";
 
 /* No comment provided by engineer. */
@@ -1114,6 +1616,12 @@
 
 /* No comment provided by engineer. */
 "No release notes found for version %@." = "找不到第 %@ 版的發行記錄。";
+
+/* No comment provided by engineer. */
+"No Snapshots" = "沒有快照";
+
+/* VMDisplayAppleWindowController */
+"No USB devices assigned to UTM." = "沒有 USB 裝置指派給 UTM。";
 
 /* VMQemuDisplayMetalWindowController */
 "No USB devices detected." = "未偵測到 USB 裝置。";
@@ -1131,8 +1639,17 @@
 /* UTMQemuConstants */
 "None (Advanced)" = "無（進階）";
 
+/* UTMRemoteServer */
+"Not authenticated." = "尚未驗證。";
+
 /* UTMVirtualMachine */
 "Not implemented." = "未實作。";
+
+/* VMSnapshotsView */
+"Not running" = "未執行";
+
+/* No comment provided by engineer. */
+"Note: No DHCP will be provided by UTM" = "注意：UTM 不會提供 DHCP";
 
 /* No comment provided by engineer. */
 "Notes" = "備註";
@@ -1147,13 +1664,22 @@
 "OK" = "好";
 
 /* No comment provided by engineer. */
+"No VM screenshots will be taken." = "不會拍攝虛擬機螢幕截圖。";
+
+/* No comment provided by engineer. */
 "Older versions of UTM added each IDE device to a separate bus. Check this to change the configuration to place two units on each bus." = "舊版 UTM 將每個 IDE 裝置加到獨立的匯流排中。核取這個選項，會將這個組態更改為每 2 個裝置 1 個匯流排。";
 
 /* UTMScriptingVirtualMachineImpl */
 "One or more required parameters are missing or invalid." = "一或多個必填參數未填或無效。";
 
 /* No comment provided by engineer. */
+"One Time Donation" = "單次捐款";
+
+/* No comment provided by engineer. */
 "Only available if host architecture matches the target. Otherwise, TCG emulation is used." = "只在主機架構和目的平台架構相同時可以使用。否則使用 TCG 模擬。";
+
+/* No comment provided by engineer. */
+"Only available on macOS 14+ virtual machines." = "僅適用於 macOS 14+ 虛擬機。";
 
 /* No comment provided by engineer. */
 "Only available on macOS virtual machines." = "只能在 macOS 虛擬機上使用。";
@@ -1163,6 +1689,15 @@
 
 /* No comment provided by engineer. */
 "Open VM Settings" = "開啟虛擬機設定";
+
+/* UTMScriptingConfigImpl */
+"Only a QCOW2 drive stored in the virtual machine can be resized." = "只有儲存在虛擬機中的 QCOW2 磁碟機才能調整大小。";
+
+/* Welcome view */
+"Open Existing Virtual Machine" = "開啟現有虛擬機";
+
+/* No comment provided by engineer. */
+"Open Settings" = "開啟設定";
 
 /* No comment provided by engineer. */
 "Open…" = "開啟…";
@@ -1176,6 +1711,9 @@
 /* UTMScriptingVirtualMachineImpl */
 "Operation not supported by the backend." = "後端不支援本動作。";
 
+/* VMKeyboardAccessoryView */
+"Option" = "Option";
+
 /* No comment provided by engineer. */
 "Option (⌥) is Meta key" = "Option (⌥) 即 Meta 鍵";
 
@@ -1184,6 +1722,9 @@
 
 /* No comment provided by engineer. */
 "Options here only apply on next boot and are not saved." = "這裡的選項只會在下次開機時生效，且不會儲存。";
+
+/* No comment provided by engineer. */
+"Options" = "選項";
 
 /* No comment provided by engineer. */
 "Other" = "其他";
@@ -1209,6 +1750,12 @@
 /* VMDisplayWindowController */
 "Play" = "啟動";
 
+/* UTMDonateView */
+"period" = "週期";
+
+/* UTMRemoteClient */
+"Please allow this app to access your local network when prompted or in Settings." = "出現提示時，或在「設定」中，請允許此 App 存取你的本機網路。";
+
 /* VMWizardState */
 "Please select a boot image." = "請選擇開機映像檔。";
 
@@ -1218,8 +1765,14 @@
 /* No comment provided by engineer. */
 "Please select a macOS recovery IPSW." = "請選擇 macOS recovery IPSW 檔。";
 
+/* VMWizardState */
+"Please select a ROM file." = "請選擇 ROM 檔案。";
+
 /* No comment provided by engineer. */
 "Please select an uncompressed Linux kernel image." = "請選擇未壓縮的 Linux 核心映像檔案。";
+
+/* No comment provided by engineer. */
+"Pointer" = "指標";
 
 /* No comment provided by engineer. */
 "Port" = "連線埠";
@@ -1229,6 +1782,9 @@
 
 /* No comment provided by engineer. */
 "Power Off" = "關機";
+
+/* VMDisplayWindowController */
+"Power" = "電源";
 
 /* No comment provided by engineer. */
 "Preconfigured" = "已預先設定";
@@ -1243,10 +1799,16 @@
 "Prevent system from sleeping when any VM is running" = "有虛擬機運作時，不讓系統睡眠";
 
 /* No comment provided by engineer. */
+"Preload Secure Boot Keys" = "預先載入安全開機金鑰";
+
+/* No comment provided by engineer. */
 "Prompt" = "提示";
 
 /* No comment provided by engineer. */
 "Protocol" = "通訊協定";
+
+/* VMKeyboardAccessoryView */
+"Print Screen" = "Print Screen";
 
 /* UTMQemuConstants */
 "Pseudo-TTY Device" = "偽 TTY 裝置";
@@ -1256,6 +1818,9 @@
 
 /* No comment provided by engineer. */
 "QEMU Arguments" = "QEMU 引數";
+
+/* No comment provided by engineer. */
+"QEMU Backend" = "QEMU 後端";
 
 /* No comment provided by engineer. */
 "QEMU Graphics Acceleration" = "QEMU 圖形加速";
@@ -1285,6 +1850,9 @@
 "Querying USB devices..." = "正在查詢 USB 裝置……";
 
 /* No comment provided by engineer. */
+"QEMU machines in 'Host' network mode can be placed in the same network to communicate with each other." = "處於「主機」網路模式的 QEMU 機器可以放在同一網路中互相通訊。";
+
+/* No comment provided by engineer. */
 "Quit" = "結束";
 
 /* VMQemuDisplayMetalWindowController */
@@ -1298,6 +1866,9 @@
 
 /* No comment provided by engineer. */
 "Random" = "隨機";
+
+/* UTMAppleDiskImage */
+"RAW" = "RAW";
 
 /* No comment provided by engineer. */
 "Raw Image" = "原始映像檔";
@@ -1330,6 +1901,12 @@
 "Remove" = "移除";
 
 /* No comment provided by engineer. */
+"Regenerate MAC addresses on clone" = "複製時重新產生 MAC 位址";
+
+/* No comment provided by engineer. */
+"Reject unknown connections by default" = "預設拒絕未知連線";
+
+/* No comment provided by engineer. */
 "Remove selected shortcut" = "移除選取的捷徑";
 
 /* VMDisplayAppleController */
@@ -1342,16 +1919,28 @@
 "Request power down" = "請求關機";
 
 /* No comment provided by engineer. */
+"Require Password" = "需要密碼";
+
+/* No comment provided by engineer. */
 "Requires restarting UTM to take affect." = "需要重新啟動 UTM 使之生效。";
 
 /* No comment provided by engineer. */
 "Requires SPICE guest agent tools to be installed." = "需安裝 SPICE 客體代理程式工具。";
 
 /* No comment provided by engineer. */
+"Request Power Down" = "要求關機";
+
+/* No comment provided by engineer. */
 "Reset" = "重設";
 
 /* No comment provided by engineer. */
+"Reset auto connect devices…" = "重設自動連接裝置…";
+
+/* No comment provided by engineer. */
 "Reset UEFI Variables" = "重設 UEFI 變數";
+
+/* No comment provided by engineer. */
+"Reset Identity" = "重設身分";
 
 /* No comment provided by engineer. */
 "Resize" = "調整大小";
@@ -1373,6 +1962,9 @@
 
 /* No comment provided by engineer. */
 "Resolution" = "解析度";
+
+/* No comment provided by engineer. */
+"Resizing is experimental and could result in data loss. You are strongly encouraged to back-up this VM before proceeding. Would you like to resize to %@ GiB?" = "調整大小為實驗性功能，可能導致資料遺失。強烈建議先備份這台虛擬機。要將大小調整為 %@ GiB 嗎？";
 
 /* No comment provided by engineer. */
 "Restart" = "重新啟動";
@@ -1423,10 +2015,22 @@
 "Run without saving changes" = "啟動而不儲存更改";
 
 /* No comment provided by engineer. */
+"Running" = "執行中";
+
+/* No comment provided by engineer. */
 "Running low on memory! UTM might soon be killed by iOS. You can prevent this by decreasing the amount of memory and/or JIT cache assigned to this VM" = "記憶體不足！UTM 可能不久後就會被 iOS 強制中止。降低分配至這台虛擬機的記憶體大小或 JIT 快取可以避免發生如此情況。";
 
 /* No comment provided by engineer. */
 "Save" = "儲存";
+
+/* No comment provided by engineer. */
+"Save State (Default)" = "儲存狀態（預設）";
+
+/* No comment provided by engineer. */
+"Save the current state of the virtual machine as a snapshot to return to it later." = "將虛擬機目前的狀態儲存為快照，以便稍後返回。";
+
+/* No comment provided by engineer. */
+"Saved" = "已儲存";
 
 /* VMData */
 "Saving" = "正在儲存";
@@ -1434,11 +2038,17 @@
 /* No comment provided by engineer. */
 "Scaling" = "比例縮放";
 
+/* VMKeyboardAccessoryView */
+"Scroll Lock" = "Scroll Lock";
+
 /* UTMQemuConstants */
 "SCSI" = "SCSI";
 
 /* UTMQemuConstants */
 "SD Card" = "SD 卡";
+
+/* No comment provided by engineer. */
+"Running VMs on quit" = "結束時仍在執行的虛擬機";
 
 /* No comment provided by engineer. */
 "Section" = "區域";
@@ -1451,6 +2061,9 @@
 
 /* No comment provided by engineer. */
 "Select an existing disk image." = "選擇現有的磁碟映像檔。";
+
+/* No comment provided by engineer. */
+"Select a UTM Server" = "選擇 UTM 伺服器";
 
 /* VMDisplayWindowController */
 "Select Drive Image" = "選擇磁碟機映像檔";
@@ -1472,6 +2085,9 @@
 "Selected:" = "已選擇：";
 
 /* VMDisplayWindowController */
+"Send Key" = "傳送按鍵";
+
+/* VMDisplayWindowController */
 "Sends power down request to the guest. This simulates pressing the power button on a PC." = "將關機請求送往客體，模擬按下 PC 的關機鍵。";
 
 /* No comment provided by engineer. */
@@ -1483,6 +2099,9 @@
 
 /* No comment provided by engineer. */
 "Server Address" = "伺服器位址";
+
+/* No comment provided by engineer. */
+"Set up custom keyboard shortcuts that can be triggered from the keyboard menu." = "設定可從鍵盤選單觸發的自訂鍵盤快速鍵。";
 
 /* No comment provided by engineer. */
 "Settings" = "設定";
@@ -1497,10 +2116,22 @@
 "Share Directory" = "共享檔案夾";
 
 /* No comment provided by engineer. */
+"Shared Directory: %@" = "共享目錄：%@";
+
+/* No comment provided by engineer. */
 "Share is read only" = "共享的資料是唯讀的";
 
 /* No comment provided by engineer. */
 "Share selected VM" = "分享選取虛擬機";
+
+/* Server view */
+"Server" = "伺服器";
+
+/* No comment provided by engineer. */
+"Server IP: %@, Port: %@" = "伺服器 IP：%1$@，連線埠：%2$@";
+
+/* UTMAppleVirtualMachine */
+"Setting up the guest automatically requires a macOS virtual machine and macOS 27 or later on Apple Silicon." = "自動設定客體系統需要 macOS 虛擬機，且 Apple 晶片 Mac 須執行 macOS 27 或更新版本。";
 
 /* No comment provided by engineer. */
 "Share USB devices from host" = "共享主機端的 USB 裝置";
@@ -1517,6 +2148,9 @@
 /* No comment provided by engineer. */
 "Shared Directory Path" = "共享檔案夾路徑";
 
+/* VMDisplayWindowController */
+"Shared Folder" = "共享檔案夾";
+
 /* UTMQemuConstants */
 "Shared Network" = "共享網路";
 
@@ -1531,6 +2165,9 @@
 
 /* No comment provided by engineer. */
 "Should be on always unless the guest cannot boot because of this." = "除非客體因此無法啟動，否則任何情境下都應當 on。";
+
+/* VMKeyboardAccessoryView */
+"Shift" = "Shift";
 
 /* No comment provided by engineer. */
 "Show Advanced Settings" = "顯示進階設定";
@@ -1553,14 +2190,23 @@
 /* No comment provided by engineer. */
 "Show menu bar icon" = "顯示選單列圖示";
 
+/* VMTouchpadView */
+"Show Keyboard" = "顯示鍵盤";
+
 /* No comment provided by engineer. */
 "Show the main window." = "顯示主視窗。";
 
 /* No comment provided by engineer. */
 "Show UTM" = "顯示 UTM";
 
+/* VMKeyboardAccessoryView */
+"Show Touchpad" = "顯示觸控板";
+
 /* No comment provided by engineer. */
 "Size" = "大小";
+
+/* No comment provided by engineer. */
+"Show UTM preferences" = "顯示 UTM 偏好設定";
 
 /* No comment provided by engineer. */
 "Skip Boot Image" = "略過開機映像檔";
@@ -1570,6 +2216,15 @@
 
 /* No comment provided by engineer. */
 "Slower, but can run other CPU architectures." = "比較慢，但可以執行其他 CPU 架構。";
+
+/* UTMSnapshotService */
+"Snapshot %lld" = "快照 %lld";
+
+/* No comment provided by engineer. */
+"Snapshots" = "快照";
+
+/* UTMSnapshotService */
+"Snapshots are not supported for this virtual machine." = "這台虛擬機不支援快照。";
 
 /* UTMSWTPM */
 "Socket not specified." = "未指定 socket。";
@@ -1583,6 +2238,9 @@
 /* No comment provided by engineer. */
 "Sound Backend" = "音效卡後端";
 
+/* UTMData */
+"Space cannot be reclaimed from a drive while it holds snapshots or a suspended state." = "磁碟機保存快照或暫停狀態時，無法回收其空間。";
+
 /* No comment provided by engineer. */
 "Specify the size of the drive where data will be stored into." = "指定存放資料的磁碟機大小。";
 
@@ -1593,7 +2251,13 @@
 "SPICE with GStreamer (Input & Output)" = "SPICE 搭配 GStreamer（輸入／輸出）";
 
 /* No comment provided by engineer. */
+"Specify a port number to listen on. This is required if external clients are permitted." = "指定要監聽的連線埠號碼。若允許外部用戶端，必須指定此號碼。";
+
+/* No comment provided by engineer. */
 "Start" = "啟動";
+
+/* No comment provided by engineer. */
+"Start Here" = "從這裡開始";
 
 /* VMData */
 "Started" = "已啟動";
@@ -1602,7 +2266,13 @@
 "Starting" = "正在啟動";
 
 /* No comment provided by engineer. */
+"Startup" = "啟動";
+
+/* No comment provided by engineer. */
 "Stop" = "停止";
+
+/* No comment provided by engineer. */
+"Status" = "狀態";
 
 /* No comment provided by engineer. */
 "Stop selected VM" = "停止選取的虛擬機";
@@ -1634,6 +2304,9 @@
 /* No comment provided by engineer. */
 "Suspend" = "暫停";
 
+/* No comment provided by engineer. */
+"Support UTM" = "支持 UTM";
+
 /* VMDisplayQemuWindowController */
 "Suspend is not supported for virtualization." = "「虛擬化」不支援暫停。";
 
@@ -1643,6 +2316,12 @@
 /* VMDisplayQemuWindowController */
 "Suspend is not supported when GPU acceleration is enabled." = "啟動 GPU 加速時不支援暫停。";
 
+/* UTMQemuVirtualMachine */
+"Suspend state cannot be saved when running in disposible mode." = "以一次性模式執行時，無法儲存暫停狀態。";
+
+/* UTMAppleVirtualMachine */
+"Suspend state cannot be saved when running without saving changes." = "以不儲存變更的方式執行時，無法儲存暫停狀態。";
+
 /* VMData */
 "Suspended" = "已暫停";
 
@@ -1650,10 +2329,31 @@
 "SW TPM failed to start. %@" = "SW TPM 無法啟動。%@";
 
 /* No comment provided by engineer. */
+"Swap Command (⌘) and Option (⌥)" = "交換 Command (⌘) 與 Option (⌥)";
+
+/* No comment provided by engineer. */
+"Swap Control (⌃) and Command (⌘)" = "交換 Control (⌃) 與 Command (⌘)";
+
+/* No comment provided by engineer. */
+"Swap the leftmost key on the number row and the key next to left shift on ISO keyboards" = "在 ISO 鍵盤上，交換數字列最左邊的按鍵與左 Shift 旁的按鍵";
+
+/* VMSessionState */
+"Switch back to UTM to avoid termination." = "請切換回 UTM，以免程式被終止。";
+
+/* No comment provided by engineer. */
 "System" = "系統";
 
 /* No comment provided by engineer. */
+"Swap Control (⌃) and Command (⌘) keys" = "交換 Control (⌃) 與 Command (⌘) 鍵";
+
+/* No comment provided by engineer. */
 "Target" = "目的";
+
+/* VMKeyboardAccessoryView */
+"Tab" = "Tab";
+
+/* No comment provided by engineer. */
+"Tap to hide/show toolbar" = "點按以隱藏／顯示工具列";
 
 /* UTMQemuConstants */
 "TCP" = "TCP";
@@ -1674,6 +2374,12 @@
 "Test" = "測試";
 
 /* No comment provided by engineer. */
+"Test 1" = "測試 1";
+
+/* No comment provided by engineer. */
+"Test 2" = "測試 2";
+
+/* No comment provided by engineer. */
 "Text" = "文字";
 
 /* No comment provided by engineer. */
@@ -1685,14 +2391,56 @@
 /* UTMConfiguration */
 "The backend for this configuration is not supported." = "不支援本組態的後端。";
 
+/* UTMRemoteServer */
+"The client interface version does not match the server." = "用戶端介面版本與伺服器不符。";
+
+/* UTMSnapshotService */
+"The data of the snapshot '%@' is missing. It may have been removed by another application." = "快照「%@」的資料遺失，可能已被其他 App 移除。";
+
+/* UTMScriptingUSBDeviceImpl */
+"The device cannot be found." = "找不到裝置。";
+
+/* UTMScriptingUSBDeviceImpl */
+"The device is not currently connected." = "裝置目前未連接。";
+
+/* UTMAppleDiskImage */
+"The disk image has no snapshot '%@'." = "磁碟映像檔沒有快照「%@」。";
+
+/* UTMAppleDiskImage */
+"The disk image is incomplete because some of its data could not be read." = "磁碟映像檔不完整，因為部分資料無法讀取。";
+
+/* UTMDownloadSupportToolsTaskError */
+"The download of the guest support tools was cancelled." = "已取消下載客體支援工具。";
+
+/* Error shown when importing a ZIP file from web that contains an entry pointing outside of the virtual machine directory. */
+"The downloaded ZIP archive contains an invalid path." = "下載的 ZIP 封存檔包含無效路徑。";
+
 /* UTMConfiguration */
 "The drive '%@' already exists and cannot be created." = "「%@」磁碟機已經存在，因此無法建立。";
+
+/* UTMAppleVirtualMachine */
+"The full name for the guest account is not valid." = "客體帳號的全名無效。";
+
+/* UTMAppleVirtualMachine */
+"The guest can only be set up automatically on the first start after macOS is installed. It cannot be set up before macOS is installed, from a saved state, or in recovery mode." = "客體系統只能在安裝 macOS 後第一次啟動時自動設定。無法在安裝 macOS 前、從已儲存狀態，或在還原模式中設定。";
 
 /* UTMDownloadSupportToolsTaskError */
 "The guest support tools have already been mounted." = "客體支援工具已經裝載。";
 
+/* UTMHelperProcess */
+"The helper for this operation is not installed." = "尚未安裝執行此操作所需的輔助程式。";
+
+/* UTMHelperProcess */
+"The helper for this operation quit unexpectedly." = "執行此操作的輔助程式意外結束。";
+
+/* UTMRemoteClient */
+"The host fingerprint does not match the saved value. This means that UTM Server was reset, a different host is using the same name, or an attacker is pretending to be the host. For your protection, you need to delete this saved host to continue." = "主機指紋與已儲存的值不符。這表示 UTM 伺服器已被重設、另一台主機使用了相同名稱，或攻擊者正在冒充主機。為保護你的安全，必須刪除這台已儲存的主機才能繼續。";
+
 /* UTMAppleConfiguration */
 "The host operating system needs to be updated to support one or more features requested by the guest." = "主機端作業系統需要更新，才能支援客體請求的一或多個功能。";
+
+/* UTMScriptingConfigImpl */
+"The icon named '%@' cannot be found in the built-in icons." = "在內建圖示中找不到名為「%@」的圖示。";
 
 /* UTMAppleVirtualMachine */
 "The operating system cannot be installed on this machine." = "此機器無法安裝本作業系統。";
@@ -1700,8 +2448,17 @@
 /* UTMAppleVirtualMachine */
 "The operation is not available." = "無法執行本動作。";
 
+/* UTMAppleVirtualMachine */
+"The password for the guest account is not valid." = "客體帳號的密碼無效。";
+
+/* UTMScriptingConfigImpl */
+"The protocol of a port forward must be TCP or UDP." = "連線埠轉送的通訊協定必須是 TCP 或 UDP。";
+
 /* UTMScriptingVirtualMachineImpl */
 "The QEMU guest agent is not running or not installed on the guest." = "未執行或未在客體安裝 QEMU 客體代理程式。";
+
+/* UTMAppleVirtualMachine */
+"The recovery IPSW cannot be read. Please select a new IPSW in Boot settings." = "無法讀取還原 IPSW。請在開機設定中選擇新的 IPSW。";
 
 /* No comment provided by engineer. */
 "The selected architecture is unsupported in this version of UTM." = "目前版本的 UTM 不支援選擇的系統架構。";
@@ -1710,7 +2467,46 @@
 "The selected boot image contains the word '%@' but the guest architecture is '%@'. Please ensure you have selected an image that is compatible with '%@'." = "選擇的開機映像檔包含「%1$@」單字，但客體架構是「%2$@」。請確保您選擇得是相容「%3$@」的映像檔。";
 
 /* No comment provided by engineer. */
+"The selected renderer backend does not support Vulkan." = "所選的算繪器後端不支援 Vulkan。";
+
+/* UTMQemuVirtualMachine */
+"The selected Vulkan driver is not compatible with the selected renderer backend." = "所選的 Vulkan 驅動程式與所選的算繪器後端不相容。";
+
+/* UTMRemoteClient */
+"The server interface version does not match the client." = "伺服器介面版本與用戶端不符。";
+
+/* UTMSnapshotService */
+"The snapshot '%@' cannot be restored because it does not cover every drive of the virtual machine, such as a drive added after it was taken." = "無法還原快照「%@」，因為它未涵蓋虛擬機的每一台磁碟機，例如建立快照後新增的磁碟機。";
+
+/* UTMSnapshotService */
+"The snapshot '%@' does not exist." = "快照「%@」不存在。";
+
+/* UTMScriptingAppDelegate */
+"The specified operating system is not supported on your machine." = "你的機器不支援指定的作業系統。";
+
+/* No comment provided by engineer. */
 "The target does not support hardware emulated serial connections." = "目標平台不支援硬體模擬序列連接。";
+
+/* UTMAppleConfiguration */
+"The UEFI variables of this virtual machine could not be accessed." = "無法存取這台虛擬機的 UEFI 變數。";
+
+/* UTMAppleVirtualMachine */
+"The USB device '%@' cannot be found." = "找不到 USB 裝置「%@」。";
+
+/* UTMAppleVirtualMachine */
+"The USB device '%@' is already connected to another virtual machine." = "USB 裝置「%@」已連接到另一台虛擬機。";
+
+/* UTMAppleVirtualMachine */
+"The USB device '%@' is not connected to this virtual machine." = "USB 裝置「%@」未連接到這台虛擬機。";
+
+/* UTMAppleVirtualMachine */
+"The USB device '%@' is not supported for capture by virtual machines." = "虛擬機不支援擷取 USB 裝置「%@」。";
+
+/* UTMAppleVirtualMachine */
+"The username for the guest account is not valid." = "客體帳號的使用者名稱無效。";
+
+/* UTMSnapshotService */
+"The virtual machine is in an invalid state for this snapshot operation." = "虛擬機目前的狀態不適合執行此快照操作。";
 
 /* UTMQemuVirtualMachine */
 "The virtual machine is in an invalid state." = "虛擬機的狀態不正確。";
@@ -1721,11 +2517,26 @@
 /* UTMScriptingVirtualMachineImpl */
 "The virtual machine must be stopped before this operation can be performed." = "在執行本動作前，虛擬機必須先停止。";
 
+/* UTMSnapshotService */
+"The name '%@' is not a valid snapshot name. Use letters, numbers, and the characters _.- (up to 64 characters)." = "名稱「%@」不是有效的快照名稱。請使用字母、數字與 _.- 字元（最多 64 個字元）。";
+
+/* UTMSnapshotService */
+"The name '%@' is reserved and cannot be used for a snapshot." = "名稱「%@」為保留名稱，不能用於快照。";
+
+/* UTMSnapshotService */
+"The virtual machine must be stopped before listing snapshots." = "列出快照前，必須先停止虛擬機。";
+
+/* UTMSnapshotService */
+"The virtual machine must be stopped before restoring a snapshot." = "還原快照前，必須先停止虛擬機。";
+
 /* No comment provided by engineer. */
 "Theme" = "主題";
 
 /* No comment provided by engineer. */
 "There are known issues in some newer Linux drivers including black screen, broken compositing, and apps failing to render." = "在部分新版 Linux 驅動程式中有已知問題，包括黑畫面、合成畫面破碎，以及應用程式無法渲染。";
+
+/* UTMSnapshotService */
+"The virtual machine must be stopped for this snapshot operation." = "執行此快照操作前，必須先停止虛擬機。";
 
 /* Error shown when importing a ZIP file from web that doesn't contain a UTM Virtual Machine. */
 "There is no UTM file in the downloaded ZIP archive." = "下載到的 ZIP 封存檔中沒有 UTM 檔案。";
@@ -1761,7 +2572,22 @@
 "This directory is already being shared." = "本檔案夾已在共享。";
 
 /* No comment provided by engineer. */
+"This does not apply to key binding outside the guest." = "這不適用於客體系統外的按鍵綁定。";
+
+/* No comment provided by engineer. */
 "This is appended to the -machine argument." = "這會加到 -machine 引數的末尾。";
+
+/* UTMAppleDiskImage */
+"This drive holds snapshots and can only be used on macOS 27 or later." = "這台磁碟機保存了快照，只能在 macOS 27 或更新版本上使用。";
+
+/* VMData */
+"This function is not implemented." = "尚未實作此功能。";
+
+/* UTMData */
+"This functionality is not yet implemented." = "尚未實作此功能。";
+
+/* UTMRemoteClient */
+"This host is not yet trusted. You should verify that the fingerprints match what is displayed on the host and then select Trust to continue." = "尚未信任這台主機。請確認指紋與主機上顯示的相符，然後選擇「信任」以繼續。";
 
 /* UTMAppleConfiguration */
 "This is not a valid Apple Virtualization configuration." = "這不是有效的 Apple Virtualization 組態設定。";
@@ -1770,10 +2596,19 @@
 "This may corrupt the VM and any unsaved changes will be lost. To quit safely, shut down from the guest." = "這可能損壞虛擬機，且未儲存的更改將會遺失。如要安全地結束，請從客體系統關機。";
 
 /* No comment provided by engineer. */
+"This only applies to ISO layout keyboards." = "這僅適用於 ISO 配置鍵盤。";
+
+/* No comment provided by engineer. */
 "This operating system is unsupported on your machine." = "您的裝置不支援本作業系統。";
 
 /* No comment provided by engineer. */
 "This virtual machine cannot be found at: %@" = "這個虛擬機無法在這裡找到：%@";
+
+/* UTMScriptingVirtualMachineImpl */
+"This operation cannot be performed while macOS is being installed." = "安裝 macOS 時無法執行此操作。";
+
+/* UTMHelperProcess */
+"This operation requires a newer version of iOS." = "此操作需要較新版本的 iOS。";
 
 /* UTMDataExtension */
 "This virtual machine cannot be run on this machine." = "本虛擬機無法在此機器運作。";
@@ -1790,8 +2625,29 @@
 /* No comment provided by engineer. */
 "This virtual machine must be re-added to UTM by opening it with Finder. You can find it at the path: %@" = "本虛擬機必須重新加入到 UTM，方法是在 Finder 打開這個虛擬機檔案。您可以在此路徑找到這個檔案：%@";
 
+/* UTMScriptingVirtualMachineImpl */
+"This virtual machine has no IPSW recovery image configured, so there is nothing to install from." = "這台虛擬機未設定 IPSW 還原映像檔，因此沒有可供安裝的來源。";
+
+/* UTMDataExtension */
+"This virtual machine is already running. In order to run it from this device, you must stop it first." = "這台虛擬機已在執行。若要在這台裝置上執行，必須先將它停止。";
+
+/* UTMData */
+"This virtual machine is currently unavailable, make sure it is not open in another session." = "這台虛擬機目前無法使用，請確認它未在其他工作階段中開啟。";
+
+/* VMData */
+"This VM is not available or is configured for a backend that does not support remote clients." = "這台虛擬機無法使用，或其後端設定不支援遠端用戶端。";
+
+/* No comment provided by engineer. */
+"This VM is unavailable." = "這台虛擬機無法使用。";
+
 /* VMDisplayWindowController */
 "This will reset the VM and any unsaved state will be lost." = "這將重設虛擬機，未儲存的狀態將會遺失。";
+
+/* AppDelegate */
+"Timed out after 45 seconds waiting for running VMs to stop." = "等待執行中的虛擬機停止已逾時（45 秒）。";
+
+/* UTMRemoteConnectView */
+"Timed out trying to connect." = "嘗試連接逾時。";
 
 /* VMDisplayAppleWindowController */
 "To access the shared directory, the guest OS must have Virtiofs drivers installed. You can then run `sudo mount -t virtiofs share /path/to/share` to mount to the share path." = "若要存取共享檔案夾，客體作業系統必須安裝 Virtiofs 驅動程式。接著您能執行 `sudo mount -t virtiofs share /path/to/share` 來裝載共享路徑。";
@@ -1806,6 +2662,15 @@
 "To release the mouse cursor, press %@ at the same time." = "若要釋放滑鼠游標，請同時按下 %@。";
 
 /* No comment provided by engineer. */
+"This virtual machine uses custom QEMU arguments which is potentially dangerous and can cause damage to your machine. You should only run this virtual machine if you trust it." = "這台虛擬機使用了自訂 QEMU 參數，可能有危險並損害你的機器。只有在你信任這台虛擬機時，才應該執行它。";
+
+/* No comment provided by engineer. */
+"To change this, remove the shared directory and add it again." = "若要變更此設定，請移除共享目錄後再重新加入。";
+
+/* VMTouchpadView */
+"Touchpad" = "觸控板";
+
+/* No comment provided by engineer. */
 "TPM 2.0 Device" = "TPM 2.0 裝置";
 
 /* No comment provided by engineer. */
@@ -1818,7 +2683,13 @@
 "Tweaks" = "調校";
 
 /* No comment provided by engineer. */
+"u{2022} " = "u{2022}";
+
+/* No comment provided by engineer. */
 "Ubuntu Install Guide" = "Ubuntu 安裝指南";
+
+/* No comment provided by engineer. */
+"Trust" = "信任";
 
 /* UTMQemuConstants */
 "UDP" = "UDP";
@@ -1848,6 +2719,9 @@
 "Uncompressed Linux kernel (required)" = "未壓縮的 Linux 核心（必填）";
 
 /* No comment provided by engineer. */
+"Update" = "更新";
+
+/* No comment provided by engineer. */
 "Update Interface" = "更新介面";
 
 /* No comment provided by engineer. */
@@ -1865,6 +2739,15 @@
 /* VMQemuDisplayMetalWindowController */
 "USB Device" = "USB 裝置";
 
+/* UTMAppleUSBDevice */
+"USB Device %04X:%04X" = "USB 裝置 %1$04X：%2$04X";
+
+/* VMDisplayWindowController */
+"USB Devices" = "USB 裝置";
+
+/* VMDisplayAppleDisplayController */
+"USB Mass Storage: %@" = "USB 大量儲存裝置：%@";
+
 /* No comment provided by engineer. */
 "USB Sharing" = "USB 共享";
 
@@ -1876,6 +2759,9 @@
 
 /* No comment provided by engineer. */
 "Use Apple Virtualization" = "使用 Apple Virtualization";
+
+/* No comment provided by engineer. */
+"Use Apple Sparse Image Format" = "使用 Apple Sparse 映像檔格式";
 
 /* No comment provided by engineer. */
 "Use Command+Option (⌘+⌥) for input capture/release" = "使用 Command+Option (⌘+⌥) 擷取或釋放輸入";
@@ -1908,6 +2794,12 @@
 "UTM is not ready to accept commands." = "UTM 尚未準備好接受命令。";
 
 /* No comment provided by engineer. */
+"UTM Library" = "UTM 資源庫";
+
+/* No comment provided by engineer. */
+"UTM Server" = "UTM 伺服器";
+
+/* No comment provided by engineer. */
 "Version" = "版本";
 
 /* No comment provided by engineer. */
@@ -1930,6 +2822,12 @@
 "Virtual machine not loaded." = "未載入虛擬機。";
 
 /* No comment provided by engineer. */
+"Virtual machines using this mode in the same UTM app can connect to each other and access the internet through your Mac." = "在同一個 UTM App 中使用此模式的虛擬機可以互相連接，並透過你的 Mac 存取網際網路。";
+
+/* No comment provided by engineer. */
+"Virtual machines using this mode in the same UTM app can connect to each other and your Mac. This network does not provide internet access." = "在同一個 UTM App 中使用此模式的虛擬機可以互相連接，也能連接到你的 Mac。此網路不提供網際網路存取。";
+
+/* No comment provided by engineer. */
 "Virtualization" = "虛擬化";
 
 /* No comment provided by engineer. */
@@ -1945,6 +2843,9 @@
 "VM display size is fixed" = "已固定虛擬機顯示器大小";
 
 /* No comment provided by engineer. */
+"Vulkan Driver" = "Vulkan 驅動程式";
+
+/* No comment provided by engineer. */
 "Wait for Connection" = "等待連接";
 
 /* No comment provided by engineer. */
@@ -1953,6 +2854,9 @@
 /* No comment provided by engineer. */
 "WebDAV requires installing SPICE daemon. VirtFS requires installing device drivers." = "WebDAV 需要安裝 SPICE 守護程式。VirtFS 需要安裝裝置驅動程式。";
 
+/* UTMDonateView */
+"week" = "週";
+
 /* No comment provided by engineer. */
 "Welcome to UTM" = "歡迎使用 UTM";
 
@@ -1960,10 +2864,16 @@
 "What's New" = "最新動向";
 
 /* No comment provided by engineer. */
+"When cloning a VM, regenerate MAC addresses on every network interface to prevent conflicts." = "複製虛擬機時，重新產生每個網路介面的 MAC 位址，以避免衝突。";
+
+/* No comment provided by engineer. */
 "Width" = "寬度";
 
 /* No comment provided by engineer. */
 "Windows" = "Windows";
+
+/* No comment provided by engineer. */
+"When the toolbar is hidden, the icon will disappear after a few seconds. To show the icon again, tap anywhere on the screen." = "工具列隱藏後，圖示會在幾秒後消失。若要再次顯示圖示，請點按螢幕任意位置。";
 
 /* UTMDownloadSupportToolsTask */
 "Windows Guest Support Tools" = "Windows 客體支援工具";
@@ -1983,11 +2893,20 @@
 /* No comment provided by engineer. */
 "Would you like to re-convert this disk image to reclaim unused space? Note this will require enough temporary space to perform the conversion. You are strongly encouraged to back-up this VM before proceeding." = "您是否要重新轉換這個磁碟機映像檔，釋放未使用的空間？注意這將需要足夠的暫存空間來執行這個轉換。強烈建議您轉換前先備份虛擬機。";
 
+/* UTMDonateView */
+"year" = "年";
+
 /* No comment provided by engineer. */
 "Yes" = "是";
 
 /* No comment provided by engineer. */
+"You can configure additional host networks in UTM Settings." = "你可以在 UTM 設定中設定其他主機網路。";
+
+/* No comment provided by engineer. */
 "You can use this if your boot options are corrupted or if you wish to re-enroll in the default keys for secure boot." = "如果您的開機選項被改壞了，或者是想要重新註冊預設的安全開機金鑰，可以使用這個選項。";
+
+/* UTMAppleVirtualMachine */
+"You need to update macOS to run this virtual machine. A separate pop-up should prompt you to install this update. If you are trying to install a new beta version of macOS, you must manually download the Device Support package from the Apple Developer website." = "你必須更新 macOS 才能執行這台虛擬機。應該會有另一個彈出視窗提示你安裝此更新。如果你要安裝新版 macOS beta，必須從 Apple Developer 網站手動下載 Device Support 套件。";
 
 /* VMConfigSystemView */
 "Your device has %llu MB of memory and the estimated usage is %llu MB." = "您的裝置有 %1$llu MB 的記憶體，估計用量為 %2$llu MB。";
@@ -1995,6 +2914,12 @@
 /* VMConfigAppleBootView
    VMWizardOSMacView */
 "Your machine does not support running this IPSW." = "您的機器不支援執行本 IPSW。";
+
+/* UTMDonateView */
+"Your purchase could not be verified by the App Store." = "App Store 無法驗證你的購買項目。";
+
+/* No comment provided by engineer. */
+"Your support is the driving force that helps UTM stay independent. Your contribution, no matter the size, makes a significant difference. It enables us to develop new features and maintain existing ones. Thank you for considering a donation to support us." = "你的支持是 UTM 保持獨立的動力。無論金額大小，你的貢獻都非常重要，讓我們能開發新功能並維護現有功能。感謝你考慮捐款支持我們。";
 
 /* ContentView */
 "Your version of iOS does not support running VMs while unmodified. You must either run UTM while jailbroken or with a remote debugger attached. See https://getutm.app/install/ for more details." = "您的 iOS 版本不支援在未修改的情況下執行 VM。您得越獄或者是附加 (attach) 遠端除錯器才能執行 UTM。詳細資訊請參閱 https://getutm.app/install/ 。";
@@ -2007,23 +2932,56 @@
 "Use NVMe Interface" = "使用 NVMe 磁碟介面";
 "If checked, use NVMe instead of virtio as the disk interface, available on macOS 14+ for Linux guests only. This interface is slower but less likely to encounter filesystem errors." = "如果選取，將使用 NVMe 而非 virtio 作為磁碟介面，僅在 macOS 14+ 中適用於 Linux 客戶機器。這個介面速度較慢，但較不容易遇到檔案系統錯誤。";
 
+/* UTMAppleDiskImage */
+"Unknown" = "未知";
+
 /* VMKeyboardAccessoryView */
 "Up" = "上方向鍵";
 
 /* VMKeyboardAccessoryView */
 "Down" = "下方向鍵";
 
+/* No comment provided by engineer. */
+"KosmicKrisp" = "KosmicKrisp";
+
+/* UTMAppleDiskImage */
+"Layered" = "分層";
+
 /* VMKeyboardAccessoryView */
 "Left" = "左方向鍵";
 
+/* No comment provided by engineer. */
+"Retry" = "重試";
+
 /* VMKeyboardAccessoryView */
 "Right" = "右方向鍵";
+
+/* UTMRemoteServer */
+"Cannot reserve port %d for external access from NAT. Make sure no other device on the network has reserved it." = "無法保留連線埠 %d 供 NAT 外部存取。請確認網路上沒有其他裝置已保留該連線埠。";
 
 /* VMKeyboardAccessoryView */
 "Caps Lock" = "大寫鎖定鍵";
 
 /* VMKeyboardAccessoryView */
 "Num Lock" = "數字鎖定鍵";
+
+/* UTMAppleConfigurationDevices */
+"Output Only" = "僅輸出";
+
+/* VMKeyboardAccessoryView */
+"Page Down" = "Page Down";
+
+/* VMKeyboardAccessoryView */
+"Page Up" = "Page Up";
+
+/* No comment provided by engineer. */
+"Password" = "密碼";
+
+/* UTMRemoteClient */
+"Password is incorrect." = "密碼不正確。";
+
+/* UTMRemoteClient */
+"Password is required." = "需要密碼。";
 
 /* VMKeyboardAccessoryView */
 "Paste" = "貼上";
