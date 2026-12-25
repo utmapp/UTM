@@ -7235,3 +7235,139 @@ index ce158c3512..f4dcd2a471 100644
 2.54.0 (Apple Git-157)
 
 
+From dfd716f3ec81f1a9cd528d333e1a39b8eea517b3 Mon Sep 17 00:00:00 2001
+From: Steve Shreeve <steve.shreeve@gmail.com>
+Date: Thu, 24 Dec 2026 23:53:25 -0700
+Subject: [PATCH] accel/tcg: do not discard code that a write leaves alone
+
+When something other than the CPU writes to guest memory,
+tb_invalidate_phys_range() discards the translated code that the write
+overlaps. On the first page it starts at the beginning of the page
+instead of at the write, so it also discards all the code before it.
+
+Windows XP shows the cost. QEMU's vAPIC code shares a page with the
+interrupt state that apic_sync_vapic() updates as interrupts come and
+go. Each of these 3-byte updates threw the vAPIC code away, and it was
+translated again right after, thousands of times a second.
+
+The loop was right until QEMU 8.1. e506ad6a05 passed the start of the
+write for every page, which was wrong from the second page on.
+3307e08c6f fixed those pages by passing the start of each page, which is
+wrong for the first. Use whichever of the two comes later.
+
+Now that the code stays, the page stays write protected, and every guest
+write to the data beside it takes the slow path. Most of the time there
+went to building a page collection to find that there is nothing to
+discard. Check for that first, under the lock of the one page.
+
+Fixes: 3307e08c6f ("accel/tcg: Fix start page passed to tb_invalidate_phys_page_range__locked")
+Assisted-by: Claude:claude-opus-5-6
+---
+ accel/tcg/tb-maint.c | 60 +++++++++++++++++++++++++++++++++++---------
+ 1 file changed, 48 insertions(+), 12 deletions(-)
+
+diff --git a/accel/tcg/tb-maint.c b/accel/tcg/tb-maint.c
+index 6b9a290..6a92aab 100644
+--- a/accel/tcg/tb-maint.c
++++ b/accel/tcg/tb-maint.c
+@@ -1098,6 +1098,23 @@ bool tb_invalidate_phys_page_unwind(tb_page_addr_t addr, uintptr_t pc)
+     return false;
+ }
+ #else
++/* Return true if the part of @tb in its page @n overlaps [start, last]. */
++static bool tb_page_overlaps(const TranslationBlock *tb, int n,
++                             tb_page_addr_t start, tb_page_addr_t last)
++{
++    /* NOTE: this is subtle as a TB may span two physical pages */
++    tb_page_addr_t tb_start = tb_page_addr0(tb);
++    tb_page_addr_t tb_last = tb_start + tb->size - 1;
++
++    if (n == 0) {
++        tb_last = MIN(tb_last, tb_start | ~TARGET_PAGE_MASK);
++    } else {
++        tb_start = tb_page_addr1(tb);
++        tb_last = tb_start + (tb_last & ~TARGET_PAGE_MASK);
++    }
++    return !(tb_last < start || tb_start > last);
++}
++
+ /*
+  * @p must be non-NULL.
+  * Call with all @pages locked.
+@@ -1123,18 +1140,7 @@ tb_invalidate_phys_page_range__locked(struct page_collection *pages,
+      * XXX: see if in some cases it could be faster to invalidate all the code
+      */
+     PAGE_FOR_EACH_TB(start, last, p, tb, n) {
+-        tb_page_addr_t tb_start, tb_last;
+-
+-        /* NOTE: this is subtle as a TB may span two physical pages */
+-        tb_start = tb_page_addr0(tb);
+-        tb_last = tb_start + tb->size - 1;
+-        if (n == 0) {
+-            tb_last = MIN(tb_last, tb_start | ~TARGET_PAGE_MASK);
+-        } else {
+-            tb_start = tb_page_addr1(tb);
+-            tb_last = tb_start + (tb_last & ~TARGET_PAGE_MASK);
+-        }
+-        if (!(tb_last < start || tb_start > last)) {
++        if (tb_page_overlaps(tb, n, start, last)) {
+ #ifdef TARGET_HAS_PRECISE_SMC
+             if (current_tb == tb &&
+                 (tb_cflags(current_tb) & CF_COUNT_MASK) != 1) {
+@@ -1169,6 +1175,29 @@ tb_invalidate_phys_page_range__locked(struct page_collection *pages,
+ #endif
+ }
+ 
++/*
++ * Return true if @p holds translated code, but none in [start, last]. A write
++ * there has nothing to invalidate, and the page stays write protected.
++ */
++static bool page_write_misses_code(PageDesc *p, tb_page_addr_t start,
++                                   tb_page_addr_t last)
++{
++    TranslationBlock *tb;
++    PageForEachNext n;
++    bool misses;
++
++    page_lock(p);
++    misses = p->first_tb != 0;
++    PAGE_FOR_EACH_TB(start, last, p, tb, n) {
++        if (tb_page_overlaps(tb, n, start, last)) {
++            misses = false;
++            break;
++        }
++    }
++    page_unlock(p);
++    return misses;
++}
++
+ /*
+  * Invalidate all TBs which intersect with the target physical address range
+  * [start;last]. NOTE: start and end may refer to *different* physical pages.
+@@ -1194,6 +1223,7 @@ void tb_invalidate_phys_range(tb_page_addr_t start, tb_page_addr_t last)
+         assert_page_locked(pd);
+         page_start = index << TARGET_PAGE_BITS;
+         page_last = page_start | ~TARGET_PAGE_MASK;
++        page_start = MAX(page_start, start);
+         page_last = MIN(page_last, last);
+         tb_invalidate_phys_page_range__locked(pages, pd,
+                                               page_start, page_last, 0);
+@@ -1228,8 +1258,14 @@ void tb_invalidate_phys_range_fast(ram_addr_t ram_addr,
+                                    unsigned size,
+                                    uintptr_t retaddr)
+ {
++    PageDesc *p = page_find(ram_addr >> TARGET_PAGE_BITS);
+     struct page_collection *pages;
+ 
++    /* Skip the costly page collection for data that shares a page with code. */
++    if (!p || page_write_misses_code(p, ram_addr, ram_addr + size - 1)) {
++        return;
++    }
++
+     pages = page_collection_lock(ram_addr, ram_addr + size - 1);
+     tb_invalidate_phys_page_fast__locked(pages, ram_addr, size, retaddr);
+     page_collection_unlock(pages);
+-- 
+2.55.0
+
+
