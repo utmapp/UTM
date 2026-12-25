@@ -32,6 +32,7 @@ NSString *const kUTMErrorDomain = @"com.utmapp.utm";
 @property (nonatomic) NSMutableArray<CSDisplay *> *mutableDisplays;
 @property (nonatomic, readwrite, nullable) CSInput *primaryInput;
 @property (nonatomic, readwrite, nullable) CSPort *primarySerial;
+@property (nonatomic, readwrite, nullable) CSPort *gamepadPort;
 @property (nonatomic, readwrite, nullable) CSPort *vimClipboardPort;
 @property (nonatomic, readwrite, nullable) CSPort *vimDisplayPort;
 @property (nonatomic) NSMutableArray<CSPort *> *mutableSerials;
@@ -163,6 +164,7 @@ NSString *const kUTMErrorDomain = @"com.utmapp.utm";
         [self.mutableDisplays removeAllObjects];
         self.primaryInput = nil;
         self.primarySerial = nil;
+        self.gamepadPort = nil;
         self.vimClipboardPort = nil;
         self.vimDisplayPort = nil;
         [self.mutableSerials removeAllObjects];
@@ -290,6 +292,9 @@ NSString *const kUTMErrorDomain = @"com.utmapp.utm";
         if ([port.name isEqualToString:@"com.utmapp.terminal.0"]) {
             self.primarySerial = port;
         }
+        if ([port.name isEqualToString:@"com.utmapp.gamepad.0"]) {
+            self.gamepadPort = port;
+        }
         if ([port.name isEqualToString:@"org.vim.clipboard"]) {
             self.vimClipboardPort = port;
         }
@@ -308,6 +313,9 @@ NSString *const kUTMErrorDomain = @"com.utmapp.utm";
         if ([port.name isEqualToString:@"org.qemu.monitor.qmp.0"]) {
         }
         if ([port.name isEqualToString:@"org.qemu.guest_agent.0"]) {
+        }
+        if (self.gamepadPort == port) {
+            self.gamepadPort = nil;
         }
         if (self.vimClipboardPort == port) {
             self.vimClipboardPort = nil;

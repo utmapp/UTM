@@ -97,9 +97,29 @@ final class UTMQemuVirtualMachine: UTMSpiceVirtualMachine {
         }
         
         didSet {
+            #if os(macOS)
+            updateRunningActivity()
+            #endif
             delegate?.virtualMachine(self, didTransitionToState: state)
         }
     }
+
+    #if os(macOS)
+    /// Keeps App Nap off while the VM runs, as ppc-osx-vgpu's QEMU display does: a hidden or
+    /// occluded UTM window must not move the emulator to efficiency cores or coalesce its timers.
+    private var runningActivity: NSObjectProtocol?
+
+    private func updateRunningActivity() {
+        if state == .stopped {
+            if let activity = runningActivity {
+                ProcessInfo.processInfo.endActivity(activity)
+                runningActivity = nil
+            }
+        } else if runningActivity == nil {
+            runningActivity = ProcessInfo.processInfo.beginActivity(options: [.userInitiated, .latencyCritical], reason: "Virtual machine is running")
+        }
+    }
+    #endif
     
     var screenshot: UTMVirtualMachineScreenshot? {
         willSet {
@@ -133,8 +153,10 @@ final class UTMQemuVirtualMachine: UTMSpiceVirtualMachine {
     
     /// Pipe interface (alternative to UTMSpiceIO)
     private var pipeInterface: UTMPipeInterface?
-
+    
     #if os(macOS)
+    /// Host game controller for the guest's USB gamepad
+    @MainActor private var gamepadBridge: UTMGamepadBridge?
     /// Text clipboard for Mac OS X guests with VirtualIntelMac's helpers
     @MainActor private var intelMacClipboard: UTMIntelMacClipboard?
     /// VirtualIntelMac's display power observer for Mojave and later
@@ -539,6 +561,14 @@ extension UTMQemuVirtualMachine {
         self.ioService = interface as? UTMSpiceIO
         self.pipeInterface = interface as? UTMPipeInterface
         #if os(macOS)
+        let hasGameController = await config.input.hasGameController
+        if hasGameController, let ioService = interface as? UTMSpiceIO {
+            await MainActor.run {
+                let bridge = UTMGamepadBridge(ioService: ioService)
+                bridge.start()
+                self.gamepadBridge = bridge
+            }
+        }
         let isIntelMacGuest = await config.isIntelMacGuest
         let isIntelMacPassthroughGuest = await config.isIntelMacPassthroughGuest
         let isMacOSXPPCGuest = await config.isMacOSXPPCGuest
@@ -935,6 +965,8 @@ extension UTMQemuVirtualMachine: QEMUVirtualMachineDelegate {
         swtpm = nil
         #if os(macOS)
         Task { @MainActor in
+            gamepadBridge?.stop()
+            gamepadBridge = nil
             intelMacClipboard?.stop()
             intelMacClipboard = nil
             intelMacDisplayPower?.stop()
