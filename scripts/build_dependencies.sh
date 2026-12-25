@@ -1022,28 +1022,15 @@ build_vim_passthrough_opengl () {
     cp "$DIR/out/libVIMPassthroughOpenGLHost.dylib" "$PREFIX/lib/libVIMPassthroughOpenGLHost.dylib"
 }
 
-# VirtualIntelMac's out-of-process Intel PVG helper (scripts/build-pvg-oop-helper): an x86_64
-# binary QEMU spawns under Rosetta for apple-gfx-pci on Intel Mac guests; only system frameworks
-build_pvg_helper () {
-    if [ "$PLATFORM" != "macos" ] || [ "$ARCH" != "arm64" ] || [ ! -f "$QEMU_DIR/hw/display/apple-gfx-helper.m" ]; then
+# Apple's donor for apple-gfx-pci on Intel Mac guests, shipped inside the app as VirtualIntelMac
+# does (Runtime/Donor): the arm64 ParavirtualizedGraphics framework QEMU loads in-process, set to
+# the guest's 4 KiB pages by VIM's guarded patcher. Extracted with VIM's own SHA-256 checked
+# extract_host_inputs from its checked-in archive. The app copies $PREFIX/pvg-donor to
+# Contents/Resources/pvg-donor; UTM points PVG_OOP_DONOR there.
+install_pvg_donor () {
+    if [ "$PLATFORM" != "macos" ] || [ "$ARCH" != "arm64" ] || [ ! -f "$QEMU_DIR/hw/display/apple-gfx-arm64-bridge.mm" ]; then
         return
     fi
-    echo "${GREEN}Building PVG out-of-process helper...${NC}"
-    mkdir -p "$PREFIX/bin"
-    env -u CFLAGS -u CPPFLAGS -u OBJCFLAGS -u LDFLAGS xcrun clang -arch x86_64 -mmacosx-version-min=11.0 -O2 \
-        -I "$QEMU_DIR/hw/display" -I "$QEMU_DIR/hw/display/compat" \
-        -framework Foundation -framework Metal -framework CoreGraphics \
-        "$QEMU_DIR/hw/display/apple-gfx-helper.m" "$QEMU_DIR/hw/display/apple-gfx-legacy-shadow.m" \
-        "$QEMU_DIR/hw/display/compat/PVGHostAIRRepair.m" -o "$PREFIX/bin/apple-gfx-helper"
-    install_pvg_donor
-}
-
-# The helper's Apple donors, shipped inside the app as VirtualIntelMac does (Runtime/Donor):
-# the ParavirtualizedGraphics binary that still speaks the Intel guest protocol, and Mojave's
-# GPUCompiler libLLVM (shader repair). Extracted with VIM's own SHA-256 checked
-# extract_host_inputs from its checked-in archive. The app copies $PREFIX/pvg-donor to
-# Contents/Resources/pvg-donor; UTM points PVG_OOP_DONOR / PVG_HOST_AIR_LLVM there.
-install_pvg_donor () {
     echo "${GREEN}Extracting PVG host donors...${NC}"
     fetch_vim_sources
     local py=""
@@ -1073,18 +1060,21 @@ g = {'tarfile': tarfile, 'hashlib': hashlib}
 exec(code[start:end], g)
 print('PVG donor sha256', g['extract_host_inputs'](src, dest))
 PY
-    local pvg llvm d
+    local pvg d
     # the whole framework (its Resources hold default.metallib), as VIM's copytree does
     pvg=$(find "$stage/host" -type d -name ParavirtualizedGraphics.framework | head -1)
-    llvm=$(find "$stage/host" -path '*GPUCompiler.framework/Versions/31001/Libraries/libLLVM.dylib' -type f | head -1)
-    if [ -z "$pvg" ] || [ -z "$llvm" ]; then
+    if [ -z "$pvg" ]; then
         echo "${RED}PVG host donor archive layout not recognised${NC}"
         exit 1
     fi
     d="$PREFIX/pvg-donor/System/Library"
-    mkdir -p "$d/Frameworks" "$d/PrivateFrameworks/GPUCompiler.framework/Versions/31001/Libraries"
+    mkdir -p "$d/Frameworks"
     ditto "$pvg" "$d/Frameworks/ParavirtualizedGraphics.framework"
-    cp "$llvm" "$d/PrivateFrameworks/GPUCompiler.framework/Versions/31001/Libraries/libLLVM.dylib"
+    pvg="$d/Frameworks/ParavirtualizedGraphics.framework/Versions/A"
+    "$py" -I "$VIM_DIR/Source/scripts/patch-arm-pvg-intel.py" "$pvg/ParavirtualizedGraphics" "$stage/pvg-arm64-patched"
+    cat "$stage/pvg-arm64-patched" > "$pvg/ParavirtualizedGraphics"
+    # the donor's own shaders are Metal 4.0, which macOS 15 and earlier cannot load
+    git -C "$VIM_DIR" show "$VIM_PASSTHROUGH_OPENGL_COMMIT:Source/prebuilt/pvg-donor/default.metallib" > "$pvg/Resources/default.metallib"
     rm -rf "$stage"
 }
 
@@ -1359,7 +1349,7 @@ build_spice_client
 build_vulkan_drivers
 build_d3d_drivers
 build_vim_passthrough_opengl
-build_pvg_helper
+install_pvg_donor
 fixup_all
 remove_shared_gst_plugins # another hack...
 echo "${GREEN}All done!${NC}"

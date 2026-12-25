@@ -438,9 +438,8 @@ import Virtualization // for getting network interfaces
         #endif
     }
 
-    /// Mac OS X Intel guest on the paravirtualized display (Mojave and later): VirtualIntelMac 2.2
-    /// runs the Intel guest protocol out of process, in its x86_64 `apple-gfx-helper` under Rosetta,
-    /// with Apple frameworks from the Intel guest kit.
+    /// Mac OS X Intel guest on the paravirtualized display (Mojave and later): VirtualIntelMac 2.3.3
+    /// runs the Intel guest protocol inside QEMU, with Apple's arm64 framework from `appleGfxDonorURL`.
     private var isIntelMacAppleGfxGuest: Bool {
         isIntelMacGuest && displays.contains { isDisplayAppleGfx($0) }
     }
@@ -449,7 +448,7 @@ import Virtualization // for getting network interfaces
         display.hardware.rawValue == "apple-gfx-pci"
     }
 
-    /// Apple donors the out-of-process helper loads, shipped inside the app (VirtualIntelMac's
+    /// Apple donors QEMU loads, shipped inside the app (VirtualIntelMac's
     /// Runtime/Donor), so nothing outside the bundle (such as the purgeable caches) can lose them.
     private var appleGfxDonorURL: URL {
         Bundle.main.resourceURL!.appendingPathComponent("pvg-donor", isDirectory: true)
@@ -522,30 +521,22 @@ import Virtualization // for getting network interfaces
         #endif
     }
 
-    /// VirtualIntelMac 2.2's out-of-process PVG settings (VIMSession.m).
+    /// VirtualIntelMac 2.3.3's PVG settings (VIMSession.m).
     private var appleGfxEnvironment: [String: String] {
         guard isIntelMacAppleGfxGuest else {
             return [:]
         }
-        let helper = Bundle.main.bundleURL.appendingPathComponent("Contents/MacOS/apple-gfx-helper")
         let donor = appleGfxDonorURL
         var environment = [
-            "PVG_OOP_HELPER": helper.path,
             "PVG_OOP_DONOR": donor.appendingPathComponent("System/Library/Frameworks/ParavirtualizedGraphics.framework/Versions/A/ParavirtualizedGraphics").path,
             // panel capability, so the guest can offer HiDPI modes
             "PVG_OOP_SCALE_FACTOR": "2", "PVG_APP_DISPLAY_SCALE": "2",
             "PVG_PRESERVE_IOSURFACE": "1", "PVG_SHADOW_COALESCE": "1",
             "PVG_SHADOW_MAX_CHUNK": "1048576", "PVG_SHADOW_TEXTURE_PAGING": "1",
         ]
-        // the helper starts at this size (full screen below a notch), not the whole panel
-        if let mode = appleGfxInitialDisplayMode, let size = mode.split(separator: "@").first {
-            environment["PVG_OOP_INITIAL_SIZE"] = String(size)
-        }
-        // Mojave's Metal shaders need its own GPUCompiler to repair them (AIR); the kit installs it for Mojave
-        let llvm = donor.appendingPathComponent("System/Library/PrivateFrameworks/GPUCompiler.framework/Versions/31001/Libraries/libLLVM.dylib")
-        if FileManager.default.fileExists(atPath: llvm.path) {
-            environment["PVG_HOST_AIR_LLVM"] = llvm.path
-        }
+        // Mojave's Metal shaders are repaired (AIR) with the host's own GPUCompiler. Like most
+        // system libraries it exists only in the dyld cache, so its path cannot be checked here.
+        environment["PVG_HOST_AIR_LLVM"] = "/System/Library/PrivateFrameworks/GPUCompiler.framework/Versions/Current/Libraries/libLLVM.dylib"
         // Mojave's OpenGL commands reach the PassthroughOpenGL executor through vim-gl-headless
         if let frameworks = Bundle.main.privateFrameworksURL {
             environment["VIM_PASSTHROUGH_OPENGL_INPROCESS_LIBRARY"] = frameworks.appendingPathComponent("VIMPassthroughOpenGLHost.framework/Versions/A/VIMPassthroughOpenGLHost").path
