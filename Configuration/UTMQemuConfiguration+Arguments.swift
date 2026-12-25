@@ -192,6 +192,15 @@ import Virtualization // for getting network interfaces
             f("-global")
             f("usb-tablet.abs-scale=\(Self.macOSXTabletScale)")
         }
+        if isIntelMacGuest {
+            // Mac OS X 10.6 and older give a tablet without a pressure element
+            // pressure 0 on every dragged point, so Photoshop paints only the
+            // first dab with the mouse not captured. Report the left button as
+            // pen tip pressure, as a real pen tablet does. Also reaches a tablet
+            // added by the user's own arguments.
+            f("-global")
+            f("usb-tablet.tip-pressure=on")
+        }
         drivesArguments
         sharingArguments
         miscArguments
