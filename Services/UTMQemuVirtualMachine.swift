@@ -161,6 +161,8 @@ final class UTMQemuVirtualMachine: UTMSpiceVirtualMachine {
     @MainActor private var intelMacClipboard: UTMIntelMacClipboard?
     /// VirtualIntelMac's display power observer for Mojave and later
     @MainActor private var intelMacDisplayPower: UTMIntelMacClipboard?
+    /// The host's cameras for Intel Mac guests
+    @MainActor private var intelMacCamera: UTMIntelMacCamera?
     #endif
 
     /// Directory of the files created for a remote session, removed when the session ends
@@ -602,6 +604,19 @@ extension UTMQemuVirtualMachine {
                 self.intelMacDisplayPower = displayPower
             }
         }
+        if await config.hasMacCamera, interface is UTMSpiceIO {
+            // relative, as SPICE's socket: the full path can be too long, and UTMSpiceIO has
+            // made the sockets' directory the current one
+            let socketPath = await config.cameraSocketURL.lastPathComponent
+            let functions = await config.macCameraFunctions
+            let frameRate = await config.macCameraFrameRate
+            let hostCamera = await config.input.hostCamera
+            await MainActor.run {
+                let camera = UTMIntelMacCamera(socketPath: socketPath, functions: functions, frameRate: frameRate, hostCamera: hostCamera)
+                camera.start()
+                self.intelMacCamera = camera
+            }
+        }
         #endif
         self.isRunningAsDisposible = isRunningAsDisposible
         
@@ -971,6 +986,8 @@ extension UTMQemuVirtualMachine: QEMUVirtualMachineDelegate {
             intelMacClipboard = nil
             intelMacDisplayPower?.stop()
             intelMacDisplayPower = nil
+            intelMacCamera?.stop()
+            intelMacCamera = nil
         }
         #endif
         ioService = nil

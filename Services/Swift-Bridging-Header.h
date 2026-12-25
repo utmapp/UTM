@@ -51,6 +51,7 @@
 //#endif
 #include "VMKeyboardView.h"
 #elif TARGET_OS_OSX
+#include "VIMCameraCapture.h"
 typedef uint32_t CGSConnectionID;
 typedef CF_ENUM(uint32_t, CGSGlobalHotKeyOperatingMode) {
     kCGSGlobalHotKeyOperatingModeEnable = 0,

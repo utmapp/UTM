@@ -245,6 +245,8 @@
 		84A0A8842A47D52E0038F329 /* UTMQemuPort.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84A0A8822A47D52E0038F329 /* UTMQemuPort.swift */; };
 		CE9A0A132EC9A0A100C0FFEE /* UTMGamepadBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE9A0A112EC9A0A100C0FFEE /* UTMGamepadBridge.swift */; };
 		84A0A8852A47D52E0038F329 /* UTMQemuPort.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84A0A8822A47D52E0038F329 /* UTMQemuPort.swift */; };
+		CE9A0A1D2EC9A0A100C0FFEE /* UTMIntelMacCamera.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE9A0A1C2EC9A0A100C0FFEE /* UTMIntelMacCamera.swift */; };
+		CE9A0A1B2EC9A0A100C0FFEE /* VIMCameraCapture.m in Sources */ = {isa = PBXBuildFile; fileRef = CE9A0A1A2EC9A0A100C0FFEE /* VIMCameraCapture.m */; };
 		CE9A0A162EC9A0A100C0FFEE /* UTMIntelMacClipboard.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE9A0A152EC9A0A100C0FFEE /* UTMIntelMacClipboard.swift */; };
 		CE9A0A142EC9A0A100C0FFEE /* UTMGamepadBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE9A0A112EC9A0A100C0FFEE /* UTMGamepadBridge.swift */; };
 		84A0A8882A47D5C50038F329 /* QEMUKit in Frameworks */ = {isa = PBXBuildFile; productRef = 84A0A8872A47D5C50038F329 /* QEMUKit */; };
@@ -2060,6 +2062,10 @@
 		84937F1C289764E8003148F4 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		84A0A8812A47D51D0038F329 /* QEMUHelperDelegate.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = QEMUHelperDelegate.h; sourceTree = "<group>"; };
 		84A0A8822A47D52E0038F329 /* UTMQemuPort.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = UTMQemuPort.swift; sourceTree = "<group>"; };
+		CE9A0A1C2EC9A0A100C0FFEE /* UTMIntelMacCamera.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UTMIntelMacCamera.swift; sourceTree = "<group>"; };
+		CE9A0A1A2EC9A0A100C0FFEE /* VIMCameraCapture.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = VIMCameraCapture.m; sourceTree = "<group>"; };
+		CE9A0A192EC9A0A100C0FFEE /* VIMCameraCapture.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = VIMCameraCapture.h; sourceTree = "<group>"; };
+		CE9A0A182EC9A0A100C0FFEE /* VIMCameraStream.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = VIMCameraStream.h; sourceTree = "<group>"; };
 		CE9A0A152EC9A0A100C0FFEE /* UTMIntelMacClipboard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UTMIntelMacClipboard.swift; sourceTree = "<group>"; };
 		CE9A0A112EC9A0A100C0FFEE /* UTMGamepadBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UTMGamepadBridge.swift; sourceTree = "<group>"; };
 		84A381A9268CB30C0048EE4D /* VMDrivesSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VMDrivesSettingsView.swift; sourceTree = "<group>"; };
@@ -3411,6 +3417,10 @@
 				84A0A8822A47D52E0038F329 /* UTMQemuPort.swift */,
 				CE9A0A152EC9A0A100C0FFEE /* UTMIntelMacClipboard.swift */,
 				CE9A0A112EC9A0A100C0FFEE /* UTMGamepadBridge.swift */,
+				CE9A0A1C2EC9A0A100C0FFEE /* UTMIntelMacCamera.swift */,
+				CE9A0A192EC9A0A100C0FFEE /* VIMCameraCapture.h */,
+				CE9A0A1A2EC9A0A100C0FFEE /* VIMCameraCapture.m */,
+				CE9A0A182EC9A0A100C0FFEE /* VIMCameraStream.h */,
 				CE03D05424D90BE000F76B84 /* UTMQemuSystem.h */,
 				CE03D05024D90B4E00F76B84 /* UTMQemuSystem.m */,
 				CEE8B4C12B71DF4C0035AE86 /* UTMQemuSystemBackends.h */,
@@ -4900,6 +4910,8 @@
 				84A0A8852A47D52E0038F329 /* UTMQemuPort.swift in Sources */,
 				CE9A0A162EC9A0A100C0FFEE /* UTMIntelMacClipboard.swift in Sources */,
 				CE9A0A142EC9A0A100C0FFEE /* UTMGamepadBridge.swift in Sources */,
+				CE9A0A1D2EC9A0A100C0FFEE /* UTMIntelMacCamera.swift in Sources */,
+				CE9A0A1B2EC9A0A100C0FFEE /* VIMCameraCapture.m in Sources */,
 				8432329628C2ED9000CFBC97 /* FileBrowseField.swift in Sources */,
 				CE88A09D2E1DDB4200EAA28E /* UTMASIFImage.m in Sources */,
 				848A98C2286A2257006F0550 /* UTMAppleConfigurationMacPlatform.swift in Sources */,

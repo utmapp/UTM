@@ -83,6 +83,11 @@ import Virtualization // for getting network interfaces
         socketURL.appendingPathComponent(information.uuid.uuidString).appendingPathExtension("spice")
     }
     
+    /// Return the socket file for giving the guest camera its pictures
+    var cameraSocketURL: URL {
+        socketURL.appendingPathComponent(information.uuid.uuidString).appendingPathExtension("camera")
+    }
+    
     /// Return the socket file for communicating with SWTPM
     var swtpmSocketURL: URL {
         socketURL.appendingPathComponent(information.uuid.uuidString).appendingPathExtension("swtpm")
@@ -460,6 +465,27 @@ import Virtualization // for getting network interfaces
         return false
         #endif
     }
+
+    #if os(macOS)
+    /// The guest has a camera that shows the host's. Not in remote sessions: the socket is local.
+    var hasMacCamera: Bool {
+        isIntelMacGuest && input.macCamera != .disabled && input.usbBusSupport != .disabled && !isRemoteSpice
+    }
+
+    /// Cameras the guest's device has, fixed at launch: one for each of the host's, but the iSight
+    /// and a camera the user chose are one.
+    var macCameraFunctions: Int {
+        input.macCamera == .isight ? 1 : max(1, VIMCameraCapture.hostCameras(forUID: input.hostCamera).count)
+    }
+
+    var macCameraFrameRate: Int {
+        input.macCamera == .isight ? 10 : 30
+    }
+
+    private var macCameraMJPEGFrames: UInt32 {
+        VIMCameraCapture.mjpegFrames(forCameraUID: VIMCameraCapture.hostCameras(forUID: input.hostCamera).first?["UID"] ?? "")
+    }
+    #endif
 
     /// Mac OS X Intel guest on the paravirtualized display (Mojave and later): VirtualIntelMac 2.3.3
     /// runs the Intel guest protocol inside QEMU, with Apple's arm64 framework from `appleGfxDonorURL`.
@@ -1689,6 +1715,19 @@ import Virtualization // for getting network interfaces
             f("-device")
             f("poweremu-gamepad,chardev=gamepad0,bus=usb-bus.0")
         }
+        #if os(macOS)
+        if hasMacCamera {
+            // VirtualIntelMac's camera; UTMIntelMacCamera connects to the socket and feeds it
+            f("-chardev")
+            f("socket,id=camera0,path=\(cameraSocketURL.lastPathComponent),server=on,wait=off")
+            f("-device")
+            if input.macCamera == .isight {
+                f("usb-camera,chardev=camera0,bus=usb-bus.0,isight=on,fps=\(macCameraFrameRate)")
+            } else {
+                f("usb-camera,chardev=camera0,bus=usb-bus.0,functions=\(macCameraFunctions),fps=\(macCameraFrameRate),mjpeg=\(macCameraMJPEGFrames)")
+            }
+        }
+        #endif
         #if WITH_USB
         let maxDevices = input.maximumUsbShare
         let buses = (maxDevices + 2) / 3

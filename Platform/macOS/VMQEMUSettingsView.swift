@@ -69,7 +69,8 @@ struct VMQEMUSettingsView: View {
         }
         NavigationLink {
             VMConfigInputView(config: $config.input, hasUsbSupport: config.system.architecture.hasUsbSupport,
-                              hasGameControllerSupport: [.ppc, .ppc64].contains(config.system.architecture) && config.system.target.rawValue == QEMUTarget_ppc.mac99.rawValue)
+                              hasGameControllerSupport: [.ppc, .ppc64].contains(config.system.architecture) && config.system.target.rawValue == QEMUTarget_ppc.mac99.rawValue,
+                              hasMacCameraSupport: config.isIntelMacGuest)
                 .scrollable()
                 .settingsToolbar()
         } label: {
