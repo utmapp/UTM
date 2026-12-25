@@ -127,9 +127,13 @@ done
 # libVIMPassthroughOpenGL from source with the fix; i386 stays VirtualIntelMac's prebuilt.
 # The 10.9 SDK stubs record ApplicationServices 64.0.0; fix-dylib-compat.py lowers it to
 # 10.6's 1.0.0, or dyld refuses the engine ("invalid code module").
-echo "==> Rebuilding Snow Leopard's x86_64 PassthroughOpenGL guest pair with the Quartz GL self-view fix"
+# UTM change (vim-iosurface-rg-planes.patch, also applied to the host executor): VLC 3 binds
+# VideoToolbox's biplanar 4:2:0 planes as unsized GL_RED/GL_RG IOSurface textures, which the
+# pinned element layout refused (red picture). Snow Leopard and Mavericks pairs carry it.
+echo "==> Rebuilding Snow Leopard's x86_64 PassthroughOpenGL guest pair with the Quartz GL self-view and RG plane fixes"
 git -C "$WORK/vim" checkout -q "$VIM_COMMIT" -- Source/PassthroughOpenGL Source/compat Source/probes
 git -C "$WORK/vim" apply "$HERE/vim-guest-padded-self-view.patch"
+git -C "$WORK/vim" apply "$HERE/vim-iosurface-rg-planes.patch"
 mkdir -p "$WORK/gl-sdk"
 for v in 10.9 10.6; do
   [ -d "$WORK/MacOSX$v.sdk" ] && cp -R "$WORK/MacOSX$v.sdk" "$WORK/gl-sdk/" && continue
@@ -148,6 +152,21 @@ for b in GLEngine libVIMPassthroughOpenGL.dylib; do
   G="$WORK/vim/$P/snowleopard/GuestTools/$b"
   lipo "$G" -replace x86_64 "$WORK/gl-pair/$b" -output "$WORK/$b.fixed"
   "$PY" -I "$HERE/fix-dylib-compat.py" "$WORK/$b.fixed"
+  codesign --force --sign - --digest-algorithm=sha1,sha256 "$WORK/$b.fixed"
+  mv "$WORK/$b.fixed" "$G"
+done
+
+# Mavericks: same RG plane fix only (the Quartz GL self-view fix is Snow Leopard's). VirtualIntelMac's
+# defaults for this script are Mavericks' (10.9 SDK and minimum); x86_64 only, i386 stays prebuilt.
+echo "==> Rebuilding Mavericks' x86_64 PassthroughOpenGL guest pair with the RG plane fix"
+git -C "$WORK/vim" checkout -q "$VIM_COMMIT" -- Source/PassthroughOpenGL Source/compat Source/probes
+git -C "$WORK/vim" apply "$HERE/vim-iosurface-rg-planes.patch"
+VIM_OPENGL_CC="$(xcrun -f clang)" VIM_OPENGL_SDK="$WORK/gl-sdk/MacOSX10.9.sdk" VIM_OPENGL_MIN_VERSION=10.9 \
+VIM_GUEST_GL_PAIR_BUILD="$WORK/gl-pair-mavericks" \
+  "$WORK/vim/Source/scripts/build-gl-pair-x64" >"$WORK/gl-pair-mavericks.log" 2>&1 || { tail -40 "$WORK/gl-pair-mavericks.log" >&2; echo "Mavericks guest GL build failed" >&2; exit 1; }
+for b in GLEngine libVIMPassthroughOpenGL.dylib; do
+  G="$WORK/vim/$P/mavericks/GuestTools/$b"
+  lipo "$G" -replace x86_64 "$WORK/gl-pair-mavericks/$b" -output "$WORK/$b.fixed"
   codesign --force --sign - --digest-algorithm=sha1,sha256 "$WORK/$b.fixed"
   mv "$WORK/$b.fixed" "$G"
 done

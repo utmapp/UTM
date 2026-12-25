@@ -1,0 +1,73 @@
+diff --git a/Source/PassthroughOpenGL/iosurface-element-layout.h b/Source/PassthroughOpenGL/iosurface-element-layout.h
+index 78b43e3..5ac4b99 100644
+--- a/Source/PassthroughOpenGL/iosurface-element-layout.h
++++ b/Source/PassthroughOpenGL/iosurface-element-layout.h
+@@ -8,7 +8,9 @@ static unsigned DGIOSurfaceElementBytes(unsigned internal)
+     switch(internal){
+     case GL_RGB:case GL_RGB8:case GL_RGBA:case GL_RGBA8:return 4;
+     case GL_LUMINANCE8:case 0x8229:return 1; /* GL_R8, not luminance sampling */
++    case 0x1903:return 1; /* UTM: unsized GL_RED (ARB_texture_rg), as GL_R8 */
+     case GL_LUMINANCE8_ALPHA8:return 2;
++    case 0x8227:case 0x822b:return 2; /* UTM: GL_RG / GL_RG8, NV12 chroma planes */
+     case 0x881a:return 8; /* GL_RGBA16F_ARB, native RGhA */
+     case 0x8814:return 16; /* GL_RGBA32F_ARB, native RGfA */
+     default:return 0;
+@@ -24,8 +26,13 @@ static unsigned DGIOSurfacePixelFormat(unsigned bytes)
+ }
+ static unsigned DGIOSurfaceGLFormat(unsigned bytes)
+ { return bytes==1?GL_LUMINANCE:bytes==2?GL_LUMINANCE_ALPHA:bytes>4?GL_RGBA:GL_BGRA; }
++/* UTM: red-green internals keep their own (non-luminance) sampling formats. */
++static int DGIOSurfaceRedInternal(unsigned internal){ return internal==0x8229||internal==0x1903; }
++static int DGIOSurfaceRGInternal(unsigned internal){ return internal==0x8227||internal==0x822b; }
+ static unsigned DGIOSurfaceInternalGLFormat(unsigned internal)
+-{ return internal==0x8229?0x1903:DGIOSurfaceGLFormat(DGIOSurfaceElementBytes(internal)); } /* GL_RED */
++{ return DGIOSurfaceRedInternal(internal)?0x1903: /* GL_RED */
++    DGIOSurfaceRGInternal(internal)?0x8227: /* GL_RG */
++    DGIOSurfaceGLFormat(DGIOSurfaceElementBytes(internal)); }
+ static unsigned DGIOSurfaceGLType(unsigned bytes)
+ { return bytes<4?GL_UNSIGNED_BYTE:bytes==8?0x140b:bytes==16?GL_FLOAT:GL_UNSIGNED_INT_8_8_8_8_REV; }
+ /* Snow's CGLIOSurface.h explicitly permits these native video bindings.
+diff --git a/Source/PassthroughOpenGL/passthrough-opengl-client.c b/Source/PassthroughOpenGL/passthrough-opengl-client.c
+index 955ed4c..940e792 100644
+--- a/Source/PassthroughOpenGL/passthrough-opengl-client.c
++++ b/Source/PassthroughOpenGL/passthrough-opengl-client.c
+@@ -2159,8 +2159,10 @@ int DGImportIOSurfaceTextureFormat(unsigned internal,unsigned format,unsigned ty
+     unsigned element_bytes=DGIOSurfaceTransferBytes(internal,format,type);
+     // Older executors know single-channel luminance but not red sampling.
+     // Keep their ordinary GL upload fallback instead of sending a new format.
+-    if(internal==0x8229 && !(c->connection->features&DG_FEATURE_IOSURFACE_RED8))return -1;
+-    if(internal!=0x8229 && element_bytes==1 && !(c->connection->capabilities&DG_CAP_IOSURFACE_LUMINANCE8)){
++    if(DGIOSurfaceRedInternal(internal) && !(c->connection->features&DG_FEATURE_IOSURFACE_RED8))return -1;
++    // UTM: same for red-green planes; old executors take the GL upload path.
++    if(DGIOSurfaceRGInternal(internal) && !(c->connection->features3&DG_FEATURE3_IOSURFACE_RG8))return -1;
++    if(!DGIOSurfaceRedInternal(internal) && element_bytes==1 && !(c->connection->capabilities&DG_CAP_IOSURFACE_LUMINANCE8)){
+         c->error=GL_INVALID_OPERATION;return 0;
+     }
+     if(!packed && element_bytes==2 && !(c->connection->capabilities&DG_CAP_IOSURFACE_LUMINANCE_ALPHA8)){
+diff --git a/Source/PassthroughOpenGL/passthrough-opengl-host.c b/Source/PassthroughOpenGL/passthrough-opengl-host.c
+index a9eb70f..a05fd8e 100644
+--- a/Source/PassthroughOpenGL/passthrough-opengl-host.c
++++ b/Source/PassthroughOpenGL/passthrough-opengl-host.c
+@@ -2277,7 +2277,8 @@ static int DGInterpretCommand(struct DGInterpreter *s,int fd,struct DGMessage *m
+                     DG_FEATURE_EVALUATOR_UPLOADS|DG_FEATURE_INTEGER_PARAMETERS|
+                     DG_FEATURE_TEXTURE_READ_LAYOUT|DG_FEATURE_TEXTURE_READ_CHUNKS|
+                     DG_FEATURE_TRANSFORM_FEEDBACK_NAMES|DG_FEATURE_INDEXED_STATE|DG_FEATURE_INTEGER_VERTEX_ARRAYS,
+-                    DG_HELLO_FEATURES2_MAGIC,0,DG_HELLO_FEATURES3_MAGIC,DG_FEATURE3_STIPPLE_READ|DG_FEATURE3_COMPACT_IMAGING|DG_FEATURE3_COMPACT_TEXTURE|DG_FEATURE3_BIG_ENDIAN_ARRAY_ELEMENT|DG_FEATURE3_ACCUMULATION_BUFFER};
++                    DG_HELLO_FEATURES2_MAGIC,0,DG_HELLO_FEATURES3_MAGIC,DG_FEATURE3_STIPPLE_READ|DG_FEATURE3_COMPACT_IMAGING|DG_FEATURE3_COMPACT_TEXTURE|DG_FEATURE3_BIG_ENDIAN_ARRAY_ELEMENT|DG_FEATURE3_ACCUMULATION_BUFFER|
++                    DG_FEATURE3_IOSURFACE_RG8};
+                 if(dlsym(RTLD_DEFAULT,"glClearBufferiv") && dlsym(RTLD_DEFAULT,"glClearBufferuiv") &&
+                    dlsym(RTLD_DEFAULT,"glClearBufferfv") && dlsym(RTLD_DEFAULT,"glClearBufferfi"))
+                     features.features|=DG_FEATURE_CLEAR_BUFFER;
+diff --git a/Source/PassthroughOpenGL/passthrough-opengl-wire.h b/Source/PassthroughOpenGL/passthrough-opengl-wire.h
+index 37ca190..e1e5e74 100644
+--- a/Source/PassthroughOpenGL/passthrough-opengl-wire.h
++++ b/Source/PassthroughOpenGL/passthrough-opengl-wire.h
+@@ -95,6 +95,8 @@
+ #define DG_FEATURE3_COMPACT_TEXTURE UINT32_C(4)
+ #define DG_FEATURE3_BIG_ENDIAN_ARRAY_ELEMENT UINT32_C(8)
+ #define DG_FEATURE3_ACCUMULATION_BUFFER UINT32_C(16)
++/* UTM: IOSurface imports of GL_RG/GL_RG8 planes (biplanar 4:2:0 video chroma). */
++#define DG_FEATURE3_IOSURFACE_RG8 UINT32_C(32)
+ /* DG_STRING(GL_NUM_EXTENSIONS) returns a stable bitmask, not the host's
+  * extension list. Only add a bit after qualifying its entire wire family. */
+ #define DG_CORE_EXTENSIONS(X) \
