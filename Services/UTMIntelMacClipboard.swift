@@ -170,14 +170,17 @@ final class UTMIntelMacClipboard: NSObject {
         pendingDelay = 0
     }
 
-    /// Lost helper or protocol error: provision again after a pause, as VirtualIntelMac does.
+    /// Lost helper or protocol error: provision again after a pause, as VirtualIntelMac does. The
+    /// pause is short after a working connection: the guest restarted (a PowerPC Mac restarts in
+    /// the same QEMU process) or its user logged out, and the helper has done nothing wrong.
     private func fail() {
+        let wasConnected = isAuthenticated
         logger.warning("Intel Mac clipboard\(isDisplayPowerOnly ? " (display power)" : ""): connection reset (\(transport))")
         resetConnection()
         if !isClassicMacOS {
             token = nil
         }
-        retryAfter = Date(timeIntervalSinceNow: 60)
+        retryAfter = Date(timeIntervalSinceNow: wasConnected ? 5 : 60)
     }
 
     // MARK: - Provisioning
