@@ -68,6 +68,9 @@
 "Group" = "群組";
 
 /* (No Comment) */
+"Home" = "主畫面";
+
+/* (No Comment) */
 "Left" = "左";
 
 /* (No Comment) */
@@ -99,6 +102,9 @@
 
 /* (No Comment) */
 "none given" = "未指定";
+
+/* (No Comment) */
+"Options" = "選項";
 
 /* (No Comment) */
 "Right" = "右";
@@ -144,4 +150,52 @@
 
 /* (No Comment) */
 "Up" = "上";
+
+/* (No Comment) */
+"About" = "關於";
+
+/* (No Comment) */
+"Build" = "建置版本";
+
+/* (No Comment) */
+"Cursor - Drag Speed" = "游標 - 拖曳速度";
+
+/* (No Comment) */
+"Cursor - Scroll Wheel" = "游標 - 滾輪";
+
+/* (No Comment) */
+"Default" = "預設";
+
+/* (No Comment) */
+"Devices" = "裝置";
+
+/* (No Comment) */
+"Disable screen dimming when idle" = "閒置時防止螢幕變暗";
+
+/* (No Comment) */
+"Do not save VM screenshot to disk" = "不要將虛擬機螢幕截圖儲存到磁碟";
+
+/* (No Comment) */
+"FPS Limit" = "FPS 上限";
+
+/* (No Comment) */
+"Graphics" = "圖形";
+
+/* (No Comment) */
+"Idle" = "閒置";
+
+/* (No Comment) */
+"Invert Scroll" = "反轉捲動";
+
+/* (No Comment) */
+"License" = "授權";
+
+/* (No Comment) */
+"Prefer device to external microphone" = "優先使用裝置內建麥克風，而非外接麥克風";
+
+/* (No Comment) */
+"Renderer Backend" = "算繪器後端";
+
+/* (No Comment) */
+"Version" = "版本";
 
