@@ -10,3 +10,15 @@ diff --color -Naur a/meson.build b/meson.build
    libslirp_deps += [
      cc.find_library('resolv')
    ]
+diff --color -Naur a/src/socket.c b/src/socket.c
+--- a/src/socket.c
++++ b/src/socket.c
+@@ -868,7 +868,7 @@
+         (haddr->sa_family == AF_INET6 && slirp_socket_set_v6only(s, (flags & SS_HOSTFWD_V6ONLY) != 0) < 0) ||
+         (slirp_socket_set_fast_reuse(s) < 0) ||
+         (bind(s, haddr, haddrlen) < 0) ||
+-        (listen(s, 1) < 0)) {
++        (listen(s, SOMAXCONN) < 0)) {
+         int tmperrno = errno; /* Don't clobber the real reason we failed */
+         if (have_valid_socket(s)) {
+             closesocket(s);
