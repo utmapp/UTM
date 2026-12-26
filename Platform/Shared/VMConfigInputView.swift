@@ -15,10 +15,15 @@
 //
 
 import SwiftUI
+#if os(macOS)
+import AVFoundation
+#endif
 
 struct VMConfigInputView: View {
     @Binding var config: UTMQemuConfigurationInput
     let hasUsbSupport: Bool
+    var hasGameControllerSupport: Bool = false
+    var hasMacCameraSupport: Bool = false
 
     var body: some View {
         VStack {
@@ -38,7 +43,28 @@ struct VMConfigInputView: View {
                             Text("Share USB devices from host")
                         }
                         NumberStepper("Maximum Shared USB Devices", value: $config.maximumUsbShare, in: UTMQemuConfigurationInput.maximumUsbShareRange, onEditingChanged: validateMaxUsb)
+                            #if os(macOS)
+                            .padding(.bottom) // the space a section's description leaves
+                            #endif
                     }.disabled(!jb_has_usb_entitlement())
+                }
+                #endif
+                
+                #if os(macOS)
+                if hasGameControllerSupport && config.usbBusSupport != .disabled {
+                    DetailedSection("Game Controller", description: "Gives the guest a USB gamepad that Mac OS X recognises without a driver, driven by the game controller connected to this Mac.") {
+                        Toggle(isOn: $config.hasGameController) {
+                            Text("Use host game controller")
+                        }
+                    }
+                }
+                if hasMacCameraSupport && config.usbBusSupport != .disabled {
+                    Section(header: Text("Camera")) {
+                        VMConfigConstantPicker("Camera", selection: $config.macCamera)
+                        if config.macCamera != .disabled {
+                            HostCameraPicker(selection: $config.hostCamera)
+                        }
+                    }
                 }
                 #endif
                 
@@ -54,6 +80,33 @@ struct VMConfigInputView: View {
         config.clampMaximumUsbShare()
     }
 }
+
+#if os(macOS)
+/// Chooses which of this Mac's cameras the guest sees.
+private struct HostCameraPicker: View {
+    @Binding var selection: String?
+    @State private var cameras: [[String: String]] = []
+    
+    var body: some View {
+        Picker("Host Camera", selection: $selection) {
+            Text("Automatic").tag(String?.none)
+            ForEach(cameras, id: \.self) { camera in
+                Text(camera["Name"] ?? "").tag(camera["UID"])
+            }
+            if let selection = selection, !cameras.contains(where: { $0["UID"] == selection }) {
+                Text("Not connected").tag(String?.some(selection))
+            }
+        }
+        .onAppear(perform: update)
+        .onReceive(NotificationCenter.default.publisher(for: AVCaptureDevice.wasConnectedNotification)) { _ in update() }
+        .onReceive(NotificationCenter.default.publisher(for: AVCaptureDevice.wasDisconnectedNotification)) { _ in update() }
+    }
+    
+    private func update() {
+        cameras = VIMCameraCapture.hostCameras()
+    }
+}
+#endif
 
 fileprivate enum UsbSupport: Int, Identifiable {
     case off
