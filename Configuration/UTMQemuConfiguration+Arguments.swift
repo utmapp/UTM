@@ -393,7 +393,7 @@ import Virtualization // for getting network interfaces
         guard userArgumentsGraphicSize == nil, let host = hostFullScreenPixelSize else {
             return nil
         }
-        let vramMib = max(displays.first?.vgaRamMib ?? 0, Self.classicMacAccelMinVramMib)
+        let vramMib = max(displays.first?.vgaRamMib ?? 0, 16) // QEMU's default is 16 MiB
         var width = Double(host.0 / host.2), height = Double(host.1 / host.2)
         let fit = min(1, (Double(vramMib * 1024 * 1024 / 2) / (width * height * 4)).squareRoot())
         width *= fit
@@ -1372,7 +1372,7 @@ import Virtualization // for getting network interfaces
         #if WITH_USB
         let maxDevices = input.maximumUsbShare
         let buses = (maxDevices + 2) / 3
-        if isMacOS9Guest {
+        if isClassicMacNewWorld && !isRadeonR300Used {
             // Mac OS 9 drives only the machine's own OHCI controller: it has no
             // EHCI, UHCI or xHCI driver, and an EHCI it cannot drive on a PCI
             // interrupt line it shares with another device (mac99 has four for
@@ -1406,7 +1406,7 @@ import Virtualization // for getting network interfaces
             f("-chardev")
             f("spicevmc,name=usbredir,id=usbredirchardev\(i)")
             f("-device")
-            if isMacOS9Guest {
+            if isClassicMacNewWorld && !isRadeonR300Used {
                 f("usb-redir,chardev=usbredirchardev\(i),id=usbredirdev\(i),bus=usb-bus.0")
             } else {
                 f("usb-redir,chardev=usbredirchardev\(i),id=usbredirdev\(i),bus=usb-controller-\(i/3).0")
