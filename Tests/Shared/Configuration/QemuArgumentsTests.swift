@@ -430,13 +430,54 @@ import XCTest
         XCTAssertTrue(pflashDrives(config).isEmpty)
     }
 
+    // MARK: Power Mac G5
+
+    /// mac99 on the 64-bit QEMU is a Power Mac G5: every device goes where the U3/K2 machine
+    /// has it, as `ide.0` does not exist there and a card on the HyperTransport root hangs
+    /// Mac OS X.
+    func testPowerMacG5Devices() throws {
+        let config = configuration(architecture: .ppc64, target: QEMUTarget_ppc64.mac99)
+        config.system.cpuCount = 0
+        config.drives = [drive(config, interface: .ide), drive(config, interface: .ide), drive(config, interface: .ide)]
+        let list = arguments(config)
+        let disks = list.devices(ofType: "ide-hd").map { QEMUArgumentList.options($0) }
+        XCTAssertEqual(disks.count, 3)
+        XCTAssertTrue(disks[0].contains("bus=sata.0"))
+        XCTAssertTrue(disks[1].contains("bus=sata.1"))
+        XCTAssertTrue(disks[2].contains("bus=ide.2") && disks[2].contains("unit=0"))
+        let card = try XCTUnwrap(list.devices(ofType: "ati-radeon-9700").first)
+        XCTAssertTrue(QEMUArgumentList.options(card).contains("bus=pci.0"), card)
+        XCTAssertTrue(list.devices(ofType: "sungem").isEmpty)
+        XCTAssertTrue(list.values(of: "-net").contains { $0.contains("model=sungem") })
+        XCTAssertEqual(list.values(of: "-bios"), ["openbios-ppc-g5"])
+        XCTAssertTrue(list.values(of: "-drive").contains { $0.hasPrefix("if=mtd,") })
+        XCTAssertTrue(try smpOptions(config).contains("cpus=2"))
+        XCTAssertFalse(list.values(of: "-prom-env").contains { $0.contains("init-program") })
+        // Without pen pressure Photoshop paints only the first dab of a stroke.
+        XCTAssertTrue(list.values(of: "-global").contains("usb-tablet.tip-pressure=on"))
+        XCTAssertFalse(list.values(of: "-global").contains("usb-tablet.extra-controls=on"))
+    }
+
+    /// The same machine with a G4 CPU stays a Power Mac G4.
+    func testMac99WithG4CpuOnPpc64IsNotAG5() throws {
+        let config = configuration(architecture: .ppc64, target: QEMUTarget_ppc64.mac99)
+        config.system.cpu = QEMUCPU_ppc64._7447a
+        config.system.cpuCount = 4
+        config.drives = [drive(config, interface: .ide)]
+        let list = arguments(config)
+        let disk = try XCTUnwrap(list.devices(ofType: "ide-hd").first)
+        XCTAssertTrue(QEMUArgumentList.options(disk).contains("bus=ide.0"), disk)
+        XCTAssertTrue(try smpOptions(config).contains("cpus=1"))
+        XCTAssertFalse(list.values(of: "-drive").contains { $0.hasPrefix("if=mtd,") })
+    }
+
     // MARK: PowerPC CPU count
 
     /// The PowerPC boards that QEMU limits to one CPU, under both PowerPC architectures.
     private let singleCpuPowerPCTargets: [(QEMUArchitecture, any QEMUTarget)] = [
         QEMUTarget_ppc._40p, .amigaone, .bamboo, .g3beige, .mac99, .none, .pegasos2, .sam460ex, .virtex_ml507,
     ].map { (.ppc, $0) } + [
-        QEMUTarget_ppc64._40p, .amigaone, .bamboo, .g3beige, .mac99, .pegasos2, .sam460ex, .virtex_ml507,
+        QEMUTarget_ppc64._40p, .amigaone, .bamboo, .g3beige, .pegasos2, .sam460ex, .virtex_ml507,
     ].map { (.ppc64, $0) }
 
     private func smpOptions(_ config: UTMQemuConfiguration, file: StaticString = #filePath, line: UInt = #line) throws -> [String] {

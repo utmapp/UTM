@@ -6853,6 +6853,9 @@ enum QEMUDisplayDevice_or1k: String, CaseIterable, QEMUDisplayDevice {
 }
 
 enum QEMUDisplayDevice_ppc: String, CaseIterable, QEMUDisplayDevice {
+    case ati_radeon_7000 = "ati-radeon-7000"
+    case ati_radeon_9000 = "ati-radeon-9000"
+    case ati_radeon_9700 = "ati-radeon-9700"
     case cirrus_vga = "cirrus-vga"
     case sm501
     case VGA
@@ -6866,6 +6869,9 @@ enum QEMUDisplayDevice_ppc: String, CaseIterable, QEMUDisplayDevice {
 
     var prettyValue: String {
         switch self {
+        case .ati_radeon_7000: return "ATI Radeon 7000 (ati-radeon-7000)"
+        case .ati_radeon_9000: return "ATI Radeon 9000 (ati-radeon-9000)"
+        case .ati_radeon_9700: return "ATI Radeon 9700 (ati-radeon-9700)"
         case .cirrus_vga: return "Cirrus CLGD 54xx VGA (cirrus-vga)"
         case .sm501: return "SM501 Display Controller (sm501)"
         case .VGA: return "VGA"
@@ -6881,6 +6887,9 @@ enum QEMUDisplayDevice_ppc: String, CaseIterable, QEMUDisplayDevice {
 }
 
 enum QEMUDisplayDevice_ppc64: String, CaseIterable, QEMUDisplayDevice {
+    case ati_radeon_7000 = "ati-radeon-7000"
+    case ati_radeon_9000 = "ati-radeon-9000"
+    case ati_radeon_9700 = "ati-radeon-9700"
     case cirrus_vga = "cirrus-vga"
     case sm501
     case VGA
@@ -6896,6 +6905,9 @@ enum QEMUDisplayDevice_ppc64: String, CaseIterable, QEMUDisplayDevice {
 
     var prettyValue: String {
         switch self {
+        case .ati_radeon_7000: return "ATI Radeon 7000 (ati-radeon-7000)"
+        case .ati_radeon_9000: return "ATI Radeon 9000 (ati-radeon-9000)"
+        case .ati_radeon_9700: return "ATI Radeon 9700 (ati-radeon-9700)"
         case .cirrus_vga: return "Cirrus CLGD 54xx VGA (cirrus-vga)"
         case .sm501: return "SM501 Display Controller (sm501)"
         case .VGA: return "VGA"
@@ -7109,6 +7121,7 @@ enum QEMUDisplayDevice_x86_64: String, CaseIterable, QEMUDisplayDevice {
     case VGA
     case ati_vga = "ati-vga"
     case bochs_display = "bochs-display"
+    case apple_gfx_pci = "apple-gfx-pci"
     case isa_cirrus_vga = "isa-cirrus-vga"
     case isa_vga = "isa-vga"
     case ramfb
@@ -7131,6 +7144,7 @@ enum QEMUDisplayDevice_x86_64: String, CaseIterable, QEMUDisplayDevice {
         case .VGA: return "VGA"
         case .ati_vga: return "ati-vga"
         case .bochs_display: return "bochs-display"
+        case .apple_gfx_pci: return "macOS Paravirtualized Graphics PCI Display Controller (apple-gfx-pci)"
         case .isa_cirrus_vga: return "isa-cirrus-vga"
         case .isa_vga: return "isa-vga"
         case .ramfb: return "ram framebuffer standalone device (ramfb)"

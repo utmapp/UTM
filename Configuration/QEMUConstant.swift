@@ -187,6 +187,21 @@ enum QEMUUSBBus: String, CaseIterable, QEMUConstant {
     }
 }
 
+/// Camera an Intel Mac OS X guest gets from the host's cameras
+enum QEMUMacCamera: String, CaseIterable, QEMUConstant {
+    case disabled = "Disabled"
+    case usbVideo = "USBVideo"
+    case isight = "iSight"
+
+    var prettyValue: String {
+        switch self {
+        case .disabled: return NSLocalizedString("Disabled", comment: "UTMQemuConstants")
+        case .usbVideo: return NSLocalizedString("USB camera (OS X 10.7 or later)", comment: "UTMQemuConstants")
+        case .isight: return NSLocalizedString("Built-in iSight (Mac OS X 10.6 or earlier)", comment: "UTMQemuConstants")
+        }
+    }
+}
+
 // MARK: Network constants
 
 enum QEMUNetworkMode: String, CaseIterable, QEMUConstant {
@@ -399,6 +414,7 @@ enum QEMUPackageFileName: String {
     case images = "Images"
     case debugLog = "debug.log"
     case efiVariables = "efi_vars.fd"
+    case macNvram = "nvram.img"
     case tpmData = "tpmdata"
     case vmState = "vmstate"
 }
