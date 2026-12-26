@@ -24,6 +24,8 @@ struct VMConfigInputView: View {
     let hasUsbSupport: Bool
     var hasGameControllerSupport: Bool = false
     var hasMacCameraSupport: Bool = false
+    /// The guest is only offered the built-in iSight (Mac OS X on PowerPC)
+    var isISightOnly: Bool = false
 
     var body: some View {
         VStack {
@@ -60,7 +62,14 @@ struct VMConfigInputView: View {
                 }
                 if hasMacCameraSupport && config.usbBusSupport != .disabled {
                     Section(header: Text("Camera")) {
-                        VMConfigConstantPicker("Camera", selection: $config.macCamera)
+                        if isISightOnly {
+                            Toggle(isOn: Binding(get: { config.macCamera != .disabled },
+                                                 set: { config.macCamera = $0 ? .isight : .disabled })) {
+                                Text("Built-in iSight")
+                            }
+                        } else {
+                            VMConfigConstantPicker("Camera", selection: $config.macCamera)
+                        }
                         if config.macCamera != .disabled {
                             HostCameraPicker(selection: $config.hostCamera)
                         }
