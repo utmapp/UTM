@@ -348,8 +348,21 @@ extension VMDisplayQemuMetalWindowController {
         if isDisplaySizeDynamic || (!displayConfig!.isNativeResolution && renderer.viewportScale < currentScreenScale) {
             renderer.viewportScale = nativeScale
         }
-        let fullContentWidth = size.width * renderer.viewportScale / currentScreenScale
-        let fullContentHeight = size.height * renderer.viewportScale / currentScreenScale
+        var fullContentWidth = size.width * renderer.viewportScale / currentScreenScale
+        var fullContentHeight = size.height * renderer.viewportScale / currentScreenScale
+        // a guest mode larger than the screen (1680x1050 on a 1512x982 point
+        // laptop panel) would put the bottom of its window off the screen:
+        // scale the image down to the visible area instead
+        if !isDisplaySizeDynamic, let screenSize = window.screen?.visibleFrame.size {
+            let excessSize = window.frameRect(forContentRect: .zero).size
+            let fit = min((screenSize.width - excessSize.width) / fullContentWidth,
+                          (screenSize.height - excessSize.height) / fullContentHeight)
+            if fit < 1 {
+                renderer.viewportScale *= fit
+                fullContentWidth *= fit
+                fullContentHeight *= fit
+            }
+        }
         let contentRect = CGRect(x: window.frame.origin.x,
                                  y: 0,
                                  width: ceil(fullContentWidth),
