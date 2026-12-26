@@ -926,6 +926,12 @@ import Virtualization // for getting network interfaces
     }
     
     @QEMUArgumentBuilder private var architectureArguments: [QEMUArgument] {
+        if isClassicMacNewWorld && isRadeonUsed {
+            // Mac OS X does not sleep while the case is open; like S3 below,
+            // only the display is turned off
+            f("-global")
+            f("via-pmu.case-open=on")
+        }
         if system.architecture == .x86_64 || system.architecture == .i386 {
             f("-global")
             f("PIIX4_PM.disable_s3=1") // applies for pc-i440fx-* types
