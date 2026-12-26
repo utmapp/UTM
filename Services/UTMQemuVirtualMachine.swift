@@ -53,6 +53,12 @@ final class UTMQemuVirtualMachine: UTMSpiceVirtualMachine {
     }
     
     static let capabilities = Capabilities()
+
+    #if os(macOS)
+    /// Posted (object: the VM, userInfo "isSleeping": Bool) when a Mojave or later guest's
+    /// display sleeps or wakes, reported by VirtualIntelMac's display power observer
+    static let guestDisplayPowerDidChange = Notification.Name("UTMQemuGuestDisplayPowerDidChange")
+    #endif
     
     private(set) var pathUrl: URL {
         didSet {
@@ -91,9 +97,29 @@ final class UTMQemuVirtualMachine: UTMSpiceVirtualMachine {
         }
         
         didSet {
+            #if os(macOS)
+            updateRunningActivity()
+            #endif
             delegate?.virtualMachine(self, didTransitionToState: state)
         }
     }
+
+    #if os(macOS)
+    /// Keeps App Nap off while the VM runs, as ppc-osx-vgpu's QEMU display does: a hidden or
+    /// occluded UTM window must not move the emulator to efficiency cores or coalesce its timers.
+    private var runningActivity: NSObjectProtocol?
+
+    private func updateRunningActivity() {
+        if state == .stopped {
+            if let activity = runningActivity {
+                ProcessInfo.processInfo.endActivity(activity)
+                runningActivity = nil
+            }
+        } else if runningActivity == nil {
+            runningActivity = ProcessInfo.processInfo.beginActivity(options: [.userInitiated, .latencyCritical], reason: "Virtual machine is running")
+        }
+    }
+    #endif
     
     var screenshot: UTMVirtualMachineScreenshot? {
         willSet {
@@ -127,6 +153,17 @@ final class UTMQemuVirtualMachine: UTMSpiceVirtualMachine {
     
     /// Pipe interface (alternative to UTMSpiceIO)
     private var pipeInterface: UTMPipeInterface?
+    
+    #if os(macOS)
+    /// Host game controller for the guest's USB gamepad
+    @MainActor private var gamepadBridge: UTMGamepadBridge?
+    /// Text clipboard for Mac OS X guests with VirtualIntelMac's helpers
+    @MainActor private var intelMacClipboard: UTMIntelMacClipboard?
+    /// VirtualIntelMac's display power observer for Mojave and later
+    @MainActor private var intelMacDisplayPower: UTMIntelMacClipboard?
+    /// The host's cameras for Intel Mac guests
+    @MainActor private var intelMacCamera: UTMIntelMacCamera?
+    #endif
 
     /// Directory of the files created for a remote session, removed when the session ends
     private var remoteSessionURL: URL?
@@ -155,6 +192,18 @@ final class UTMQemuVirtualMachine: UTMSpiceVirtualMachine {
     }
     
     private var startTask: Task<Void, any Error>?
+
+    /// QEMU process of the running VM, kept past QEMUKit's stop to read why it ended
+    private var launchedSystem: UTMQemuSystem?
+
+    /// Guest-initiated restarts in the last minute (VirtualIntelMac's reboot-loop guard)
+    private var recentGuestRestarts: [Date] = []
+
+    /// A reset was requested from UTM, which always starts the VM again
+    private var isHostRestartRequested = false
+
+    /// Options of the last start, reused when a restart starts a new process
+    private var lastStartOptions: UTMVirtualMachineStartOptions = []
     
     private var swtpm: UTMSWTPM?
     
@@ -310,6 +359,16 @@ extension UTMQemuVirtualMachine {
         }
     }
     
+    /// Power Mac G5 machines saved before UTM kept their NVRAM do not have the file yet.
+    @MainActor private func qemuEnsureMacNvramAvailable() async throws {
+        guard config.system.isPowerMacG5, let nvramURL = config.qemu.macNvramURL else {
+            return
+        }
+        if !FileManager.default.fileExists(atPath: nvramURL.path) {
+            _ = try await config.qemu.saveData(to: nvramURL.deletingLastPathComponent(), for: config.system)
+        }
+    }
+
     private func determineSnapshotSupport() async -> Error? {
         // predetermined reasons
         if isRunningAsDisposible {
@@ -400,8 +459,9 @@ extension UTMQemuVirtualMachine {
         system.shmemDirectoryURL = await config.shmemDirectoryURL
         system.appSandboxGroupId = await config.sharedMemoryGroupIdentifier
         system.hasDebugLog = hasDebugLog
-        // last, so it overrides any variable set above
-        system.extraEnvironment = environment
+        // last, so it overrides any variable set above; per-guest tuning first
+        system.extraEnvironment = (await config.qemuEnvironment).merging(environment) { _, caller in caller }
+        launchedSystem = system
         try Task.checkCancellation()
 
         if isShortcut {
@@ -470,6 +530,7 @@ extension UTMQemuVirtualMachine {
         
         // create EFI variables for legacy config as well as handle UEFI resets
         try await qemuEnsureEfiVarsAvailable()
+        try await qemuEnsureMacNvramAvailable()
         try Task.checkCancellation()
         
         // start QEMU
@@ -512,6 +573,62 @@ extension UTMQemuVirtualMachine {
         // save ioService and let it set the delegate
         self.ioService = interface as? UTMSpiceIO
         self.pipeInterface = interface as? UTMPipeInterface
+        #if os(macOS)
+        let hasGameController = await config.input.hasGameController
+        if hasGameController, let ioService = interface as? UTMSpiceIO {
+            await MainActor.run {
+                let bridge = UTMGamepadBridge(ioService: ioService)
+                bridge.start()
+                self.gamepadBridge = bridge
+            }
+        }
+        let isIntelMacGuest = await config.isIntelMacGuest
+        let isIntelMacPassthroughGuest = await config.isIntelMacPassthroughGuest
+        let isMacOSXPPCGuest = await config.isMacOSXPPCGuest
+        let hasClipboardSharing = await config.sharing.hasClipboardSharing
+        let isMacOS9Guest = await config.isMacOS9Guest
+        if isMacOS9Guest && hasClipboardSharing, let ioService = interface as? UTMSpiceIO {
+            await MainActor.run {
+                let clipboard = UTMIntelMacClipboard(vm: self, ioService: ioService, isVirtio: true, isClassicMacOS: true)
+                clipboard.start()
+                self.intelMacClipboard = clipboard
+            }
+        }
+        if (isIntelMacGuest || isMacOSXPPCGuest) && hasClipboardSharing, let ioService = interface as? UTMSpiceIO {
+            // Mojave and later reach the helper over VirtIO; older guests over a serial port
+            let isVirtio = isIntelMacGuest && !isIntelMacPassthroughGuest
+            await MainActor.run {
+                let clipboard = UTMIntelMacClipboard(vm: self, ioService: ioService, isVirtio: isVirtio)
+                clipboard.start()
+                self.intelMacClipboard = clipboard
+            }
+        }
+        if isIntelMacGuest && !isIntelMacPassthroughGuest, let ioService = interface as? UTMSpiceIO {
+            await MainActor.run {
+                let displayPower = UTMIntelMacClipboard(vm: self, ioService: ioService, isVirtio: true, isDisplayPowerOnly: true) { [weak self] isSleeping in
+                    guard let self = self else {
+                        return
+                    }
+                    NotificationCenter.default.post(name: Self.guestDisplayPowerDidChange, object: self, userInfo: ["isSleeping": isSleeping])
+                }
+                displayPower.start()
+                self.intelMacDisplayPower = displayPower
+            }
+        }
+        if await config.hasMacCamera, interface is UTMSpiceIO {
+            // relative, as SPICE's socket: the full path can be too long, and UTMSpiceIO has
+            // made the sockets' directory the current one
+            let socketPath = await config.cameraSocketURL.lastPathComponent
+            let functions = await config.macCameraFunctions
+            let frameRate = await config.macCameraFrameRate
+            let hostCamera = await config.input.hostCamera
+            await MainActor.run {
+                let camera = UTMIntelMacCamera(socketPath: socketPath, functions: functions, frameRate: frameRate, hostCamera: hostCamera)
+                camera.start()
+                self.intelMacCamera = camera
+            }
+        }
+        #endif
         self.isRunningAsDisposible = isRunningAsDisposible
         
         // test out snapshots
@@ -547,6 +664,7 @@ extension UTMQemuVirtualMachine {
             throw UTMQemuVirtualMachineError.invalidVmState
         }
         state = .starting
+        lastStartOptions = options
         do {
             startTask = Task {
                 try await _start(options: options, environment: environment)
@@ -608,14 +726,22 @@ extension UTMQemuVirtualMachine {
         isRunningAsDisposible = false
     }
     
-    private func _restart() async throws {
+    /// - Returns: true when QEMU ends on the reset and the VM starts in a new process
+    private func _restart() async throws -> Bool {
         if await registryEntry.isSuspended {
             try? await deleteSnapshot()
         }
         guard let monitor = await qemuVM.monitor else {
             throw UTMQemuVirtualMachineError.invalidVmState
         }
+        if launchedSystem?.extraEnvironment?["QEMU_REBOOT_EXIT_STATUS"] != nil {
+            // -action reboot=shutdown: QEMU may quit before it replies
+            isHostRestartRequested = true
+            try? await monitor.qemuReset()
+            return true
+        }
         try await monitor.qemuReset()
+        return false
     }
     
     func restart() async throws {
@@ -624,7 +750,9 @@ extension UTMQemuVirtualMachine {
         }
         state = .stopping
         do {
-            try await _restart()
+            if try await _restart() {
+                return // stopping, then started again by qemuVMDidStop
+            }
             state = .started
         } catch {
             state = .stopped
@@ -851,12 +979,28 @@ extension UTMQemuVirtualMachine: QEMUVirtualMachineDelegate {
     }
     
     func qemuVMDidStop(_ qemuVM: QEMUVirtualMachine) {
+        let isRestart = launchedSystem?.didRequestRestart == true
+        let isHostRestart = isHostRestartRequested
+        launchedSystem = nil
+        isHostRestartRequested = false
         #if WITH_SERVER
         spicePort = nil
         spiceServerInfo = nil
         #endif
         swtpm?.stop()
         swtpm = nil
+        #if os(macOS)
+        Task { @MainActor in
+            gamepadBridge?.stop()
+            gamepadBridge = nil
+            intelMacClipboard?.stop()
+            intelMacClipboard = nil
+            intelMacDisplayPower?.stop()
+            intelMacDisplayPower = nil
+            intelMacCamera?.stop()
+            intelMacCamera = nil
+        }
+        #endif
         ioService = nil
         ioServiceDelegate = nil
         pipeInterface?.disconnect()
@@ -865,6 +1009,28 @@ extension UTMQemuVirtualMachine: QEMUVirtualMachineDelegate {
         snapshotUnsupportedError = nil
         try? saveScreenshot()
         state = .stopped
+        if isRestart {
+            startAfterRestart(isHostRestart: isHostRestart)
+        }
+    }
+
+    /// Start a fresh QEMU process where the old one ended on a reset
+    /// (`-action reboot=shutdown`), as VirtualIntelMac does for Intel Mac guests.
+    private func startAfterRestart(isHostRestart: Bool) {
+        let now = Date()
+        recentGuestRestarts = recentGuestRestarts.filter { now.timeIntervalSince($0) < 60 }
+        if !isHostRestart {
+            guard recentGuestRestarts.count < 6 else {
+                logger.error("Guest restarted \(recentGuestRestarts.count) times in a minute, not starting it again")
+                recentGuestRestarts = []
+                delegate?.virtualMachine(self, didErrorWithMessage: NSLocalizedString("The virtual machine restarted repeatedly and was stopped.", comment: "UTMQemuVirtualMachine"))
+                return
+            }
+            recentGuestRestarts.append(now)
+        }
+        logger.debug("Starting a new QEMU process after a restart")
+        // a disposable VM stays disposable, but loses its changes at the restart
+        requestVmStart(options: lastStartOptions.subtracting(.bootRecovery))
     }
     
     func qemuVM(_ qemuVM: QEMUVirtualMachine, didError error: Error) {

@@ -33,6 +33,8 @@ final class VMMetalViewKeyboardTests: XCTestCase {
         func mouseDown(button: CSInputButton, mask: CSInputButton) {}
         func mouseUp(button: CSInputButton, mask: CSInputButton) {}
         func mouseScroll(dy: CGFloat, buttonMask: CSInputButton) {}
+        var sendsWheelSteps: Bool { false }
+        func mouseWheel(horizontal: Int, vertical: Int) {}
         func keyDown(scanCode: Int) { keyDowns.append(scanCode) }
         func keyUp(scanCode: Int) { keyUps.append(scanCode) }
         func syncCapsLock(with modifier: NSEvent.ModifierFlags?) {}

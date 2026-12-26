@@ -684,7 +684,7 @@ extension VMWizardState {
         case quadra800
         //case powerMacG3Beige
         case powerMacG4
-        //case powerMacG5
+        case powerMacG5
         case i440FX
         case q35
         case arm64Virt
@@ -697,7 +697,7 @@ extension VMWizardState {
             case .quadra800: "Macintosh Quadra 800 (1993, M68K)"
             //case .powerMacG3Beige: "Power Macintosh G3 (1997, Beige)"
             case .powerMacG4: "Power Macintosh G4 (1999, PPC)"
-            //case .powerMacG5: "Power Macintosh G5 (2003, PPC64)"
+            case .powerMacG5: "Power Macintosh G5 (2004, PPC64)"
             case .i440FX: "Intel i440FX based PC (1996, i386)"
             case .q35: "Intel ICH9 based PC (2009, x86_64)"
             case .arm64Virt: "ARM64 virtual machine (2014, ARM64)"
@@ -710,7 +710,7 @@ extension VMWizardState {
             case .quadra800: return .m68k
             //case .powerMacG3Beige: return .ppc
             case .powerMacG4: return .ppc
-            //case .powerMacG5: return .ppc64
+            case .powerMacG5: return .ppc64
             case .i440FX: return .i386
             case .q35: return .x86_64
             case .arm64Virt: return .aarch64
@@ -723,7 +723,7 @@ extension VMWizardState {
             case .quadra800: return QEMUTarget_m68k.q800
             //case .powerMacG3Beige: return QEMUTarget_ppc.g3beige
             case .powerMacG4: return QEMUTarget_ppc.mac99
-            //case .powerMacG5: return QEMUTarget_ppc.mac99
+            case .powerMacG5: return QEMUTarget_ppc64.mac99
             case .i440FX: return QEMUTarget_i386.pc
             case .q35: return QEMUTarget_x86_64.q35
             case .arm64Virt: return QEMUTarget_aarch64.virt
@@ -736,7 +736,7 @@ extension VMWizardState {
             case .quadra800: return 8
             //case .powerMacG3Beige: return 32
             case .powerMacG4: return 64
-            //case .powerMacG5: return 64
+            case .powerMacG5: return 256
             default: return 0
             }
         }
@@ -746,7 +746,7 @@ extension VMWizardState {
             case .quadra800: return 1024
             //case .powerMacG3Beige: return 2047
             case .powerMacG4: return 2048
-            //case .powerMacG5: return 2048
+            case .powerMacG5: return 2048
             default: return 0
             }
         }
@@ -756,7 +756,7 @@ extension VMWizardState {
             case .quadra800: return 128
             //case .powerMacG3Beige: return 512
             case .powerMacG4: return 512
-            //case .powerMacG5: return 512
+            case .powerMacG5: return 2048
             case .i440FX: return 512
             #if os(macOS)
             default: return 4096
@@ -769,6 +769,7 @@ extension VMWizardState {
         var defaultStorageGiB: Int {
             switch self {
             case .quadra800, .powerMacG4: return 2
+            case .powerMacG5: return 20
             case .i440FX: return 2
             #if os(macOS)
             default: return 64
@@ -781,13 +782,14 @@ extension VMWizardState {
         var maxSupportedCores: Int {
             switch self {
             case .quadra800, .powerMacG4: return 1
+            case .powerMacG5: return 2
             default: return 0
             }
         }
 
         var isLegacyHardware: Bool {
             switch self {
-            case .quadra800, .powerMacG4, .i440FX: return true
+            case .quadra800, .powerMacG4, .powerMacG5, .i440FX: return true
             default: return false
             }
         }
@@ -798,7 +800,7 @@ extension VMWizardState {
             case .macOS: return [.arm64Virt].contains(self)
             case .Linux: return true
             case .Windows: return [.i440FX, .q35, .arm64Virt].contains(self)
-            case .ClassicMacOS: return [.quadra800, .powerMacG4].contains(self)
+            case .ClassicMacOS: return [.quadra800, .powerMacG4, .powerMacG5].contains(self)
             }
         }
 

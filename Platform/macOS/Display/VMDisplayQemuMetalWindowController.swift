@@ -19,6 +19,8 @@ import Carbon.HIToolbox
 import SwiftUI
 
 class VMDisplayQemuMetalWindowController: VMDisplayQemuWindowController {
+    /// Sub-pixel part of captured-mouse motion carried to the next event.
+    private var relativeMouseRemainder = CGPoint.zero
     var metalView: VMMetalView!
     var renderer: CSMetalRenderer!
 
@@ -45,6 +47,10 @@ class VMDisplayQemuMetalWindowController: VMDisplayQemuWindowController {
     private var globalEventMonitor: Any? = nil
     private var ctrlKeyDown: Bool = false
     private var screenChangedToken: Any?
+    private var guestDisplayPowerToken: Any?
+    /// Black cover while the guest display sleeps, so the last frame isn't left on screen
+    /// (as VirtualIntelMac's display view does); input still reaches the display below
+    private var displaySleepCover: VMDisplaySleepCover?
 
     private var displayConfig: UTMQemuConfigurationDisplay? {
         vmQemuConfig?.displays[id]
@@ -69,6 +75,8 @@ class VMDisplayQemuMetalWindowController: VMDisplayQemuWindowController {
     @Setting("IsCapsLockKey") private var isCapsLockKey: Bool = false
     @Setting("IsNumLockForced") private var isNumLockForced: Bool = false
     @Setting("InvertScroll") private var isInvertScroll: Bool = false
+    /// The last wheel steps sent through QMP: the next ones wait for it, so steps stay in order.
+    private var wheelTask: Task<Void, Never>?
     @Setting("QEMURendererFPSLimit") private var rendererFpsLimit: Int = 0
     
     // MARK: - Init
@@ -119,6 +127,11 @@ class VMDisplayQemuMetalWindowController: VMDisplayQemuWindowController {
             restoreDynamicResolution(for: window)
         }
 
+        guestDisplayPowerToken = NotificationCenter.default.addObserver(forName: UTMQemuVirtualMachine.guestDisplayPowerDidChange, object: qemuVM, queue: .main) { [weak self] notification in
+            let isSleeping = notification.userInfo?["isSleeping"] as? Bool ?? false
+            self?.setGuestDisplaySleeping(isSleeping)
+        }
+
         super.windowDidLoad()
     }
     
@@ -129,7 +142,26 @@ class VMDisplayQemuMetalWindowController: VMDisplayQemuWindowController {
             NotificationCenter.default.removeObserver(screenChangedToken)
         }
         screenChangedToken = nil
+        if let guestDisplayPowerToken = guestDisplayPowerToken {
+            NotificationCenter.default.removeObserver(guestDisplayPowerToken)
+        }
+        guestDisplayPowerToken = nil
         super.windowWillClose(notification)
+    }
+
+    private func setGuestDisplaySleeping(_ isSleeping: Bool) {
+        if isSleeping {
+            guard displaySleepCover == nil else {
+                return
+            }
+            let cover = VMDisplaySleepCover(frame: displayView.bounds)
+            cover.autoresizingMask = [.width, .height]
+            displayView.addSubview(cover, positioned: .above, relativeTo: metalView)
+            displaySleepCover = cover
+        } else {
+            displaySleepCover?.removeFromSuperview()
+            displaySleepCover = nil
+        }
     }
     
     override func enterLive() {
@@ -165,12 +197,13 @@ class VMDisplayQemuMetalWindowController: VMDisplayQemuWindowController {
     }
     
     override func enterSuspended(isBusy busy: Bool) {
+        setGuestDisplaySleeping(false)
         if !busy {
             metalView.isHidden = true
             screenshotView.image = vm.screenshot?.image
             screenshotView.isHidden = false
         }
-        if vm.state == .stopped {
+        if displayedState == .stopped {
             vmDisplay = nil
             vmInput = nil
             displaySize = .zero
@@ -271,7 +304,7 @@ extension VMDisplayQemuMetalWindowController {
     }
     
     override func spiceDynamicResolutionSupportDidChange(_ supported: Bool) {
-        guard displayConfig!.isDynamicResolution else {
+        guard displayConfig!.isDynamicResolution, !isFixedGuestPanel else {
             super.spiceDynamicResolutionSupportDidChange(supported)
             return
         }
@@ -348,8 +381,21 @@ extension VMDisplayQemuMetalWindowController {
         if isDisplaySizeDynamic || (!displayConfig!.isNativeResolution && renderer.viewportScale < currentScreenScale) {
             renderer.viewportScale = nativeScale
         }
-        let fullContentWidth = size.width * renderer.viewportScale / currentScreenScale
-        let fullContentHeight = size.height * renderer.viewportScale / currentScreenScale
+        var fullContentWidth = size.width * renderer.viewportScale / currentScreenScale
+        var fullContentHeight = size.height * renderer.viewportScale / currentScreenScale
+        // a guest mode larger than the screen (1680x1050 on a 1512x982 point
+        // laptop panel) would put the bottom of its window off the screen:
+        // scale the image down to the visible area instead
+        if !isDisplaySizeDynamic, let screenSize = window.screen?.visibleFrame.size {
+            let excessSize = window.frameRect(forContentRect: .zero).size
+            let fit = min((screenSize.width - excessSize.width) / fullContentWidth,
+                          (screenSize.height - excessSize.height) / fullContentHeight)
+            if fit < 1 {
+                renderer.viewportScale *= fit
+                fullContentWidth *= fit
+                fullContentHeight *= fit
+            }
+        }
         let contentRect = CGRect(x: window.frame.origin.x,
                                  y: 0,
                                  width: ceil(fullContentWidth),
@@ -382,11 +428,23 @@ extension VMDisplayQemuMetalWindowController {
         return targetFrameSize
     }
     
+    /// Mac OS X guests on apple-gfx-pci keep the fixed full-screen size UTM gives the helper, with
+    /// its list of sizes for Displays (as Snow Leopard and Mavericks keep their host panel): the
+    /// window only scales the image.
+    private var isFixedGuestPanel: Bool {
+        displayConfig?.hardware.rawValue == "apple-gfx-pci" && vmQemuConfig.system.architecture == .x86_64
+    }
+
     fileprivate func updateGuestResolution(for window: NSWindow, frameSize: NSSize) -> NSSize {
-        guard let vmDisplay = self.vmDisplay else { return frameSize }
+        guard let vmDisplay = self.vmDisplay, !isFixedGuestPanel else { return frameSize }
         let currentScreenScale = window.screen?.backingScaleFactor ?? 1.0
         let nativeScale = displayConfig!.isNativeResolution ? currentScreenScale : 1.0
-        let targetSize = window.contentRect(forFrameRect: CGRect(origin: .zero, size: frameSize)).size
+        var targetSize = window.contentRect(forFrameRect: CGRect(origin: .zero, size: frameSize)).size
+        if #available(macOS 12, *), isFullScreen, let screen = window.screen, screen.safeAreaInsets.top > 0 {
+            // on a Mac with a notch the full-screen frame includes the notch strip, but the
+            // display is shown below it: ask the guest for the visible area only
+            targetSize = CGSize(width: screen.frame.width, height: screen.frame.height - screen.safeAreaInsets.top)
+        }
         let targetSizeScaled = displayConfig!.isNativeResolution ? targetSize.applying(CGAffineTransform(scaleX: nativeScale, y: nativeScale)) : targetSize
         logger.debug("Requesting resolution: (\(targetSizeScaled.width), \(targetSizeScaled.height))")
         let bounds = CGRect(origin: .zero, size: targetSizeScaled)
@@ -441,6 +499,10 @@ extension VMDisplayQemuMetalWindowController {
     
     func windowDidEnterFullScreen(_ notification: Notification) {
         isFullScreen = true
+        if isDisplaySizeDynamic, let window = window {
+            // the resize during the transition ran before isFullScreen was set
+            _ = updateGuestResolution(for: window, frameSize: window.frame.size)
+        }
         if isFullScreenAutoCapture {
             captureMouse()
         }
@@ -494,7 +556,7 @@ extension VMDisplayQemuMetalWindowController {
     }
 
     func restoreDynamicResolution(for window: NSWindow) {
-        guard let resolution = vm.registryEntry.resolutionSettings[id] else {
+        guard let resolution = vm.registryEntry.resolutionSettings[id], !isFixedGuestPanel else {
             return
         }
         if resolution.isFullscreen && !isFullScreen {
@@ -585,7 +647,16 @@ extension VMDisplayQemuMetalWindowController: VMMetalViewInputDelegate {
             qemuVM.requestInputTablet(false)
             return
         }
-        let translated = CGPoint(x: relativePoint.x, y: -relativePoint.y)
+        // Cocoa deltas are in points and SPICE takes whole pixels: scale to guest
+        // pixels like the absolute path, and carry the fraction to the next event
+        // instead of truncating it (otherwise slow moves are lost on Retina).
+        let currentScreenScale = window?.screen?.backingScaleFactor ?? 1.0
+        let viewportScale = renderer?.viewportScale ?? 1.0
+        let scale = currentScreenScale / viewportScale
+        let dx = relativePoint.x * scale + relativeMouseRemainder.x
+        let dy = -relativePoint.y * scale + relativeMouseRemainder.y
+        let translated = CGPoint(x: dx.rounded(.towardZero), y: dy.rounded(.towardZero))
+        relativeMouseRemainder = CGPoint(x: dx - translated.x, y: dy - translated.y)
         vmInput.sendMouseMotion(buttonMask, relativePoint: translated, forMonitorID: vmDisplay?.monitorID ?? 0)
     }
     
@@ -610,6 +681,35 @@ extension VMDisplayQemuMetalWindowController: VMMetalViewInputDelegate {
     func mouseScroll(dy: CGFloat, buttonMask: CSInputButton) {
         let scrollDy = isInvertScroll ? -dy : dy
         vmInput?.sendMouseScroll(.smooth, buttonMask: buttonMask, dy: scrollDy)
+    }
+
+    /// Intel Mac guests get both wheels, as VirtualIntelMac sends them: SPICE carries only the vertical one,
+    /// so the steps go through QMP input-send-event to the tablet's horizontal wheel (extra-controls).
+    var sendsWheelSteps: Bool {
+        vmQemuConfig.isIntelMacGuest
+    }
+
+    func mouseWheel(horizontal: Int, vertical: Int) {
+        // Same direction as `mouseScroll`: CocoaSpice turns a positive delta into wheel down.
+        let sign = isInvertScroll ? 1 : -1
+        let horizontal = horizontal * sign
+        let vertical = vertical * sign
+        let previous = wheelTask
+        wheelTask = Task { @MainActor in
+            await previous?.value
+            guard let monitor = await qemuVM.monitor else {
+                // no QMP (remote session): the vertical wheel through SPICE
+                for _ in 0..<abs(vertical) {
+                    vmInput?.sendMouseScroll(vertical > 0 ? .up : .down, buttonMask: [], dy: 0)
+                }
+                return
+            }
+            do {
+                try await monitor.sendWheel(horizontal: horizontal, vertical: vertical)
+            } catch {
+                logger.debug("wheel steps not sent: \(error.localizedDescription)")
+            }
+        }
     }
     
     private func sendExtendedKey(_ button: CSInputKey, keyCode: Int) {
@@ -753,5 +853,22 @@ extension VMDisplayQemuMetalWindowController {
         let sheetWindow = NSWindow(contentViewController: content)
         sheetWindow.setContentSize(fittingSize)
         window.beginSheet(sheetWindow)
+    }
+}
+
+/// Opaque black view that lets mouse events through to the display under it
+private final class VMDisplaySleepCover: NSView {
+    override init(frame frameRect: NSRect) {
+        super.init(frame: frameRect)
+        wantsLayer = true
+        layer?.backgroundColor = NSColor.black.cgColor
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    override func hitTest(_ point: NSPoint) -> NSView? {
+        nil
     }
 }

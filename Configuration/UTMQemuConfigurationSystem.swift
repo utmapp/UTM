@@ -92,6 +92,17 @@ struct UTMQemuConfigurationSystem: Codable {
     }
 }
 
+// MARK: - Power Mac G5
+
+extension UTMQemuConfigurationSystem {
+    /// mac99 with a 970 CPU (the 64-bit QEMU's default) is a Power Mac G5: another chipset
+    /// (U3/K2) than the G4's, with its own firmware, buses and NVRAM.
+    var isPowerMacG5: Bool {
+        architecture == .ppc64 && target.rawValue == QEMUTarget_ppc64.mac99.rawValue &&
+            (cpu.rawValue == QEMUCPU_ppc64.default.rawValue || cpu.rawValue.hasPrefix("970"))
+    }
+}
+
 // MARK: - Conversion of old config format
 
 extension UTMQemuConfigurationSystem {
