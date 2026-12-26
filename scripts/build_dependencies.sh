@@ -1022,6 +1022,14 @@ build_vim_passthrough_opengl () {
     cp "$DIR/out/libVIMPassthroughOpenGLHost.dylib" "$PREFIX/lib/libVIMPassthroughOpenGLHost.dylib"
 }
 
+# apple-gfx-pci is off by default since QEMU 11.2. The Apple silicon bridge opens
+# ParavirtualizedGraphics at run time, so it does not need the SDK's framework.
+set_pvg_flags () {
+    if [ "$PLATFORM" == "macos" ] && [ "$ARCH" == "arm64" ] && [ -f "$QEMU_DIR/hw/display/apple-gfx-arm64-bridge.mm" ]; then
+        PVG_BUILD_FLAGS="--enable-pvg"
+    fi
+}
+
 # Apple's donor for apple-gfx-pci on Intel Mac guests, shipped inside the app as VirtualIntelMac
 # does (Runtime/Donor): the arm64 ParavirtualizedGraphics framework QEMU loads in-process, set to
 # the guest's 4 KiB pages by VIM's guarded patcher. Extracted with VIM's own SHA-256 checked
@@ -1344,7 +1352,8 @@ copy_private_headers
 build_pkg_config
 build_qemu_dependencies
 build_vim_hybrid_hypervisor
-build $QEMU_DIR --cross-prefix="" $QEMU_PLATFORM_BUILD_FLAGS $QEMU_DEBUG_FLAGS $HVDBT_BUILD_FLAGS
+set_pvg_flags
+build $QEMU_DIR --cross-prefix="" $QEMU_PLATFORM_BUILD_FLAGS $QEMU_DEBUG_FLAGS $HVDBT_BUILD_FLAGS $PVG_BUILD_FLAGS
 build_spice_client
 build_vulkan_drivers
 build_d3d_drivers
