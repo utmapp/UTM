@@ -469,17 +469,28 @@ import Virtualization // for getting network interfaces
     #if os(macOS)
     /// The guest has a camera that shows the host's. Not in remote sessions: the socket is local.
     var hasMacCamera: Bool {
-        isIntelMacGuest && input.macCamera != .disabled && input.usbBusSupport != .disabled && !isRemoteSpice
+        (isIntelMacGuest || isMacOSXPPCGuest) && input.macCamera != .disabled && input.usbBusSupport != .disabled && !isRemoteSpice
+    }
+
+    /// The guest's camera is the built-in iSight, the only one Mac OS X on PowerPC is offered.
+    var isMacCameraISight: Bool {
+        isMacOSXPPCGuest || input.macCamera == .isight
+    }
+
+    /// The iSight's frames only fit a USB 2.0 bus. Intel guests have one as the machine's own;
+    /// the Power Mac's is USB 1.1, so there the camera goes to the USB 2.0 controller.
+    private var macCameraBus: String {
+        return isMacOSXPPCGuest ? "usb-controller-0.0" : "usb-bus.0"
     }
 
     /// Cameras the guest's device has, fixed at launch: one for each of the host's, but the iSight
     /// and a camera the user chose are one.
     var macCameraFunctions: Int {
-        input.macCamera == .isight ? 1 : max(1, VIMCameraCapture.hostCameras(forUID: input.hostCamera).count)
+        isMacCameraISight ? 1 : max(1, VIMCameraCapture.hostCameras(forUID: input.hostCamera).count)
     }
 
     var macCameraFrameRate: Int {
-        input.macCamera == .isight ? 10 : 30
+        isMacCameraISight && !isMacOSXPPCGuest ? 10 : 30
     }
 
     private var macCameraMJPEGFrames: UInt32 {
@@ -1715,22 +1726,14 @@ import Virtualization // for getting network interfaces
             f("-device")
             f("poweremu-gamepad,chardev=gamepad0,bus=usb-bus.0")
         }
-        #if os(macOS)
-        if hasMacCamera {
-            // VirtualIntelMac's camera; UTMIntelMacCamera connects to the socket and feeds it
-            f("-chardev")
-            f("socket,id=camera0,path=\(cameraSocketURL.lastPathComponent),server=on,wait=off")
-            f("-device")
-            if input.macCamera == .isight {
-                f("usb-camera,chardev=camera0,bus=usb-bus.0,isight=on,fps=\(macCameraFrameRate)")
-            } else {
-                f("usb-camera,chardev=camera0,bus=usb-bus.0,functions=\(macCameraFunctions),fps=\(macCameraFrameRate),mjpeg=\(macCameraMJPEGFrames)")
-            }
-        }
-        #endif
         #if WITH_USB
         let maxDevices = input.maximumUsbShare
+        #if os(macOS)
+        // the camera of a Power Mac G4 needs a controller even with no device to share
+        let buses = max((maxDevices + 2) / 3, hasMacCamera && isMacOSXPPCGuest ? 1 : 0)
+        #else
         let buses = (maxDevices + 2) / 3
+        #endif
         if isMacOS9Guest {
             // Mac OS 9 drives only the machine's own OHCI controller: it has no
             // EHCI, UHCI or xHCI driver, and an EHCI it cannot drive on a PCI
@@ -1739,7 +1742,7 @@ import Virtualization // for getting network interfaces
             // hangs startup when it is the Radeon. Redirect USB devices to the
             // OHCI bus, where Mac OS 9 can use them; QEMU adds a hub there when
             // its ports run out.
-        } else if input.usbBusSupport == .usb3_0 {
+        } else if input.usbBusSupport == .usb3_0 && !isMacOSXPPCGuest { // which has no xHCI driver
             var controller = "qemu-xhci"
             if isPcCompatible {
                 controller = "nec-usb-xhci"
@@ -1769,6 +1772,19 @@ import Virtualization // for getting network interfaces
                 f("usb-redir,chardev=usbredirchardev\(i),id=usbredirdev\(i),bus=usb-bus.0")
             } else {
                 f("usb-redir,chardev=usbredirchardev\(i),id=usbredirdev\(i),bus=usb-controller-\(i/3).0")
+            }
+        }
+        #endif
+        #if os(macOS)
+        if hasMacCamera {
+            // VirtualIntelMac's camera; UTMIntelMacCamera connects to the socket and feeds it
+            f("-chardev")
+            f("socket,id=camera0,path=\(cameraSocketURL.lastPathComponent),server=on,wait=off")
+            f("-device")
+            if isMacCameraISight {
+                f("usb-camera,chardev=camera0,bus=\(macCameraBus),isight=on,fps=\(macCameraFrameRate)")
+            } else {
+                f("usb-camera,chardev=camera0,bus=\(macCameraBus),functions=\(macCameraFunctions),fps=\(macCameraFrameRate),mjpeg=\(macCameraMJPEGFrames)")
             }
         }
         #endif

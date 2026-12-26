@@ -187,7 +187,7 @@ enum QEMUUSBBus: String, CaseIterable, QEMUConstant {
     }
 }
 
-/// Camera an Intel Mac OS X guest gets from the host's cameras
+/// Camera a Mac OS X guest gets from the host's cameras
 enum QEMUMacCamera: String, CaseIterable, QEMUConstant {
     case disabled = "Disabled"
     case usbVideo = "USBVideo"
