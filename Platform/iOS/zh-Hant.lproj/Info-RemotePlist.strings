@@ -5,4 +5,4 @@
 "NSLocalNetworkUsageDescription" = "UTM 使用本機網路尋找並連接到 UTM 遠端伺服器。";
 
 /* Privacy - Microphone Usage Description */
-"NSMicrophoneUsageDescription" = "任何虛擬機都需要權限，才能透過麥克風錄音。";
+"NSMicrophoneUsageDescription" = "虛擬機需要此權限，才能透過麥克風錄音。";

@@ -117,7 +117,7 @@
 "A running VM became unavailable before requesting power down." = "要求關機前，執行中的虛擬機已無法使用。";
 
 /* UTMSnapshotService */
-"A snapshot needs a drive that the virtual machine can write to." = "快照需要一台虛擬機可寫入的磁碟機。";
+"A snapshot needs a drive that the virtual machine can write to." = "快照需要一個虛擬機可寫入的磁碟機。";
 
 /* UTMScriptingAppDelegate */
 "A valid backend must be specified." = "需要指定有效的後端。";
@@ -183,7 +183,7 @@
 "An invalid value of '%@' is used in the configuration file." = "組態檔案中有使用無效的「%@」值。";
 
 /* UTMScriptingAppDelegate */
-"An IPSW recovery image must be specified to create a macOS virtual machine." = "必須指定 IPSW 還原映像檔，才能建立 macOS 虛擬機。";
+"An IPSW recovery image must be specified to create a macOS virtual machine." = "必須指定 IPSW 復原映像檔，才能建立 macOS 虛擬機。";
 
 /* UTMRemoteSpiceVirtualMachine */
 "An operation is already in progress." = "已有操作正在進行。";
@@ -319,7 +319,7 @@
 "Boot into recovery mode." = "啟動到恢復模式。";
 
 /* No comment provided by engineer. */
-"Boot IMG Image" = "開機 IMG 映像檔";
+"Boot IMG Image" = "IMG 開機映像檔";
 
 /* No comment provided by engineer. */
 "Boot ISO Image" = "開機 ISO 映像檔";
@@ -520,7 +520,7 @@ VMDisplayQemuDisplayController */
 "Control" = "Control";
 
 /* No comment provided by engineer. */
-"Copy" = "複製";
+"Copy" = "拷貝";
 
 /* No comment provided by engineer. */
 "CoreAudio (Output Only)" = "CoreAudio（只能輸出）";
@@ -644,13 +644,13 @@ VMDisplayQemuDisplayController */
 "Different versions of Mac OS require different VIA option." = "不同版本的 Mac OS 需要不同的 VIA 選項。";
 
 /* No comment provided by engineer. */
-"Directory" = "檔案夾";
+"Directory" = "資料夾";
 
 /* No comment provided by engineer. */
-"Directory Share Mode" = "檔案夾共享模式";
+"Directory Share Mode" = "資料夾共享模式";
 
 /* VMDisplayAppleWindowController */
-"Directory sharing" = "檔案夾共享";
+"Directory sharing" = "資料夾共享";
 
 /* No comment provided by engineer. */
 "Disable VM screenshot" = "停用虛擬機螢幕截圖";
@@ -733,7 +733,7 @@ VMDisplayQemuDisplayController */
 "Do you want to force stop this VM and lose all unsaved data?" = "您是否要強制中止此虛擬機，遺失所有未儲存的資料？";
 
 /* No comment provided by engineer. */
-"Do you want to forget all clients and generate a new server identity? Any clients that previously paired with this server will be instructed to manually unpair with this server before they can connect again." = "要忘記所有用戶端並產生新的伺服器身分嗎？先前與此伺服器配對的用戶端，必須先手動取消與此伺服器的配對，之後才能再次連接。";
+"Do you want to forget all clients and generate a new server identity? Any clients that previously paired with this server will be instructed to manually unpair with this server before they can connect again." = "要忘記所有用戶端並產生新的伺服器身分嗎？系統會指示先前與此伺服器配對的用戶端先手動取消配對，之後才能再次連接。";
 
 /* No comment provided by engineer. */
 "Do you want to forget the selected client(s)?" = "要忘記所選的用戶端嗎？";
@@ -877,7 +877,7 @@ VMDisplayQemuDisplayController */
 "End" = "End";
 
 /* No comment provided by engineer. */
-"Enjoying the app? Consider making a donation to support development." = "喜歡這個 App 嗎？不妨捐款支持開發。";
+"Enjoying the app? Consider making a donation to support development." = "喜歡這個 App 嗎？不妨捐款支援開發。";
 
 /* VMDisplayWindowController */
 "Error" = "錯誤";
@@ -920,7 +920,7 @@ UTMRemoteServer */
 "Failed to access file." = "無法存取檔案。";
 
 /* UTMQemuVirtualMachine */
-"Failed to access shared directory." = "無法存取共享檔案夾。";
+"Failed to access shared directory." = "無法存取共享資料夾。";
 
 /* ContentView */
 "Failed to attach to JitStreamer:\n%@" = "無法附加到 JitStreamer：\n%@";
@@ -929,7 +929,7 @@ UTMRemoteServer */
 "Failed to attach to JitStreamer." = "無法附加到 JitStreamer。";
 
 /* UTMSpiceIO */
-"Failed to change current directory." = "無法更改目前檔案夾。";
+"Failed to change current directory." = "無法更改目前資料夾。";
 
 /* UTMData */
 "Failed to clone VM." = "無法複製虛擬機。";
@@ -1429,7 +1429,7 @@ VMDisplayWindowController */
 "Linux Settings" = "Linux 設定";
 
 /* No comment provided by engineer. */
-"Lock drive images when in use" = "使用中時鎖定磁碟機映像檔";
+"Lock drive images when in use" = "使用時鎖定磁碟機映像檔";
 
 /* No comment provided by engineer. */
 "Logging" = "日誌";
@@ -1579,7 +1579,7 @@ VMDisplayWindowController */
 "New Key" = "新增按鍵";
 
 /* No comment provided by engineer. */
-"New Shared Directory…" = "新增共享檔案夾…";
+"New Shared Directory…" = "新增共享資料夾…";
 
 /* No comment provided by engineer. */
 "New VM" = "新增虛擬機";
@@ -1718,7 +1718,7 @@ VMDisplayWindowController */
 "Option (⌥) is Meta key" = "Option (⌥) 即 Meta 鍵";
 
 /* No comment provided by engineer. */
-"Optionally select a directory to make accessible inside the VM. Note that support for shared directories varies by the guest operating system and may require additional guest drivers to be installed. See UTM support pages for more details." = "選擇性選取虛擬機內能夠存取的目錄。注意共享檔案夾的支援度因客體作業系統而異，可能會需要安裝額外的客體驅動程式。請查閱 UTM 支援頁面深入了解。";
+"Optionally select a directory to make accessible inside the VM. Note that support for shared directories varies by the guest operating system and may require additional guest drivers to be installed. See UTM support pages for more details." = "選擇性選取虛擬機內能夠存取的目錄。注意共享資料夾的支援度因客體作業系統而異，可能會需要安裝額外的客體驅動程式。請查閱 UTM 支援頁面深入了解。";
 
 /* No comment provided by engineer. */
 "Options here only apply on next boot and are not saved." = "這裡的選項只會在下次開機時生效，且不會儲存。";
@@ -1754,7 +1754,7 @@ VMDisplayWindowController */
 "period" = "週期";
 
 /* UTMRemoteClient */
-"Please allow this app to access your local network when prompted or in Settings." = "出現提示時，或在「設定」中，請允許此 App 存取你的本機網路。";
+"Please allow this app to access your local network when prompted or in Settings." = "請在出現提示時或前往「設定」，允許此 App 存取你的本機網路。";
 
 /* VMWizardState */
 "Please select a boot image." = "請選擇開機映像檔。";
@@ -2027,7 +2027,7 @@ VMDisplayWindowController */
 "Save State (Default)" = "儲存狀態（預設）";
 
 /* No comment provided by engineer. */
-"Save the current state of the virtual machine as a snapshot to return to it later." = "將虛擬機目前的狀態儲存為快照，以便稍後返回。";
+"Save the current state of the virtual machine as a snapshot to return to it later." = "將虛擬機目前的狀態儲存為快照，以便稍後還原至這個狀態。";
 
 /* No comment provided by engineer. */
 "Saved" = "已儲存";
@@ -2070,7 +2070,7 @@ VMDisplayWindowController */
 
 /* VMDisplayAppleWindowController
    VMDisplayWindowController */
-"Select Shared Folder" = "選擇共享檔案夾";
+"Select Shared Folder" = "選擇共享資料夾";
 
 /* SavePanel */
 "Select where to export QEMU command:" = "選擇匯出 QEMU 命令的位置：";
@@ -2113,10 +2113,10 @@ VMDisplayWindowController */
 "Share a copy of this VM and all its data." = "分享虛擬機和其所有資料的複製。";
 
 /* No comment provided by engineer. */
-"Share Directory" = "共享檔案夾";
+"Share Directory" = "共享資料夾";
 
 /* No comment provided by engineer. */
-"Shared Directory: %@" = "共享目錄：%@";
+"Shared Directory: %@" = "共享資料夾：%@";
 
 /* No comment provided by engineer. */
 "Share is read only" = "共享的資料是唯讀的";
@@ -2140,16 +2140,16 @@ VMDisplayWindowController */
 "Share…" = "分享…";
 
 /* No comment provided by engineer. */
-"Shared directories in macOS VMs are only available in macOS 13 and later." = "要和 macOS 虛擬機共享檔案夾，需要 macOS 13 以上的版本。";
+"Shared directories in macOS VMs are only available in macOS 13 and later." = "要和 macOS 虛擬機共享資料夾，需要 macOS 13 以上的版本。";
 
 /* No comment provided by engineer. */
-"Shared Directory" = "共享檔案夾";
+"Shared Directory" = "共享資料夾";
 
 /* No comment provided by engineer. */
-"Shared Directory Path" = "共享檔案夾路徑";
+"Shared Directory Path" = "共享資料夾路徑";
 
 /* VMDisplayWindowController */
-"Shared Folder" = "共享檔案夾";
+"Shared Folder" = "共享資料夾";
 
 /* UTMQemuConstants */
 "Shared Network" = "共享網路";
@@ -2239,7 +2239,7 @@ VMDisplayWindowController */
 "Sound Backend" = "音效卡後端";
 
 /* UTMData */
-"Space cannot be reclaimed from a drive while it holds snapshots or a suspended state." = "磁碟機保存快照或暫停狀態時，無法回收其空間。";
+"Space cannot be reclaimed from a drive while it holds snapshots or a suspended state." = "磁碟機仍有快照或暫停狀態時，無法回收其空間。";
 
 /* No comment provided by engineer. */
 "Specify the size of the drive where data will be stored into." = "指定存放資料的磁碟機大小。";
@@ -2305,7 +2305,7 @@ VMDisplayWindowController */
 "Suspend" = "暫停";
 
 /* No comment provided by engineer. */
-"Support UTM" = "支持 UTM";
+"Support UTM" = "支援 UTM";
 
 /* VMDisplayQemuWindowController */
 "Suspend is not supported for virtualization." = "「虛擬化」不支援暫停。";
@@ -2422,7 +2422,7 @@ VMDisplayWindowController */
 "The full name for the guest account is not valid." = "客體帳號的全名無效。";
 
 /* UTMAppleVirtualMachine */
-"The guest can only be set up automatically on the first start after macOS is installed. It cannot be set up before macOS is installed, from a saved state, or in recovery mode." = "客體系統只能在安裝 macOS 後第一次啟動時自動設定。無法在安裝 macOS 前、從已儲存狀態，或在還原模式中設定。";
+"The guest can only be set up automatically on the first start after macOS is installed. It cannot be set up before macOS is installed, from a saved state, or in recovery mode." = "客體系統只能在安裝 macOS 後第一次啟動時自動設定。無法在安裝 macOS 前、從已儲存狀態，或在復原模式中設定。";
 
 /* UTMDownloadSupportToolsTaskError */
 "The guest support tools have already been mounted." = "客體支援工具已經裝載。";
@@ -2458,7 +2458,7 @@ VMDisplayWindowController */
 "The QEMU guest agent is not running or not installed on the guest." = "未執行或未在客體安裝 QEMU 客體代理程式。";
 
 /* UTMAppleVirtualMachine */
-"The recovery IPSW cannot be read. Please select a new IPSW in Boot settings." = "無法讀取還原 IPSW。請在開機設定中選擇新的 IPSW。";
+"The recovery IPSW cannot be read. Please select a new IPSW in Boot settings." = "無法讀取復原 IPSW。請在開機設定中選擇新的 IPSW。";
 
 /* No comment provided by engineer. */
 "The selected architecture is unsupported in this version of UTM." = "目前版本的 UTM 不支援選擇的系統架構。";
@@ -2476,7 +2476,7 @@ VMDisplayWindowController */
 "The server interface version does not match the client." = "伺服器介面版本與用戶端不符。";
 
 /* UTMSnapshotService */
-"The snapshot '%@' cannot be restored because it does not cover every drive of the virtual machine, such as a drive added after it was taken." = "無法還原快照「%@」，因為它未涵蓋虛擬機的每一台磁碟機，例如建立快照後新增的磁碟機。";
+"The snapshot '%@' cannot be restored because it does not cover every drive of the virtual machine, such as a drive added after it was taken." = "無法還原快照「%@」，因為它未涵蓋虛擬機的每一個磁碟機，例如建立快照後新增的磁碟機。";
 
 /* UTMSnapshotService */
 "The snapshot '%@' does not exist." = "快照「%@」不存在。";
@@ -2506,7 +2506,7 @@ VMDisplayWindowController */
 "The username for the guest account is not valid." = "客體帳號的使用者名稱無效。";
 
 /* UTMSnapshotService */
-"The virtual machine is in an invalid state for this snapshot operation." = "虛擬機目前的狀態不適合執行此快照操作。";
+"The virtual machine is in an invalid state for this snapshot operation." = "虛擬機目前的狀態無效，無法執行此快照操作。";
 
 /* UTMQemuVirtualMachine */
 "The virtual machine is in an invalid state." = "虛擬機的狀態不正確。";
@@ -2518,7 +2518,7 @@ VMDisplayWindowController */
 "The virtual machine must be stopped before this operation can be performed." = "在執行本動作前，虛擬機必須先停止。";
 
 /* UTMSnapshotService */
-"The name '%@' is not a valid snapshot name. Use letters, numbers, and the characters _.- (up to 64 characters)." = "名稱「%@」不是有效的快照名稱。請使用字母、數字與 _.- 字元（最多 64 個字元）。";
+"The name '%@' is not a valid snapshot name. Use letters, numbers, and the characters _.- (up to 64 characters)." = "名稱「%@」不是有效的快照名稱。請使用英文字母、數字與 _.- 字元（最多 64 個字元）。";
 
 /* UTMSnapshotService */
 "The name '%@' is reserved and cannot be used for a snapshot." = "名稱「%@」為保留名稱，不能用於快照。";
@@ -2569,7 +2569,7 @@ VMDisplayWindowController */
 "This device is not supported by the target." = "目標平台不支援此裝置。";
 
 /* VMConfigAppleSharingView */
-"This directory is already being shared." = "本檔案夾已在共享。";
+"This directory is already being shared." = "本資料夾已在共享。";
 
 /* No comment provided by engineer. */
 "This does not apply to key binding outside the guest." = "這不適用於客體系統外的按鍵綁定。";
@@ -2578,7 +2578,7 @@ VMDisplayWindowController */
 "This is appended to the -machine argument." = "這會加到 -machine 引數的末尾。";
 
 /* UTMAppleDiskImage */
-"This drive holds snapshots and can only be used on macOS 27 or later." = "這台磁碟機保存了快照，只能在 macOS 27 或更新版本上使用。";
+"This drive holds snapshots and can only be used on macOS 27 or later." = "這個磁碟機保存了快照，只能在 macOS 27 或更新版本上使用。";
 
 /* VMData */
 "This function is not implemented." = "尚未實作此功能。";
@@ -2626,7 +2626,7 @@ VMDisplayWindowController */
 "This virtual machine must be re-added to UTM by opening it with Finder. You can find it at the path: %@" = "本虛擬機必須重新加入到 UTM，方法是在 Finder 打開這個虛擬機檔案。您可以在此路徑找到這個檔案：%@";
 
 /* UTMScriptingVirtualMachineImpl */
-"This virtual machine has no IPSW recovery image configured, so there is nothing to install from." = "這台虛擬機未設定 IPSW 還原映像檔，因此沒有可供安裝的來源。";
+"This virtual machine has no IPSW recovery image configured, so there is nothing to install from." = "這台虛擬機未設定 IPSW 復原映像檔，因此沒有可供安裝的來源。";
 
 /* UTMDataExtension */
 "This virtual machine is already running. In order to run it from this device, you must stop it first." = "這台虛擬機已在執行。若要在這台裝置上執行，必須先將它停止。";
@@ -2650,13 +2650,13 @@ VMDisplayWindowController */
 "Timed out trying to connect." = "嘗試連接逾時。";
 
 /* VMDisplayAppleWindowController */
-"To access the shared directory, the guest OS must have Virtiofs drivers installed. You can then run `sudo mount -t virtiofs share /path/to/share` to mount to the share path." = "若要存取共享檔案夾，客體作業系統必須安裝 Virtiofs 驅動程式。接著您能執行 `sudo mount -t virtiofs share /path/to/share` 來裝載共享路徑。";
+"To access the shared directory, the guest OS must have Virtiofs drivers installed. You can then run `sudo mount -t virtiofs share /path/to/share` to mount to the share path." = "若要存取共享資料夾，客體作業系統必須安裝 Virtiofs 驅動程式。接著您能執行 `sudo mount -t virtiofs share /path/to/share` 來裝載共享路徑。";
 
 /* VMMetalView */
 "To capture input or to release the capture, press Command and Option at the same time." = "若要擷取輸入或者是釋放擷取，請同時按下 Command 和 Option 鍵。";
 
 /* No comment provided by engineer. */
-"To install macOS, you need to download a recovery IPSW. If you do not select an existing IPSW, the latest macOS IPSW will be downloaded from Apple." = "要安裝 macOS，您需要下載復原 IPSW。如果您這裡沒有選擇 IPSW，UTM 將會從 Apple 下載最新的 macOS IPSW。";
+"To install macOS, you need to download a recovery IPSW. If you do not select an existing IPSW, the latest macOS IPSW will be downloaded from Apple." = "要安裝 macOS，你需要下載復原 IPSW。如果你沒有選擇 IPSW，UTM 將會從 Apple 下載最新的 macOS IPSW。";
 
 /* VMDisplayQemuMetalWindowController */
 "To release the mouse cursor, press %@ at the same time." = "若要釋放滑鼠游標，請同時按下 %@。";
@@ -2665,7 +2665,7 @@ VMDisplayWindowController */
 "This virtual machine uses custom QEMU arguments which is potentially dangerous and can cause damage to your machine. You should only run this virtual machine if you trust it." = "這台虛擬機使用了自訂 QEMU 參數，可能有危險並損害你的機器。只有在你信任這台虛擬機時，才應該執行它。";
 
 /* No comment provided by engineer. */
-"To change this, remove the shared directory and add it again." = "若要變更此設定，請移除共享目錄後再重新加入。";
+"To change this, remove the shared directory and add it again." = "若要變更此設定，請移除共享資料夾後再重新加入。";
 
 /* VMTouchpadView */
 "Touchpad" = "觸控板";
@@ -2683,7 +2683,7 @@ VMDisplayWindowController */
 "Tweaks" = "調校";
 
 /* No comment provided by engineer. */
-"u{2022} " = "u{2022}";
+"u{2022} " = "• ";
 
 /* No comment provided by engineer. */
 "Ubuntu Install Guide" = "Ubuntu 安裝指南";
@@ -2740,7 +2740,7 @@ VMDisplayWindowController */
 "USB Device" = "USB 裝置";
 
 /* UTMAppleUSBDevice */
-"USB Device %04X:%04X" = "USB 裝置 %1$04X：%2$04X";
+"USB Device %04X:%04X" = "USB 裝置 %1$04X:%2$04X";
 
 /* VMDisplayWindowController */
 "USB Devices" = "USB 裝置";
@@ -2919,7 +2919,7 @@ VMDisplayWindowController */
 "Your purchase could not be verified by the App Store." = "App Store 無法驗證你的購買項目。";
 
 /* No comment provided by engineer. */
-"Your support is the driving force that helps UTM stay independent. Your contribution, no matter the size, makes a significant difference. It enables us to develop new features and maintain existing ones. Thank you for considering a donation to support us." = "你的支持是 UTM 保持獨立的動力。無論金額大小，你的貢獻都非常重要，讓我們能開發新功能並維護現有功能。感謝你考慮捐款支持我們。";
+"Your support is the driving force that helps UTM stay independent. Your contribution, no matter the size, makes a significant difference. It enables us to develop new features and maintain existing ones. Thank you for considering a donation to support us." = "你的支援是 UTM 保持獨立的動力。無論金額大小，你的貢獻都非常重要，讓我們能開發新功能並維護現有功能。感謝你考慮捐款支援我們。";
 
 /* ContentView */
 "Your version of iOS does not support running VMs while unmodified. You must either run UTM while jailbroken or with a remote debugger attached. See https://getutm.app/install/ for more details." = "您的 iOS 版本不支援在未修改的情況下執行 VM。您得越獄或者是附加 (attach) 遠端除錯器才能執行 UTM。詳細資訊請參閱 https://getutm.app/install/ 。";

@@ -170,7 +170,7 @@
 "Devices" = "裝置";
 
 /* (No Comment) */
-"Disable screen dimming when idle" = "閒置時停用螢幕變暗";
+"Disable screen dimming when idle" = "閒置時防止螢幕變暗";
 
 /* (No Comment) */
 "Do not save VM screenshot to disk" = "不要將虛擬機螢幕截圖儲存到磁碟";
@@ -191,7 +191,7 @@
 "License" = "授權";
 
 /* (No Comment) */
-"Prefer device to external microphone" = "優先使用裝置而非外接麥克風";
+"Prefer device to external microphone" = "優先使用裝置內建麥克風，而非外接麥克風";
 
 /* (No Comment) */
 "Renderer Backend" = "算繪器後端";
