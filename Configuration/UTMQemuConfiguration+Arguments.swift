@@ -554,7 +554,7 @@ import Virtualization // for getting network interfaces
         guard userArgumentsGraphicSize == nil, let host = hostFullScreenPixelSize else {
             return nil
         }
-        let vramMib = max(displays.first?.vgaRamMib ?? 0, Self.classicMacAccelMinVramMib)
+        let vramMib = max(displays.first?.vgaRamMib ?? 0, 16) // QEMU's default is 16 MiB
         var width = Double(host.0 / host.2), height = Double(host.1 / host.2)
         let fit = min(1, (Double(vramMib * 1024 * 1024 / 2) / (width * height * 4)).squareRoot())
         width *= fit
@@ -1236,6 +1236,12 @@ import Virtualization // for getting network interfaces
     }
     
     @QEMUArgumentBuilder private var architectureArguments: [QEMUArgument] {
+        if isClassicMacNewWorld && isRadeonUsed {
+            // Mac OS X does not sleep while the case is open; like S3 below,
+            // only the display is turned off
+            f("-global")
+            f("via-pmu.case-open=on")
+        }
         if system.architecture == .x86_64 || system.architecture == .i386 {
             f("-global")
             f("PIIX4_PM.disable_s3=1") // applies for pc-i440fx-* types
@@ -1768,7 +1774,7 @@ import Virtualization // for getting network interfaces
             f("-chardev")
             f("spicevmc,name=usbredir,id=usbredirchardev\(i)")
             f("-device")
-            if isMacOS9Guest {
+            if isClassicMacNewWorld && !isRadeonR300Used {
                 f("usb-redir,chardev=usbredirchardev\(i),id=usbredirdev\(i),bus=usb-bus.0")
             } else {
                 f("usb-redir,chardev=usbredirchardev\(i),id=usbredirdev\(i),bus=usb-controller-\(i/3).0")
