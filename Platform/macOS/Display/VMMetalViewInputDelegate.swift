@@ -21,6 +21,10 @@ protocol VMMetalViewInputDelegate: AnyObject {
     func mouseDown(button: CSInputButton, mask: CSInputButton)
     func mouseUp(button: CSInputButton, mask: CSInputButton)
     func mouseScroll(dy: CGFloat, buttonMask: CSInputButton)
+    /// True when the guest gets the wheel as whole steps on both axes (`mouseWheel`), not `mouseScroll`.
+    var sendsWheelSteps: Bool { get }
+    /// Wheel steps: `horizontal` > 0 is left, `vertical` > 0 is up (host direction).
+    func mouseWheel(horizontal: Int, vertical: Int)
     func keyDown(scanCode: Int)
     func keyUp(scanCode: Int)
     func syncCapsLock(with modifier: NSEvent.ModifierFlags?)
