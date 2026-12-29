@@ -590,7 +590,7 @@ import Virtualization // for getting network interfaces
         #endif
     }
     
-    private var isHypervisorUsed: Bool {
+    var isHypervisorUsed: Bool {
         system.architecture.hasHypervisorSupport && qemu.hasHypervisor
     }
     

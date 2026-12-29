@@ -472,6 +472,15 @@ extension UTMQemuVirtualMachine {
         try await qemuEnsureEfiVarsAvailable()
         try Task.checkCancellation()
         
+        #if os(iOS) && WITH_JIT
+        // stay attached until QEMU has had its JIT cache prepared
+        let jitSession = try await UTMSwipDebug.isNeeded(for: self) ? UTMSwipDebug.enableJit() : nil
+        defer {
+            jitSession?.close()
+        }
+        try Task.checkCancellation()
+        #endif
+
         // start QEMU
         await qemuVM.setDelegate(self)
         try await qemuVM.start(launcher: system, interface: interface)

@@ -1343,6 +1343,9 @@
    UTMScriptingUSBDeviceImpl */
 "UTM is not ready to accept commands." = "UTM غير جاهز لقبول الأوامر.";
 
+/* UTMSwipDebug */
+"UTM needs JIT to run emulated virtual machines." = "يحتاج تطبيق UTM إلى JIT لتشغيل الآلات الافتراضية المُحاكاة.";
+
 /* No comment provided by engineer. */
 "Version" = "الإصدار";
 

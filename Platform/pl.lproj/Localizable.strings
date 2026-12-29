@@ -168,6 +168,9 @@
 "Settings" = "Ustawienia";
 "Close" = "Zamknij";
 
+/* UTMSwipDebug.swift */
+"UTM needs JIT to run emulated virtual machines." = "Aplikacja UTM wymaga funkcji JIT do uruchamiania emulowanych maszyn wirtualnych.";
+
 /* VMConfigNetworkPortForwardView.swift */
 "Port Forward" = "Przepierowanie portów";
 "%@ ➡️ %@" = "%1$@ ➡️ %2$@";

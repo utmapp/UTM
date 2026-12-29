@@ -106,7 +106,7 @@ struct ContentView: View {
             IQKeyboardManager.shared.enable = true
             #endif
             #if WITH_JIT
-            if !Main.jitAvailable {
+            if !Main.isJitSupported {
                 data.busyWorkAsync {
                     let jitStreamerAttach = UserDefaults.standard.bool(forKey: "JitStreamerAttach")
                     if jitStreamerAttach {

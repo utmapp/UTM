@@ -24,6 +24,8 @@
 		393A92DAE84A47029BA5F829 /* UTMSnapshotService.swift in Sources */ = {isa = PBXBuildFile; fileRef = EFC4D9A586DD424D85B2FA1C /* UTMSnapshotService.swift */; };
 		3EF4774825B9E62A1A96929B /* v2-qemu-ac97.plist in Resources */ = {isa = PBXBuildFile; fileRef = 72779CD33F53B684821E8D34 /* v2-qemu-ac97.plist */; };
 		41FCD5A63CB34D7F8E20F687 /* UTMSnapshotService.swift in Sources */ = {isa = PBXBuildFile; fileRef = EFC4D9A586DD424D85B2FA1C /* UTMSnapshotService.swift */; };
+		47ABD236F143A23C0017BB44 /* SwipDebugKit in Frameworks */ = {isa = PBXBuildFile; platformFilter = ios; productRef = 47ABD236F143A23C0017BB43 /* SwipDebugKit */; };
+		47ABD236F143A23C0017BB45 /* UTMSwipDebug.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47ABD236F143A23C0017BB46 /* UTMSwipDebug.swift */; platformFilter = ios; };
 		4B224B9D279D4D8100B63CFF /* InListButtonStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B224B9C279D4D8100B63CFF /* InListButtonStyle.swift */; };
 		4B224B9E279D4D8100B63CFF /* InListButtonStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B224B9C279D4D8100B63CFF /* InListButtonStyle.swift */; };
 		4B224B9F279D4D8100B63CFF /* InListButtonStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B224B9C279D4D8100B63CFF /* InListButtonStyle.swift */; };
@@ -1920,6 +1922,7 @@
 		45D72A942B94CE89000D16E9 /* pl */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = pl; path = pl.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		45D72A952B94CEE0000D16E9 /* pl */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = pl; path = pl.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		45D72A962B94CEF5000D16E9 /* pl */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = pl; path = "pl.lproj/Info-RemotePlist.strings"; sourceTree = "<group>"; };
+		47ABD236F143A23C0017BB46 /* UTMSwipDebug.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UTMSwipDebug.swift; sourceTree = "<group>"; };
 		4B224B9C279D4D8100B63CFF /* InListButtonStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InListButtonStyle.swift; sourceTree = "<group>"; };
 		4F9F544E438D4BE8A5CA9360 /* UTMAppleVmnetNetworkManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UTMAppleVmnetNetworkManager.swift; sourceTree = "<group>"; };
 		521F3EFA2414F73800130500 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/Localizable.strings"; sourceTree = "<group>"; };
@@ -2606,6 +2609,7 @@
 				CE2D934524AD46670059923A /* gthread-2.0.0.framework in Frameworks */,
 				CE2D934624AD46670059923A /* gstrtp-1.0.0.framework in Frameworks */,
 				CE2D934724AD46670059923A /* gstriff-1.0.0.framework in Frameworks */,
+				47ABD236F143A23C0017BB44 /* SwipDebugKit in Frameworks */,
 				B329049C270FE136002707AC /* AltKit in Frameworks */,
 				CEA9058F25FC6A1400801E7C /* usbredirhost.1.framework in Frameworks */,
 				84818C0C2898A07A009EDB67 /* AVFAudio.framework in Frameworks */,
@@ -3262,6 +3266,7 @@
 				842B9F8C28CC58B700031EE7 /* UTMPatches.swift */,
 				CEE06B282B30013500A811AE /* UTMRemoteConnectView.swift */,
 				84CE3DB02904C7A100FF068B /* UTMSettingsView.swift */,
+				47ABD236F143A23C0017BB46 /* UTMSwipDebug.swift */,
 				CE2D954D24AD4F980059923A /* VMConfigNetworkPortForwardView.swift */,
 				84CF5DD2288DCE6400D01721 /* VMDisplayHostedView.swift */,
 				84018685288A3B5B0050AC51 /* VMSessionState.swift */,
@@ -3895,6 +3900,7 @@
 				CE020BA624AEDEF000B44AB6 /* Logging */,
 				CE93759824BB821F0074066F /* IQKeyboardManagerSwift */,
 				83993291272F68550059355F /* ZIPFoundation */,
+				47ABD236F143A23C0017BB43 /* SwipDebugKit */,
 				B329049B270FE136002707AC /* AltKit */,
 				84B36D1D27B3264600C22685 /* CocoaSpice */,
 				840186592887AFD50050AC51 /* SwiftTerm */,
@@ -4216,6 +4222,7 @@
 				CE020BA524AEDEF000B44AB6 /* XCRemoteSwiftPackageReference "swift-log" */,
 				CE93759724BB821F0074066F /* XCRemoteSwiftPackageReference "IQKeyboardManager" */,
 				8399328E272F4A400059355F /* XCRemoteSwiftPackageReference "ZIPFoundation" */,
+				47ABD236F143A23C0017BB42 /* XCRemoteSwiftPackageReference "SwipDebug" */,
 				B329049A270FE136002707AC /* XCRemoteSwiftPackageReference "AltKit" */,
 				848F71E4277A2466006A0240 /* XCRemoteSwiftPackageReference "SwiftTerm" */,
 				84B36D1C27B3261E00C22685 /* XCRemoteSwiftPackageReference "CocoaSpice" */,
@@ -4811,6 +4818,7 @@
 				CE2D931524AD46670059923A /* VMDisplayMetalViewController+Pointer.m in Sources */,
 				84018692288A73310050AC51 /* VMDisplayViewController.m in Sources */,
 				845F95E32A57628400A016D7 /* UTMSWTPM.swift in Sources */,
+				47ABD236F143A23C0017BB45 /* UTMSwipDebug.swift in Sources */,
 				84CE3DB12904C7A100FF068B /* UTMSettingsView.swift in Sources */,
 				843BF83428450C0B0029D60D /* UTMQemuConfigurationSound.swift in Sources */,
 				CE2D932224AD46670059923A /* VMScroll.m in Sources */,
@@ -6920,6 +6928,14 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
+		47ABD236F143A23C0017BB42 /* XCRemoteSwiftPackageReference "SwipDebug" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/swipt-automation/SwipDebug.git";
+			requirement = {
+				kind = upToNextMinorVersion;
+				minimumVersion = 0.1.6;
+			};
+		};
 		8399328E272F4A400059355F /* XCRemoteSwiftPackageReference "ZIPFoundation" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/weichsel/ZIPFoundation.git";
@@ -7107,6 +7123,11 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		47ABD236F143A23C0017BB43 /* SwipDebugKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 47ABD236F143A23C0017BB42 /* XCRemoteSwiftPackageReference "SwipDebug" */;
+			productName = SwipDebugKit;
+		};
 		8399328F272F4A400059355F /* ZIPFoundation */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 8399328E272F4A400059355F /* XCRemoteSwiftPackageReference "ZIPFoundation" */;

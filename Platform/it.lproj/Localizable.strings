@@ -1925,6 +1925,9 @@
 /* Welcome view */
 "User Guide" = "Guida Utente";
 
+/* UTMSwipDebug */
+"UTM needs JIT to run emulated virtual machines." = "UTM richiede JIT per eseguire le macchine virtuali emulate.";
+
 /* No comment provided by engineer. */
 "VGA Device RAM (MB)" = "RAM del dispositivo VGA (MB)";
 

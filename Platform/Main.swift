@@ -21,6 +21,9 @@ import AppKit
 #else
 import UIKit
 #endif
+#if os(iOS) && WITH_JIT
+import SwipDebugKit
+#endif
 
 let logger = Logger(label: "com.utmapp.UTM") { label in
     var utmLogger = UTMLoggingSwift(label: label)
@@ -38,6 +41,15 @@ let logger = Logger(label: "com.utmapp.UTM") { label in
 @main
 class Main {
     static var jitAvailable = true
+
+    /// JIT is either available already or can be enabled when a virtual machine starts
+    @MainActor static var isJitSupported: Bool {
+        #if os(iOS) && WITH_JIT
+        jitAvailable || SwipDebug.isInstalled
+        #else
+        jitAvailable
+        #endif
+    }
     
     static func main() {
         #if DEBUG

@@ -966,6 +966,9 @@
 /* Welcome view */
 "User Guide" = "Benutzerhandbuch";
 
+/* UTMSwipDebug */
+"UTM needs JIT to run emulated virtual machines." = "UTM benötigt JIT, um emulierte virtuelle Maschinen auszuführen.";
+
 /* UTMQemuConstants */
 "VirtFS" = "VirtFS";
 
