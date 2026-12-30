@@ -1907,6 +1907,9 @@
 /* UTMScriptingAppDelegate */
 "UTM is not ready to accept commands." = "UTM 尚未準備好接受命令。";
 
+/* UTMSwipDebug */
+"UTM needs JIT to run emulated virtual machines." = "UTM 需要啟用 JIT 才能以模擬方式執行虛擬機。";
+
 /* No comment provided by engineer. */
 "Version" = "版本";
 

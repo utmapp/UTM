@@ -34,7 +34,7 @@ struct VMWizardStartView: View {
         #if !WITH_JIT
         true
         #else
-        Main.jitAvailable
+        Main.isJitSupported
         #endif
     }
     

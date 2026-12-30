@@ -162,6 +162,9 @@
 "Settings" = "Réglages";
 "Close" = "Fermer";
 
+// UTMSwipDebug.swift
+"UTM needs JIT to run emulated virtual machines." = "UTM a besoin du JIT pour exécuter des machines virtuelles émulées.";
+
 // VMConfigNetworkPortForwardView.swift
 "%@ ➡️ %@" = "%1$@ ➡️ %2$@";
 

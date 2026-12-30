@@ -1,5 +1,5 @@
 {
-  "originHash" : "8b43ee022da34159b213c08ffbd8a639444d9cf76f38a012341b4a41438828c8",
+  "originHash" : "ceb6e20404516c5856de464e65f11cb47d7f2cd6ebfe99fbc3c1780f333eef6c",
   "pins" : [
     {
       "identity" : "altkit",
@@ -134,6 +134,15 @@
       "state" : {
         "revision" : "b26f8cebd55ff60ed8953768aa818dfb005b5838",
         "version" : "1.0.3"
+      }
+    },
+    {
+      "identity" : "swipdebug",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/swipt-automation/SwipDebug.git",
+      "state" : {
+        "revision" : "2b106fc090907c3c3fcc8c39281cfcc5344ba236",
+        "version" : "0.1.6"
       }
     },
     {

@@ -1058,6 +1058,9 @@
 /* No comment provided by engineer. */
 "User Guide" = "Käyttöohjeet";
 
+/* UTMSwipDebug */
+"UTM needs JIT to run emulated virtual machines." = "UTM tarvitsee JIT:tä emuloitujen virtuaalikoneiden suorittamiseen.";
+
 /* No comment provided by engineer. */
 "Virtual Machine Gallery" = "Virtuaalikonegalleria";
 

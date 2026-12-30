@@ -1871,6 +1871,9 @@ VMSnapshotsView */
 UTMScriptingUSBDeviceImpl */
 "UTM is not ready to accept commands." = "UTM 尚未准备好接受命令。";
 
+/* UTMSwipDebug */
+"UTM needs JIT to run emulated virtual machines." = "UTM 需要启用 JIT 才能以模拟方式运行虚拟机。";
+
 /* UTMQemuConstants */
 "VirtFS" = "VirtFS";
 

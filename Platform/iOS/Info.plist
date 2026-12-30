@@ -50,6 +50,10 @@
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>swipdebug</string>
+	</array>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>LSSupportsOpeningDocumentsInPlace</key>
@@ -62,6 +66,7 @@
 	<key>NSBonjourServices</key>
 	<array>
 		<string>_altserver._tcp</string>
+		<string>_swipdebug._tcp</string>
 	</array>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>The virtual machine may access the local network. UTM may also use the network to communicate with local servers.</string>

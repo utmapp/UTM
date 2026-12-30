@@ -183,6 +183,9 @@
 // UTMSettingsView.swift
 "Settings" = "설정";
 
+// UTMSwipDebug.swift
+"UTM needs JIT to run emulated virtual machines." = "UTM에서 에뮬레이트된 가상 머신을 실행하려면 JIT가 필요합니다.";
+
 // VMConfigNetworkPortForwardView.swift
 "Port Forward" = "포트 포워딩";
 "%@ ➡️ %@" = "%1$@ ➡️ %2$@";

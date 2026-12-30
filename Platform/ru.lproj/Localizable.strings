@@ -1801,6 +1801,9 @@
 /* Welcome view */
 "User Guide" = "Руководство пользователя";
 
+/* UTMSwipDebug */
+"UTM needs JIT to run emulated virtual machines." = "Для запуска эмулируемых виртуальных машин приложению UTM нужна функция JIT.";
+
 /* No comment provided by engineer. */
 "VGA Device RAM (MB)" = "Память VGA (МБ)";
 
