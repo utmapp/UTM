@@ -70,4 +70,71 @@ final class VMMetalViewKeyboardTests: XCTestCase {
                        "the first press and each of the 3 repeats should be sent as a press")
         XCTAssertEqual(delegate.keyUps, [scanCodeA])
     }
+
+    /// An event the way remote desktop apps post text: key code 0, which is also the A key.
+    private func textEvent(_ text: String, modifiers: CGEventFlags = [], senderPID: Int64 = 1) -> NSEvent {
+        let event = CGEvent(keyboardEventSource: nil, virtualKey: 0, keyDown: true)!
+        let characters = Array(text.utf16)
+        event.keyboardSetUnicodeString(stringLength: characters.count, unicodeString: characters)
+        event.flags = modifiers
+        event.setIntegerValueField(.eventSourceUnixProcessID, value: senderPID)
+        return NSEvent(cgEvent: event)!
+    }
+
+    private func scanCode(_ keyCode: Int) -> Int {
+        Int(KeyCodeMap.keyCodeToScanCodes[keyCode]!.down)
+    }
+
+    private func typed(_ events: NSEvent...) -> RecordingInputDelegate {
+        let view = VMMetalView(frame: .zero, device: nil)
+        let delegate = RecordingInputDelegate()
+        view.inputDelegate = delegate
+        events.forEach { view.keyDown(with: $0) }
+        return delegate
+    }
+
+    func testTextWithoutKeyCodeTypesItsOwnKeyAndReleasesIt() {
+        let delegate = typed(textEvent("h"), textEvent("5"))
+        XCTAssertEqual(delegate.keyDowns, [scanCode(kVK_ANSI_H), scanCode(kVK_ANSI_5)])
+        XCTAssertEqual(delegate.keyUps, delegate.keyDowns)
+    }
+
+    func testUppercaseTextHoldsShift() {
+        for text in ["H", "A"] {
+            let key = scanCode(text == "H" ? kVK_ANSI_H : kVK_ANSI_A)
+            let delegate = typed(textEvent(text))
+            XCTAssertEqual(delegate.keyDowns, [scanCode(kVK_Shift), key])
+            XCTAssertEqual(delegate.keyUps, [key, scanCode(kVK_Shift)])
+        }
+    }
+
+    func testTextHoldsOptionEvenIfItIsSwappedWithCommand() {
+        let setting = "IsCmdOptSwapped"
+        let oldValue = UserDefaults.standard.object(forKey: setting)
+        defer { UserDefaults.standard.set(oldValue, forKey: setting) }
+        for isSwapped in [false, true] {
+            UserDefaults.standard.set(isSwapped, forKey: setting)
+            let delegate = typed(textEvent("©"))
+            XCTAssertEqual(delegate.keyDowns, [scanCode(kVK_Option), scanCode(kVK_ANSI_G)])
+            XCTAssertEqual(delegate.keyUps, [scanCode(kVK_ANSI_G), scanCode(kVK_Option)])
+        }
+    }
+
+    func testTextWithSeveralCharactersAndControlKeys() {
+        let delegate = typed(textEvent("hi\n"), textEvent("\u{7F}"))
+        XCTAssertEqual(delegate.keyDowns, [kVK_ANSI_H, kVK_ANSI_I, kVK_Return, kVK_Delete].map(scanCode))
+        XCTAssertEqual(delegate.keyUps, delegate.keyDowns)
+    }
+
+    func testTextNoKeyCanTypeIsNotTypedAsA() {
+        XCTAssertEqual(typed(textEvent("😀")).keyDowns, [])
+    }
+
+    func testRealAKeyIsUnchanged() {
+        let key = scanCode(kVK_ANSI_A)
+        let real = typed(textEvent("h", senderPID: 0))
+        XCTAssertEqual(real.keyDowns, [key], "an event from a keyboard is always the key it names")
+        XCTAssertEqual(typed(textEvent("a")).keyDowns, [key])
+        XCTAssertEqual(typed(textEvent("\u{1}", modifiers: .maskControl)).keyDowns, [key])
+    }
 }

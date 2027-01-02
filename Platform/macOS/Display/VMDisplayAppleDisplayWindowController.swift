@@ -380,4 +380,41 @@ class VMAppleVirtualMachineView: VZVirtualMachineView {
         }
         super.otherMouseDragged(with: event)
     }
+
+    override func keyDown(with event: NSEvent) {
+        guard let text = KeyCodeMap.textWithoutKeyCode(in: event) else {
+            super.keyDown(with: event)
+            return
+        }
+        for keyPress in KeyCodeMap.keyPresses(for: text) {
+            typeKey(keyPress, heldModifiers: event.modifierFlags)
+        }
+    }
+
+    /// The key is released right away because the app that posted the text may not post a key up.
+    private func typeKey(_ keyPress: KeyCodeMap.KeyPress, heldModifiers: NSEvent.ModifierFlags) {
+        // the view ignores a modifier unless the flags also say which side it is on
+        let modifierKeys: [(keyCode: Int, flag: NSEvent.ModifierFlags, sideFlag: NSEvent.ModifierFlags)] = [
+            (kVK_Shift, .shift, .leftShift),
+            (kVK_Option, .option, .leftOption),
+        ]
+        let missingKeys = modifierKeys.filter { keyPress.modifiers.contains($0.flag) && !heldModifiers.contains($0.flag) }
+        var flags = heldModifiers
+        for key in missingKeys {
+            flags.formUnion([key.flag, key.sideFlag])
+            keyEvent(key.keyCode, isDown: true, flags: flags).map { super.flagsChanged(with: $0) }
+        }
+        keyEvent(keyPress.keyCode, isDown: true, flags: flags).map { super.keyDown(with: $0) }
+        keyEvent(keyPress.keyCode, isDown: false, flags: flags).map { super.keyUp(with: $0) }
+        for key in missingKeys.reversed() {
+            flags.subtract([key.flag, key.sideFlag])
+            keyEvent(key.keyCode, isDown: false, flags: flags).map { super.flagsChanged(with: $0) }
+        }
+    }
+
+    private func keyEvent(_ keyCode: Int, isDown: Bool, flags: NSEvent.ModifierFlags) -> NSEvent? {
+        let event = CGEvent(keyboardEventSource: nil, virtualKey: CGKeyCode(keyCode), keyDown: isDown)
+        event?.flags = CGEventFlags(rawValue: UInt64(flags.rawValue))
+        return event.flatMap { NSEvent(cgEvent: $0) }
+    }
 }
