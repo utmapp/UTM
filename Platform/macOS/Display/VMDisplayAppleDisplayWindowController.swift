@@ -349,6 +349,34 @@ class VMAppleVirtualMachineView: VZVirtualMachineView {
     /// Set when the guest has the generic USB pointing device, which only has three buttons and reports any other button as a middle click.
     var isExtraButtonsIgnored: Bool = false
 
+    /// Which side each held modifier key is on, for events whose flags do not say it.
+    private var modifierSides: NSEvent.ModifierFlags = []
+
+    /// The view ignores a modifier key unless the flags say which side it is on. Remote desktop apps often leave that out.
+    override func flagsChanged(with event: NSEvent) {
+        let modifiers: [(flag: NSEvent.ModifierFlags, left: NSEvent.ModifierFlags, right: NSEvent.ModifierFlags, rightKeyCode: Int)] = [
+            (.shift, .leftShift, .rightShift, kVK_RightShift),
+            (.control, .leftControl, .rightControl, kVK_RightControl),
+            (.option, .leftOption, .rightOption, kVK_RightOption),
+            (.command, .leftCommand, .rightCommand, kVK_RightCommand),
+        ]
+        let flags = event.modifierFlags
+        for modifier in modifiers {
+            let sides = modifier.left.union(modifier.right)
+            if !flags.contains(modifier.flag) || !flags.isDisjoint(with: sides) {
+                modifierSides.subtract(sides)
+            } else if modifierSides.isDisjoint(with: sides) {
+                modifierSides.insert(event.keyCode == modifier.rightKeyCode ? modifier.right : modifier.left)
+            }
+        }
+        guard !modifierSides.isEmpty, let sidedEvent = event.cgEvent?.copy() else {
+            super.flagsChanged(with: event)
+            return
+        }
+        sidedEvent.flags.formUnion(CGEventFlags(rawValue: UInt64(modifierSides.rawValue)))
+        super.flagsChanged(with: NSEvent(cgEvent: sidedEvent) ?? event)
+    }
+
     private func isIgnored(_ event: NSEvent) -> Bool {
         isExtraButtonsIgnored && event.buttonNumber > 2
     }

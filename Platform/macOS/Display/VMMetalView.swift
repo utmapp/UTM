@@ -463,7 +463,7 @@ private extension Int {
     }
 }
 
-private extension NSEvent.ModifierFlags {
+extension NSEvent.ModifierFlags {
     static var leftCommand: NSEvent.ModifierFlags {
         NSEvent.ModifierFlags(rawValue: 0x8)
     }
