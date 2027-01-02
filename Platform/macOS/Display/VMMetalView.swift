@@ -76,6 +76,24 @@ class VMMetalView: MTKView {
         }
     }
     
+    /// Each key is released right away because the app that posted the text may not post a key up.
+    private func typeText(_ text: String) {
+        for keyPress in KeyCodeMap.keyPresses(for: text) {
+            // the text needs these exact keys, so this does not use `sendModifiers`, which can swap them
+            let missingModifiers = keyPress.modifiers.subtracting(lastModifiers)
+            var keyCodes = [convertToCurrentLayout(for: keyPress.keyCode)]
+            if missingModifiers.contains(.option) {
+                keyCodes.insert(kVK_Option, at: 0)
+            }
+            if missingModifiers.contains(.shift) {
+                keyCodes.insert(kVK_Shift, at: 0)
+            }
+            let scanCodes = keyCodes.compactMap { KeyCodeMap.keyCodeToScanCodes[$0] }.map { Int($0.down) }
+            scanCodes.forEach { inputDelegate?.keyDown(scanCode: $0) }
+            scanCodes.reversed().forEach { inputDelegate?.keyUp(scanCode: $0) }
+        }
+    }
+
     override var acceptsFirstResponder: Bool { true }
     
     override func becomeFirstResponder() -> Bool {
@@ -174,6 +192,10 @@ class VMMetalView: MTKView {
         // repeat does: QEMU's PS/2 keyboard does not repeat by itself, and USB/virtio
         // keyboards ignore a press of a key that is already down.
         logger.trace("key down: \(event.keyCode) repeat: \(event.isARepeat)")
+        if let text = KeyCodeMap.textWithoutKeyCode(in: event) {
+            typeText(text)
+            return
+        }
         if !event.isARepeat && event.modifierFlags.contains(.numericPad) {
             inputDelegate?.didUseNumericPad()
         }
@@ -463,7 +485,7 @@ private extension Int {
     }
 }
 
-private extension NSEvent.ModifierFlags {
+extension NSEvent.ModifierFlags {
     static var leftCommand: NSEvent.ModifierFlags {
         NSEvent.ModifierFlags(rawValue: 0x8)
     }

@@ -284,6 +284,55 @@ class KeyCodeMap {
 }
 
 extension KeyCodeMap {
+    /// A key and the modifiers that must be held for it to type a character.
+    struct KeyPress {
+        let keyCode: Int
+        let modifiers: NSEvent.ModifierFlags
+    }
+
+    /// Returns the text of an event that does not say which key types it, or `nil` for a normal key press.
+    ///
+    /// Remote desktop apps post text from an on-screen keyboard with key code 0, which is also the A key.
+    static func textWithoutKeyCode(in event: NSEvent) -> String? {
+        guard event.keyCode == kVK_ANSI_A,
+              let text = event.characters, !text.isEmpty,
+              // events from a keyboard are not posted by any process
+              let cgEvent = event.cgEvent, cgEvent.getIntegerValueField(.eventSourceUnixProcessID) != 0,
+              text != event.characters(byApplyingModifiers: event.modifierFlags) else {
+            return nil
+        }
+        return text
+    }
+
+    /// Returns the keys that type `text` in the current keyboard layout. Characters that no key types are left out.
+    static func keyPresses(for text: String) -> [KeyPress] {
+        text.compactMap { keyPress(for: $0) }
+    }
+
+    private static func keyPress(for character: Character) -> KeyPress? {
+        switch character {
+        case "\n", "\r\n": return KeyPress(keyCode: kVK_Return, modifiers: [])
+        case "\u{7F}": return KeyPress(keyCode: kVK_Delete, modifiers: [])
+        default: break
+        }
+        let keypad = kVK_ANSI_KeypadDecimal...kVK_ANSI_Keypad9
+        let modifierSets: [NSEvent.ModifierFlags] = [[], .shift, .option, [.shift, .option]]
+        for modifiers in modifierSets {
+            for keyCode in 0..<128 where !keypad.contains(keyCode) {
+                guard let cgEvent = CGEvent(keyboardEventSource: nil, virtualKey: CGKeyCode(keyCode), keyDown: true),
+                      let event = NSEvent(cgEvent: cgEvent), event.type == .keyDown else {
+                    continue
+                }
+                if event.characters(byApplyingModifiers: modifiers) == String(character) {
+                    return KeyPress(keyCode: keyCode, modifiers: modifiers)
+                }
+            }
+        }
+        return nil
+    }
+}
+
+extension KeyCodeMap {
     /// Support ASCII control characters
     /// https://jkorpela.fi/chars/c0.html
     fileprivate static func tryHandleSpecialChar(_ character: Character) -> Dictionary<String, Int>? {
